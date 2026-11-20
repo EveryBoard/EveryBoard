@@ -10,7 +10,7 @@ describe('MancalaMove', () => {
 
         it('should be defined', () => {
             const move: MancalaMove = MancalaMove.of(MancalaDistribution.of('CLOCKWISE', 0, 1));
-            expect(move.toString()).toBe(`MancalaMove('CLOCKWISE', [(0, 1)])`);
+            expect(move.toString()).toBe(`MancalaMove([(CLOCKWISE, 0, 1)])`);
         });
 
     });

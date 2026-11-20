@@ -111,13 +111,18 @@ export abstract class MancalaRules<C extends MancalaConfig = MancalaConfig>
     }
 
     public override isLegal(move: MancalaMove, state: MancalaState, config: MancalaConfig): MGPValidation {
+        console.log('isLegal 0')
         let canStillPlay: boolean = true;
         for (const distribution of move) {
+            console.log('isLegal 1')
             Utils.assert(canStillPlay, 'Cannot play after non kalah move');
             const distributionResult: MGPFallible<boolean> = this.isLegalDistribution(distribution, state, config);
             if (distributionResult.isFailure()) {
+        console.log('isLegal 2')
                 return MGPValidation.ofFallible(distributionResult);
             } else {
+
+        console.log('isLegal 3')
                 const previousDistributionResult: MancalaDistributionResult =
                     MancalaRules.getEmptyDistributionResult(state);
                 state =
@@ -129,13 +134,17 @@ export abstract class MancalaRules<C extends MancalaConfig = MancalaConfig>
             Utils.assert(canStillPlay === false, 'Must continue playing after kalah move');
         }
         if (config.mustFeed) {
+        console.log('isLegal 4')
             const opponent: Player = state.getCurrentOpponent();
             const opponentIsStarving: boolean = MancalaRules.isStarving(opponent, state.board, config);
             const playerDoesEmbargo: boolean = this.canDistribute(state.getCurrentPlayer(), state, config);
             if (opponentIsStarving && playerDoesEmbargo) {
+
+        console.log('isLegal 5')
                 return MGPValidation.failure(MancalaFailure.SHOULD_DISTRIBUTE());
             }
         }
+        console.log('isLegal 6')
         return MGPValidation.SUCCESS;
     }
 

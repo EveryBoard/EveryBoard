@@ -16,7 +16,7 @@ import { AwaleComponent } from '../awale.component';
 
 const defaultConfig: MancalaConfig = AwaleRules.get().getDefaultRulesConfig();
 
-describe('AwaleComponent', () => {
+fdescribe('AwaleComponent', () => {
 
     doMancalaComponentTests({
         component: AwaleComponent,

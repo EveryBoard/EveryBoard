@@ -71,7 +71,9 @@ export abstract class MancalaComponent<R extends MancalaRules>
 
     protected availableDirections: Signal<ReadonlyArray<DirectionInfos>> = computed(() => {
         const optionalSelected: MGPOptional<Coord> = this.selectedSpace();
+        console.log('selected space seems to now be', optionalSelected)
         if (optionalSelected.isAbsent()) {
+            console.log('no direction then!')
             return [];
         }
         const config: MancalaConfig = this.config();
@@ -83,7 +85,7 @@ export abstract class MancalaComponent<R extends MancalaRules>
         if (this.rules.getSpaceOwner(abstractSelected, config).equals(Player.ZERO)) {
             const left: Coord = selected.getNext(new Vector( - 150, - 50));
             directions.push({
-                id: '#left-arrow',
+                id: 'left-arrow',
                 direction: 'CLOCKWISE',
                 translate: this.getSVGTranslation(left.x, left.y),
                 rotate: `rotate(0)`,
@@ -91,7 +93,7 @@ export abstract class MancalaComponent<R extends MancalaRules>
         } else {
             const right: Coord = selected.getNext(new Vector(150, 50));
             directions.push({
-                id: '#left-right',
+                id: 'right-arrow',
                 direction: 'CLOCKWISE',
                 translate: this.getSVGTranslation(right.x, right.y),
                 rotate: `rotate(180)`,
@@ -100,12 +102,13 @@ export abstract class MancalaComponent<R extends MancalaRules>
         if (config.verticalSowing) {
             const up: Coord = selected.getNext(new Vector( + 50, - 150));
             directions.push({
-                id: '#left-up',
+                id: 'up-arrow',
                 direction: 'UP',
                 translate: this.getSVGTranslation(up.x, up.y),
                 rotate: 'rotate(90)',
             });
         }
+        console.log('them directions are then', directions)
         return directions;
     });
 
@@ -225,6 +228,7 @@ export abstract class MancalaComponent<R extends MancalaRules>
 
     // TODO: make it private and don't call it in tests
     public async onLegalClick(x: number, y: number): Promise<MGPValidation> {
+        console.log('onLegalClick', x, y)
         const config: MancalaConfig = this.config();
         if (this.rules.getSpaceOwner(new Coord(x, y), config) === this.state().getCurrentOpponent()) {
             return this.cancelMove(MancalaFailure.MUST_DISTRIBUTE_YOUR_OWN_HOUSES());
@@ -246,9 +250,12 @@ export abstract class MancalaComponent<R extends MancalaRules>
         return direction === 'CLOCKWISE' ? '#left-arrow' : '#up-arrow';
     })
     protected onDirectionClick(direction: MancalaDistributionDirection): Promise<MGPValidation> {
+        console.log('onDirectionClick', direction, 0)
         const selectedSpace: Coord = this.selectedSpace().get();
-        this.selectedSpace.set(MGPOptional.empty()); // TODO: test
+        console.log('onDirectionClick', direction, 1)
+        // this.selectedSpace.set(MGPOptional.empty()); // TODO: test
         this.updateOrCreateCurrentMove(direction, selectedSpace.x, selectedSpace.y);
+        console.log('onDirectionClick', direction, 2)
         return this.continueMoveConstruction(direction, selectedSpace.x, selectedSpace.y);
     }
 
@@ -257,24 +264,34 @@ export abstract class MancalaComponent<R extends MancalaRules>
         x: number,
         y: number,
     ): Promise<MGPValidation> {
+        console.log('continueMoveConstruction', direction, x, y, '=> 0')
         const moveValidity: MGPValidation = await this.isDistributionLegal(direction, x, y);
+        console.log('continueMoveConstruction', direction, x, y, '=> 1')
         if (moveValidity.isFailure()) {
+            console.log('continueMoveConstruction', direction, x, y, '=> 2')
             return this.cancelMove(moveValidity.getReason());
         }
+        console.log('continueMoveConstruction', direction, x, y, '=> 3')
         const distributionResult: MancalaDistributionResult =
             await this.showSeedBySeedDistribution(MancalaDistribution.of(direction, x, y));
+        console.log('continueMoveConstruction', direction, x, y, '=> 4')
         if (distributionResult.endsUpInStore &&
             this.config().mustContinueDistributionAfterStore)
         {
+            console.log('continueMoveConstruction', direction, x, y, '=> 5')
             const player: Player = this.constructedState.getCurrentPlayer();
+            console.log('continueMoveConstruction', direction, x, y, '=> 6')
             if (MancalaRules.isStarving(player, distributionResult.resultingState.board, this.config())) {
                 // Player has no more seed to distribute
+                console.log('continueMoveConstruction', direction, x, y, '=> 7')
                 return this.chooseMove(this.currentMove.get());
             } else {
                 // Player can still distribute
+                console.log('continueMoveConstruction', direction, x, y, '=> 8')
                 return MGPValidation.SUCCESS;
             }
         } else {
+            console.log('continueMoveConstruction', direction, x, y, '=> 9')
             return this.chooseMove(this.currentMove.get());
         }
     }
@@ -284,21 +301,27 @@ export abstract class MancalaComponent<R extends MancalaRules>
         x: number,
         y: number,
     ): Promise<MGPValidation> {
+        console.log('isDistributionLegal 0')
         const config: MancalaConfig = this.config();
         const distributionResult: MancalaDistributionResult =
             await this.getDistributionResult(MancalaDistribution.of(direction, x, y));
+
+        console.log('isDistributionLegal 1')
         if (distributionResult.endsUpInStore &&
             config.mustContinueDistributionAfterStore
         ) {
             const player: Player = this.constructedState.getCurrentPlayer();
             if (MancalaRules.isStarving(player, distributionResult.resultingState.board, this.config())) {
                 // Player has no more seed to distribute
+                console.log('isDistributionLegal 2')
                 return this.rules.isLegal(this.currentMove.get(), this.state(), config);
             } else {
                 // Player can still distribute
+                console.log('isDistributionLegal 3')
                 return MGPValidation.SUCCESS;
             }
         } else {
+            console.log('isDistributionLegal 4')
             return this.rules.isLegal(this.currentMove.get(), this.state(), config);
         }
     }
@@ -315,16 +338,21 @@ export abstract class MancalaComponent<R extends MancalaRules>
         distribution: MancalaDistribution,
         showSeedBySeed: boolean,
     ): Promise<MancalaDistributionResult> {
+        console.log('getSimpleDistributionResult 0')
         const state: MancalaState = this.constructedState;
         const coord: Coord = distribution.coord;
         this.lastDistributedHouses.push(coord);
         const config: MancalaConfig = this.config();
         if (showSeedBySeed) {
+            console.log('getSimpleDistributionResult 1')
             await this.showSeedBySeed(distribution, state);
         }
+        console.log('getSimpleDistributionResult 2')
         const previousDistributionResult: MancalaDistributionResult = MancalaRules.getEmptyDistributionResult(state);
+        console.log('getSimpleDistributionResult 3')
         const distributionResult: MancalaDistributionResult =
             this.rules.distributeHouse(distribution, previousDistributionResult, config);
+        console.log('getSimpleDistributionResult 4')
         return distributionResult;
     }
 

@@ -270,6 +270,8 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
 
     describe(entries.gameName + ' component generic tests', () => {
 
+        const ARROW_CLASS: string = 'data-direction-arrow';
+
         function awaitEndOfMove(): void {
             // Wait for the longest possible game (Ba-Awa: 4 laps with 26 drops)
             // eslint-disable-next-line dot-notation
@@ -277,6 +279,11 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
             // eslint-disable-next-line dot-notation
             const lapsTime: number = entries.component['TIMEOUT_BETWEEN_LAPS'] * 4;
             tick(seedDropsTime + lapsTime);
+        }
+
+        function expectArrowToExist(arrowId: string): void {
+            mancalaTestUtils.testUtils.expectElementToExist(arrowId);
+            mancalaTestUtils.testUtils.expectElementToHaveClass(arrowId, ARROW_CLASS);
         }
 
         beforeEach(fakeAsync(async() => {
@@ -474,22 +481,62 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
             ]);
         }));
 
-        it('should show legal sowing direction when clicking with verticalSowing config', fakeAsync(async() => {
-            // Given a config with vertical sowing allowed
-            const customConfig: MancalaConfig = {
-                ...defaultConfig,
-                verticalSowing: true,
-            };
-            await mancalaTestUtils.testUtils.setupState(entries.distribution.state, { config: customConfig });
+        describe('vertical sowing configs', () => {
 
-            // When clicking on a space
-            const clickedCoord: Coord = entries.distribution.move.getFirstDistribution().coord;
-            await mancalaTestUtils.testUtils.expectClickSuccess(`#click-${ clickedCoord.x }-${ clickedCoord.y }`);
+            it('should show legal sowing direction to Player.ZERO when clicking', fakeAsync(async() => {
+                // Given a config with vertical sowing allowed
+                const customConfig: MancalaConfig = {
+                    ...defaultConfig,
+                    verticalSowing: true,
+                };
+                await mancalaTestUtils.testUtils.setupState(entries.distribution.state, { config: customConfig });
 
-            // Then the legal direction arrows should be displayed
-            mancalaTestUtils.testUtils.expectElementToExist('#left-arrow');
-            mancalaTestUtils.testUtils.expectElementToExist('#up-arrow');
-        }));
+                // When clicking on a space
+                const clickedCoord: Coord = entries.distribution.move.getFirstDistribution().coord;
+                await mancalaTestUtils.testUtils.expectClickSuccess(`#click-${ clickedCoord.x }-${ clickedCoord.y }`);
+
+                // Then the legal direction arrows should be displayed
+                expectArrowToExist('#left-arrow');
+                expectArrowToExist('#up-arrow');
+            }));
+
+            it('should show legal sowing direction to Player.ONE when clicking', fakeAsync(async() => {
+                // Given a config with vertical sowing allowed
+                const customConfig: MancalaConfig = {
+                    ...defaultConfig,
+                    verticalSowing: true,
+                };
+                await mancalaTestUtils.testUtils.setupState(entries.secondDistribution.state, { config: customConfig });
+
+                // When clicking on a space
+                const clickedCoord: Coord = entries.secondDistribution.move.getFirstDistribution().coord;
+                await mancalaTestUtils.testUtils.expectClickSuccess(`#click-${ clickedCoord.x }-${ clickedCoord.y }`);
+
+                // Then the legal direction arrows should be displayed
+                expectArrowToExist('#right-arrow');
+                expectArrowToExist('#up-arrow');
+            }));
+
+            fit('should do distribution in according direction when clicking on the arrow', fakeAsync(async() => {
+                console.clear()
+                console.log('za gomenz')
+                // Given a config with vertical sowing allowed and a space selected
+                const customConfig: MancalaConfig = {
+                    ...defaultConfig,
+                    verticalSowing: true,
+                };
+                await mancalaTestUtils.testUtils.setupState(entries.distribution.state, { config: customConfig });
+                const clickedCoord: Coord = entries.distribution.move.getFirstDistribution().coord;
+                await mancalaTestUtils.testUtils.expectClickSuccess(`#click-${ clickedCoord.x }-${ clickedCoord.y }`);
+
+                // When clicking on the direction
+                const move: MancalaMove = entries.distribution.move;
+
+                // Then the legal direction arrows should be displayed
+                await mancalaTestUtils.testUtils.expectMoveSuccess('#left-arrow', move);
+            }));
+
+        });
 
         describe('Move Animation', () => {
 

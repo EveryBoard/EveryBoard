@@ -17,7 +17,7 @@ const TIMEOUT_BETWEEN_LAPS: number = 1000;
 
 const TIMEOUT_BETWEEN_SEEDS: number = 100;
 
-fdescribe('BaAwaComponent', () => {
+describe('BaAwaComponent', () => {
 
     let mancalaTestUtils: MancalaComponentTestUtils<BaAwaComponent, BaAwaRules>;
     const defaultConfig: BaAwaConfig = BaAwaRules.get().getDefaultRulesConfig();
