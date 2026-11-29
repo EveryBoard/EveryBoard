@@ -253,10 +253,7 @@ export class DiaballikComponent extends RectangularGameComponent<DiaballikRules,
     private async addSubMove(subMove: DiaballikSubMove, stateAfterSubMove: DiaballikState): Promise<MGPValidation> {
         this.currentSelection.set(MGPOptional.empty());
         this.indicators.set(new Set());
-        this.subMoves.set([
-            ...this.subMoves(),
-            subMove,
-        ]);
+        this.subMoves.update((subMoves: ReadonlyArray<DiaballikSubMove>) => subMoves.concat(subMove));
         this.stateInConstruction = stateAfterSubMove;
         if (this.subMoves().length === 3) {
             const move: DiaballikMove = new DiaballikMove(
