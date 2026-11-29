@@ -20,7 +20,7 @@ func TestConnectionWorkflow(t *testing.T) {
 
 	// When we add a connection
 	connection := &MockConnection{ID: 42}
-	manager.AddConnection(user, connection)
+	manager.AddConnection(t.Context(), user, connection)
 
 	// Then it should be there
 	connections := manager.AllUserConnections(user)
@@ -30,7 +30,7 @@ func TestConnectionWorkflow(t *testing.T) {
 
 	// When we add another one for the same user
 	otherConnection := &MockConnection{ID: 43}
-	manager.AddConnection(user, otherConnection)
+	manager.AddConnection(t.Context(), user, otherConnection)
 	// Then it should be there along with the other one
 	connections = manager.AllUserConnections(user)
 	require.Len(t, connections, 2, "user should have two connections")
@@ -82,7 +82,7 @@ func TestManyMessages(t *testing.T) {
 	connection := &CountMessagesConnection{
 		receiveNext: make(chan struct{}, 1),
 	}
-	manager.AddConnection(user, connection)
+	manager.AddConnection(t.Context(), user, connection)
 	// When sending many messages (to simulate a player reconnecting and receiving all events)
 	numberOfMessages := 100
 	for range numberOfMessages {

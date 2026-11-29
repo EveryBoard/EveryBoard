@@ -2,6 +2,7 @@ package ws
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 	"time"
 
@@ -20,7 +21,7 @@ func TestConnectionMessageQueueHandlesBurst(t *testing.T) {
 	require.Len(t, clients, 1)
 	for client := range clients {
 		for i := range 100 {
-			config.Connections.SendMessage(client, protocol.ErrorMessage{Reason: fmt.Sprint(i)})
+			config.Connections.SendMessage(client, protocol.ErrorMessage{Reason: strconv.Itoa(i)})
 		}
 	}
 	for i := range 100 {

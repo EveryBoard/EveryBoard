@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/auth"
@@ -58,7 +59,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = connection.CloseNow() }()
 
 	client := newClientSession(connection, minimalUser, h.store, h.connections, h.subscriptions, h.notifier)
-	if err := client.start(); err != nil {
+	// The upgraded connection has its own lifetime.
+	if err := client.start(context.WithoutCancel(r.Context())); err != nil {
 		logger.Error.Printf("cannot get current game: %v", err)
 	}
 }

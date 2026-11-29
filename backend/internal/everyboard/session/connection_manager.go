@@ -74,7 +74,7 @@ func NewConnectionManager[Connection ConnectionLike]() ConnectionManager[Connect
 	}
 }
 
-func (connectionManager *ConnectionManager[Connection]) AddConnection(user model.MinimalUser, client Connection) {
+func (connectionManager *ConnectionManager[Connection]) AddConnection(ctx context.Context, user model.MinimalUser, client Connection) {
 	connectionManager.lock.Lock()
 	defer connectionManager.lock.Unlock()
 
@@ -111,8 +111,8 @@ func (connectionManager *ConnectionManager[Connection]) AddConnection(user model
 						logger.Error.Printf("error when marshalling message: %v", err)
 					}
 					logger.Debug.Printf(">>> [%s] %v", user.Name, string(toSend))
-					ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-					err = client.Write(ctx, websocket.MessageText, toSend)
+					writeCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+					err = client.Write(writeCtx, websocket.MessageText, toSend)
 					cancel()
 					if err != nil && websocket.CloseStatus(err) == -1 && !errors.Is(err, net.ErrClosed) {
 						// in case the connection has been closed, we will ignore sent messages

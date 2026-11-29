@@ -48,6 +48,9 @@ func dialWebSocket(t *testing.T, url string, headers http.Header) (*websocket.Co
 	if response == nil {
 		return connection, 0, err
 	}
+	if response.Body != nil {
+		_ = response.Body.Close()
+	}
 	return connection, response.StatusCode, err
 }
 
