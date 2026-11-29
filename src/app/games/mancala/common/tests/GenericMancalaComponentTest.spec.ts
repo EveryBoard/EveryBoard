@@ -35,8 +35,7 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>, R extends 
         const lastDistribution: MancalaDistribution = move.distributions[move.distributions.length - 1];
         const coord: Coord = new Coord(lastDistribution.x, lastDistribution.y);
         const moveDuration: number = this.showSeedBySeed(coord, state, config);
-        this.testUtils.clickElementAndAdvanceTime(click, moveDuration);
-        this.testUtils.expectMoveToHaveSucceeded(click, move);
+        this.testUtils.expectMoveSuccessAndAdvanceTime(click, move, moveDuration);
     }
 
     private showSeedBySeed(coord: Coord, state: MancalaState, config: MancalaConfig): number {

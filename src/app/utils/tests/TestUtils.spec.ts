@@ -204,7 +204,6 @@ export class SimpleComponentTestUtils<T> {
     public clickElementAndAdvanceTime(elementName: string, elapsedMs: number = 0): void {
         const element: DebugElement = this.findElement(elementName);
         element.triggerEventHandler('click', null);
-        tick(0);
         if (elapsedMs > 0) {
             tick(elapsedMs);
         }
@@ -630,7 +629,12 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         return this.expectMoveSuccessWithAsymmetricNaming(elementName, elementName, move, clickAnimationDuration);
     }
 
-    public expectMoveToHaveSucceeded(elementName: string, move: Move): void {
+    public expectMoveSuccessAndAdvanceTime(elementName: string, move: Move, elapsedMs: number): void {
+        this.clickElementAndAdvanceTime(elementName, elapsedMs);
+        this.expectMoveToHaveSucceeded(elementName, move);
+    }
+
+    private expectMoveToHaveSucceeded(elementName: string, move: Move): void {
         expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(elementName);
         this.canUserPlaySpy.calls.reset();
         expect(this.chooseMoveSpy).toHaveBeenCalledOnceWith(move);
@@ -646,12 +650,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         clickAnimationDuration?: number,
     ): Promise<void> {
         await this.clickElement(nameInHtml);
-        expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(nameInFunction);
-        this.canUserPlaySpy.calls.reset();
-        expect(this.chooseMoveSpy).toHaveBeenCalledOnceWith(move);
-        this.chooseMoveSpy.calls.reset();
-        expect(this.onLegalUserMoveSpy).toHaveBeenCalledOnceWith(move);
-        this.onLegalUserMoveSpy.calls.reset();
+        this.expectMoveToHaveSucceeded(nameInFunction, move);
     }
 
     public async expectMoveFailure(elementName: string, reason: string, move: Move): Promise<void> {
