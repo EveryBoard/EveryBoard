@@ -112,15 +112,19 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
     });
 
     protected readonly remainingPieceZeroCenters: Signal<ReadonlyArray<number>> = computed(() => {
-        return ArrayUtils.range(this.remaining().get(Player.ZERO)).map((x: number) => {
-            return this.boardWidth() - this.getRemainingPieceCx(x);
-        });
+        return ArrayUtils
+            .range(this.remaining().get(Player.ZERO))
+            .map((x: number) => {
+                return this.boardWidth() - this.getRemainingPieceCx(x);
+            });
     });
 
     protected readonly remainingPieceOneCenters: Signal<ReadonlyArray<number>> = computed(() => {
-        return ArrayUtils.range(this.remaining().get(Player.ONE)).map((x: number) => {
-            return this.boardWidth() - this.getRemainingPieceCx(x);
-        });
+        return ArrayUtils
+            .range(this.remaining().get(Player.ONE))
+            .map((x: number) => {
+                return this.getRemainingPieceCx(x);
+            });
     });
 
     private static getArrowCoord(): string {
@@ -278,7 +282,7 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
     }
 
     private getBlockTransform(x: number): string {
-        const yOffset: number = ((this.board.length - 1 - x) * this.SPACE_SIZE) + (0.5 * this.SPACE_SIZE);
+        const yOffset: number = ((this.width() - 1 - x) * this.SPACE_SIZE) + (0.5 * this.SPACE_SIZE);
         const xOffset: number = x * this.SPACE_SIZE;
         return this.getSVGTranslation(xOffset, yOffset);
     }
