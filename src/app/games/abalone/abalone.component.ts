@@ -245,13 +245,12 @@ export class AbaloneComponent extends HexagonalGameComponent<
             }
             const isLegal: MGPFallible<AbaloneLegalityInformation> = this.rules.isLegal(theoretical, state, config);
             if (isLegal.isSuccess()) {
-                const arrow: Arrow<HexaDirection> =
-                    new Arrow<HexaDirection>(
-                        startToEnd.start,
-                        startToEnd.pointed,
-                        dir,
-                        (c: Coord) => this.hexaLayout.getCenterAt(c),
-                    );
+                const arrow: Arrow<HexaDirection> = new Arrow<HexaDirection>(
+                    startToEnd.start,
+                    startToEnd.pointed,
+                    dir,
+                    (c: Coord) => this.hexaLayout.getCenterAt(c),
+                );
                 directions.push(arrow);
             }
         }
