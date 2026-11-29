@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { KamisadoColor } from '@everyboard/games/kamisado';
 import { KamisadoMove } from '@everyboard/games/kamisado';

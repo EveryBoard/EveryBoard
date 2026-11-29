@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { Player, PlayerOrNone } from '@everyboard/games';
 import { SquarzMove } from '@everyboard/games/squarz';

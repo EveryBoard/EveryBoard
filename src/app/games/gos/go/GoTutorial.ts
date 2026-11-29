@@ -1,4 +1,3 @@
-
 import { PlayerNumberMap } from '@everyboard/games';
 import { GoMove } from '@everyboard/games/go';
 import { GoPhase } from '@everyboard/games/go';

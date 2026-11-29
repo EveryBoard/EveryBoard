@@ -32,7 +32,6 @@ import { ViewConfigComponent } from '../../normal-component/view-config/view-con
 import { GameWrapper } from '../GameWrapper';
 import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 
-
 type AIChoice = {
     id: string;
     name: string;

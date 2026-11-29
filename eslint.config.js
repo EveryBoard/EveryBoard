@@ -101,6 +101,11 @@ module.exports = [{
         complexity: ['error', 20],
         '@angular-eslint/no-output-rename': ['warn'],
         '@angular-eslint/component-class-suffix': ['warn'],
+        '@stylistic/ts/no-multiple-empty-lines': ['error', {
+                max: 1,
+                maxBOF: 0,
+                maxEOF: 0,
+            }],
         '@stylistic/ts/member-delimiter-style': [
             'error',
             {

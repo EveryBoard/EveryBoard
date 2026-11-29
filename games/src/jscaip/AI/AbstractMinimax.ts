@@ -86,7 +86,6 @@ export abstract class AbstractMinimax<
         return JSON.stringify(state);
     }
 
-
     public abstract doChooseNextMove(node: GameNode<M, S>, options: O, config: C): M;
 
     public configureFromConfig(

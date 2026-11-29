@@ -1,4 +1,3 @@
-
 import { PlayerNumberMap } from '@everyboard/games';
 import { GoPhase } from '@everyboard/games/triangular-go';
 import { GoPiece } from '@everyboard/games/triangular-go';

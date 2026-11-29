@@ -1,4 +1,3 @@
-
 import { PlayerNumberMap } from '@everyboard/games';
 import { GoPhase } from '@everyboard/games/hexagonal-go';
 import { GoPiece } from '@everyboard/games/hexagonal-go';

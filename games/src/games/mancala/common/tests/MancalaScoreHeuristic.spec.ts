@@ -57,7 +57,6 @@ describe('MancalaScoreHeuristic', () => {
             expect(bounds.player1Best).toEqual(BoardValue.ofSingle(0, 48));
         });
 
-
         it('should return the score metrics', () => {
             // Given a state with scores
             const board: number[][] = [

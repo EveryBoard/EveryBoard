@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { CheckersConfig } from '@everyboard/games/international-checkers';
 import { CheckersMove } from '@everyboard/games/international-checkers';

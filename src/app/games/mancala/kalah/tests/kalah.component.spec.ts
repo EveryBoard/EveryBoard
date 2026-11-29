@@ -41,7 +41,6 @@ describe('KalahComponent', () => {
         }();
     }
 
-
     doMancalaComponentTests({
         component: KalahComponent,
         gameName: 'Kalah',

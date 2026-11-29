@@ -194,7 +194,6 @@ describe('Minimax', () => {
         expect(result.isPresent()).toBeTrue();
     });
 
-
     describe('getBestMove', () => {
         it('should have return all moves when all have the same value', () => {
             // Given any node with equivalent moves

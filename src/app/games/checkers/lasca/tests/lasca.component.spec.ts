@@ -165,7 +165,6 @@ const lascaEntries: CheckersComponentTestEntries<LascaComponent, LascaRules> = {
     },
 };
 
-
 describe('LascaComponent', () => {
 
     const defaultConfig: CheckersConfig = LascaRules.get().getDefaultRulesConfig();
