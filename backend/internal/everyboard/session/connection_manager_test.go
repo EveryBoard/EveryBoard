@@ -1,12 +1,14 @@
 package session
 
 import (
+	"context"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/require"
 )
 
@@ -64,17 +66,13 @@ type CountMessagesConnection struct {
 	receiveNext      chan struct{} // to signal that we should receive the next message
 }
 
-func (c *CountMessagesConnection) WriteMessage(_ int, _ []byte) error {
+func (c *CountMessagesConnection) Write(_ context.Context, _ websocket.MessageType, _ []byte) error {
 	<-c.receiveNext // wait for being signalled to receive the next message (to simulate network delays)
 	c.messagesReceived.Add(1)
 	return nil
 }
 
-func (c *CountMessagesConnection) SetWriteDeadline(_ time.Time) error {
-	return nil
-}
-
-func (c *CountMessagesConnection) Close() error {
+func (c *CountMessagesConnection) CloseNow() error {
 	return nil
 }
 func TestManyMessages(t *testing.T) {

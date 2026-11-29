@@ -1,8 +1,10 @@
 package session
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"sync"
 	"time"
 
@@ -10,7 +12,7 @@ import (
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/utils"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 // Internal type to deal with message queues properly
@@ -46,11 +48,9 @@ func (q *queue) pop() (protocol.OutgoingMessage, bool) {
 type ConnectionLike interface {
 	comparable
 	// Send a message over the connection
-	WriteMessage(messageType int, data []byte) error
-	// Close the connection
-	Close() error
-	// Set a timeout for sending a message, for better robustness
-	SetWriteDeadline(t time.Time) error
+	Write(ctx context.Context, messageType websocket.MessageType, data []byte) error
+	// Close the connection immediately.
+	CloseNow() error
 }
 
 // The informations of a connection
@@ -111,9 +111,10 @@ func (connectionManager *ConnectionManager[Connection]) AddConnection(user model
 						logger.Error.Printf("error when marshalling message: %v", err)
 					}
 					logger.Debug.Printf(">>> [%s] %v", user.Name, string(toSend))
-					_ = client.SetWriteDeadline(time.Now().Add(10 * time.Second))
-					err = client.WriteMessage(websocket.TextMessage, toSend)
-					if err != nil && !websocket.IsCloseError(err) && !errors.Is(err, websocket.ErrCloseSent) {
+					ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+					err = client.Write(ctx, websocket.MessageText, toSend)
+					cancel()
+					if err != nil && websocket.CloseStatus(err) == -1 && !errors.Is(err, net.ErrClosed) {
 						// in case the connection has been closed, we will ignore sent messages
 						logger.Error.Printf("error when sending message: %v", err)
 					}
@@ -139,7 +140,7 @@ func (connectionManager *ConnectionManager[Connection]) SendMessage(client Conne
 	// Queue the message and signal the handler
 	if !infos.queue.push(message) {
 		logger.Error.Printf("Queue full for user %s, disconnecting", infos.user.Name)
-		_ = client.Close()
+		_ = client.CloseNow()
 		return
 	}
 	select {

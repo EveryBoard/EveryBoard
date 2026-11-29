@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	cloud.google.com/go/firestore v1.29.2
 	firebase.google.com/go/v4 v4.23.0
-	github.com/gorilla/websocket v1.5.3
+	github.com/coder/websocket v1.8.15
 	github.com/sqids/sqids-go v0.4.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/api v0.316.0

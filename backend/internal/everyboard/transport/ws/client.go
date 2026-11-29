@@ -1,6 +1,8 @@
 package ws
 
 import (
+	"context"
+
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/apperror"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/handler"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/logger"
@@ -9,7 +11,7 @@ import (
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/store"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 type clientSession struct {
@@ -66,7 +68,7 @@ func (c clientSession) sendInitialState() error {
 
 func (c clientSession) readMessages() {
 	for {
-		_, msg, err := c.connection.ReadMessage()
+		_, msg, err := c.connection.Read(context.Background())
 		if err != nil {
 			c.disconnect()
 			return
