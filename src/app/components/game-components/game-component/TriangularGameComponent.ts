@@ -6,13 +6,14 @@ import { GameState } from '@everyboard/games';
 
 import { GameComponent } from './GameComponent';
 
-export abstract class TriangularGameComponent<R extends SuperRules<M, S, C, L>,
-                                              M extends Move,
-                                              S extends GameState,
-                                              C extends RulesConfig = EmptyRulesConfig,
-                                              L = void>
-    extends GameComponent<R, M, S, C, L>
-{
+export abstract class TriangularGameComponent<
+    R extends SuperRules<M, S, C, L>,
+    M extends Move,
+    S extends GameState,
+    C extends RulesConfig = EmptyRulesConfig,
+    L = void
+> extends GameComponent<R, M, S, C, L> {
+
     public constructor(urlName: string) {
         super(urlName);
     }

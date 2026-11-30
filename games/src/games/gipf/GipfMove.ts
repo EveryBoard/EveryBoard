@@ -14,8 +14,10 @@ export class GipfPlacement {
         (placement: GipfPlacement): GipfPlacementFields => [placement.coord, placement.direction],
         (fields: GipfPlacementFields): GipfPlacement => new GipfPlacement(fields[0], fields[1]),
     );
-    public constructor(public readonly coord: Coord,
-                       public readonly direction: MGPOptional<HexaDirection>) {
+    public constructor(
+        public readonly coord: Coord,
+        public readonly direction: MGPOptional<HexaDirection>,
+    ) {
     }
     public toString(): string {
         if (this.direction.isPresent()) {
