@@ -196,6 +196,26 @@ describe('Set', () => {
 
     });
 
+    describe('some', () => {
+
+        it('should return true if one element match', () => {
+            function pred(value: number): boolean {
+                return value >= 2;
+            }
+            const set: Set<number> = new Set([1, 2]);
+            expect(set.some(pred)).toBeTrue();
+        });
+
+        it('should return false if no element match', () => {
+            function pred(value: number): boolean {
+                return value >= 9;
+            }
+            const set: Set<number> = new Set([1, 2]);
+            expect(set.some(pred)).toBeFalse();
+        });
+
+    });
+
     describe('removeElement', () => {
 
         it('should keep all elements but the provided one', () => {
