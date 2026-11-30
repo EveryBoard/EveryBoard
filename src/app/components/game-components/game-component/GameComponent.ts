@@ -67,7 +67,7 @@ export abstract class GameComponent<
         mcts: [],
     };
 
-    public readonly canPass: Signal<boolean> = computed(() => { // TODO: render private
+    public readonly canPass: Signal<boolean> = computed(() => {
         const node: GameNode<M, S> = this.node();
         const config: C = this.config();
         return this.rules.canPass(node, config);
