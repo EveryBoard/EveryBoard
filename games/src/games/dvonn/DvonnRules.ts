@@ -115,6 +115,10 @@ export class DvonnRules extends Rules<DvonnMove, DvonnState> {
         return MGPValidation.SUCCESS;
     }
 
+    public override canPass(node: DvonnNode, _: EmptyRulesConfig): boolean {
+        return this.canOnlyPass(node.gameState);
+    }
+
     public canOnlyPass(state: DvonnState): boolean {
         return DvonnRules.getMovablePieces(state).length === 0;
     }

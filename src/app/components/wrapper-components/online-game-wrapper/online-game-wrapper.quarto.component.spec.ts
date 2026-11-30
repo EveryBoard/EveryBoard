@@ -1,5 +1,5 @@
 /* eslint-disable max-lines-per-function */
-import { DebugElement } from '@angular/core';
+import { computed, DebugElement, signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
@@ -436,12 +436,12 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
         await receiveEndGame();
     }));
 
-    it('should allow player to pass when gameComponent allows it', fakeAsync(async() => {
+    it('should allow player to pass when gameComponent has a rules instance that allows it', fakeAsync(async() => {
         // Given a game where it is possible to pass
         await prepareTestUtilsFor(UserMocks.CREATOR_AUTH_USER);
         await receiveSync();
         testUtils.expectElementToBeDisabled('#pass');
-        wrapper.gameComponent.canPass = true;
+        spyOn(wrapper.gameComponent.rules, 'canPass').and.returnValue(true);
         spyOn(wrapper.gameComponent, 'pass').and.resolveTo(MGPValidation.SUCCESS);
         testUtils.detectChanges();
 

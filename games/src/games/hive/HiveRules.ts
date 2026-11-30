@@ -221,7 +221,8 @@ export class HiveRules extends Rules<HiveMove, HiveState> {
     }
 
     public shouldPass(state: HiveState): boolean {
-        return this.getPossibleDropLocations(state).size() === 0 && this.getPossibleMovesOnBoard(state).size() === 0;
+        return this.getPossibleDropLocations(state).size() === 0 &&
+            this.getPossibleMovesOnBoard(state).size() === 0;
     }
 
     public override getGameStatus(node: HiveNode): GameStatus {
@@ -245,6 +246,10 @@ export class HiveRules extends Rules<HiveMove, HiveState> {
         }
 
         return GameStatus.ONGOING;
+    }
+
+    public override canPass(node: HiveNode, _: EmptyRulesConfig): boolean {
+        return this.shouldPass(node.gameState);
     }
 
 }

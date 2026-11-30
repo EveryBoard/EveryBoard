@@ -232,4 +232,8 @@ export class KamisadoRules extends Rules<KamisadoMove, KamisadoState> {
         }
     }
 
+    public override canPass(node: KamisadoNode, _: EmptyRulesConfig): boolean {
+        return KamisadoRules.mustPass(node.gameState);
+    }
+
 }

@@ -65,7 +65,6 @@ export class TriangularGoComponent extends TriangularGameComponent<
             }],
         };
         this.encoder = GoMove.encoder;
-        this.canPass = true;
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
     }
 
@@ -109,7 +108,6 @@ export class TriangularGoComponent extends TriangularGameComponent<
         this.updateScores();
 
         this.ko = state.koCoord;
-        this.canPass = phase.allowsPass();
     }
 
     private updateScores(): void {

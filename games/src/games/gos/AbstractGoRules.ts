@@ -437,5 +437,9 @@ export abstract class AbstractGoRules<C extends AbstractGoConfig>
         }
     }
 
+    public override canPass(node: GoNode, _: C): boolean {
+        return node.gameState.phase.allowsPass();
+    }
+
 }
 

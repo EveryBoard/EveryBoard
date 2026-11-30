@@ -79,6 +79,10 @@ export abstract class SuperRules<
     }
 
     public abstract getGameStatus(node: GameNode<M, S>, config: C): GameStatus;
+
+    public canPass(_node: GameNode<M, S>, _config: C): boolean {
+        return false;
+    }
 }
 
 export abstract class ConfigurableRules<
