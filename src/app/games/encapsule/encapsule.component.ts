@@ -1,33 +1,33 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 
-import { MGPMap, MGPOptional, MGPValidation, Utils, Set } from '@everyboard/lib';
+import { DummyHeuristic } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { Orthogonal } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { EncapsuleFailure } from '@everyboard/games/encapsule';
+import { EncapsuleMove } from '@everyboard/games/encapsule';
+import { EncapsuleMoveGenerator } from '@everyboard/games/encapsule';
+import { EncapsulePiece } from '@everyboard/games/encapsule';
+import { EncapsuleConfig, EncapsuleLegalityInformation, EncapsuleRules } from '@everyboard/games/encapsule';
+import { EncapsuleState, EncapsuleSpace, EncapsuleSizeToNumberMap } from '@everyboard/games/encapsule';
+import { MGPMap, MGPOptional, MGPValidation, Set, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { RectangularGameComponent } from '../../components/game-components/rectangular-game-component/RectangularGameComponent';
-import { DummyHeuristic } from '../../jscaip/AI/DummyHeuristic';
-import { Coord } from '../../jscaip/Coord';
-import { Orthogonal } from '../../jscaip/Orthogonal';
-import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { RingComponent } from '../common/ring/ring.component';
 
-import { EncapsuleFailure } from './EncapsuleFailure';
-import { EncapsuleMove } from './EncapsuleMove';
-import { EncapsuleMoveGenerator } from './EncapsuleMoveGenerator';
-import { EncapsulePiece } from './EncapsulePiece';
-import { EncapsuleConfig, EncapsuleLegalityInformation, EncapsuleRules } from './EncapsuleRules';
-import { EncapsuleState, EncapsuleSpace, EncapsuleSizeToNumberMap } from './EncapsuleState';
-
 type SquareData = {
-    coordClasses: string[] | string;
-    piecesData: PieceData[];
+    readonly coordClasses: ReadonlyArray<string> | string;
+    readonly piecesData: ReadonlyArray<PieceData>;
 }
 
 type PieceData = {
-    radius: number;
-    classes: string[];
-    translate: string;
+    readonly radius: number;
+    readonly classes: ReadonlyArray<string>;
+    readonly translate: string;
 }
 
 @Component({
@@ -37,22 +37,23 @@ type PieceData = {
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass, RingComponent],
 })
-export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
-                                                                 EncapsuleMove,
-                                                                 EncapsuleState,
-                                                                 EncapsuleSpace,
-                                                                 EncapsuleConfig,
-                                                                 EncapsuleLegalityInformation>
-{
-    private lastLandingCoord: MGPOptional<Coord> = MGPOptional.empty();
-    private lastStartingCoord: MGPOptional<Coord> = MGPOptional.empty();
-    protected ringStrokeWidth: number = this.STROKE_WIDTH;
-    protected chosenCoord: MGPOptional<Coord> = MGPOptional.empty();
-    private chosenPiece: MGPOptional<EncapsulePiece> = MGPOptional.empty();
-    private remainingPieceCenterCoords: MGPMap<Player, Coord[]> = new MGPMap();
-    protected victoryCoords: Coord[] = [];
-    protected boardPieces: SquareData[][] = [];
-    protected pieceSizeToRadius: MGPMap<EncapsulePiece, number> = new MGPMap();
+export class EncapsuleComponent extends RectangularGameComponent<
+    EncapsuleRules,
+    EncapsuleMove,
+    EncapsuleState,
+    EncapsuleSpace,
+    EncapsuleConfig,
+    EncapsuleLegalityInformation
+> {
+    private readonly lastLandingCoord: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
+    private readonly lastStartingCoord: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
+    protected readonly ringStrokeWidth: WritableSignal<number> = signal(this.STROKE_WIDTH);
+    protected readonly chosenCoord: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
+    private readonly chosenPiece: WritableSignal<MGPOptional<EncapsulePiece>> = signal(MGPOptional.empty());
+    private readonly remainingPieceCenterCoords: WritableSignal<MGPMap<Player, Coord[]>> = signal(new MGPMap());
+    protected readonly victoryCoords: WritableSignal<ReadonlyArray<Coord>> = signal([]);
+    protected readonly boardPieces: WritableSignal<Table<SquareData>> = signal([]);
+    protected readonly pieceSizeToRadius: WritableSignal<MGPMap<EncapsulePiece, number>> = signal(new MGPMap());
 
     public constructor() {
         super('Encapsule');
@@ -79,31 +80,30 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
     }
 
     protected override async showLastMove(move: EncapsuleMove): Promise<void> {
-        this.lastLandingCoord = MGPOptional.of(move.landingCoord);
-        this.lastStartingCoord = move.startingCoord;
+        this.lastLandingCoord.set(MGPOptional.of(move.landingCoord));
+        this.lastStartingCoord.set(move.startingCoord);
         this.renderBoardPiece();
     }
 
     public override hideLastMove(): void {
-        this.lastLandingCoord = MGPOptional.empty();
-        this.lastStartingCoord = MGPOptional.empty();
+        this.lastLandingCoord.set(MGPOptional.empty());
+        this.lastStartingCoord.set(MGPOptional.empty());
         if (this.board) {
             this.renderBoardPiece();
         }
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.state = this.getState();
         const config: EncapsuleConfig = this.config();
-        this.board = this.state.getCopiedBoard();
+        this.board = this.state().getCopiedBoard();
         this.renderBoardPiece();
         this.calculateLeftPieceCoords();
-        this.victoryCoords = EncapsuleRules.get().getVictoriousCoords(this.state, config);
+        this.victoryCoords.set(EncapsuleRules.get().getVictoriousSpaces(this.state(), config));
         this.setRingStrokeWidth();
     }
 
     private renderBoardPiece(): void {
-        this.boardPieces = this.board.map(
+        this.boardPieces.set(this.board.map(
             (line: EncapsuleSpace[], y: number) => {
                 return line.map((space: EncapsuleSpace, x: number) => {
                     const piecesData: PieceData[] = this
@@ -124,27 +124,28 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
                     };
                 });
             },
-        );
+        ));
     }
 
     private setRingStrokeWidth(): void {
-        const configSize: number = this.state.nbOfPieceSize;
+        const configSize: number = this.state().nbOfPieceSize;
         const innerRadius: number = (this.SPACE_SIZE - this.STROKE_WIDTH) / 2;
         // This below is the stroke of the ring + 1 inter-ring-space
-        this.ringStrokeWidth = innerRadius / configSize;
+        const ringStrokeWidth: number = innerRadius / configSize;
         // This is only the stroke of the ring (2 stroke + width)
-        this.ringStrokeWidth = 2 * this.ringStrokeWidth / 3;
+        this.ringStrokeWidth.set(2 * ringStrokeWidth / 3);
         this.calculatePieceSizeToRadius();
     }
 
     private calculatePieceSizeToRadius(): void {
-        this.pieceSizeToRadius = new MGPMap();
+        const pieceSizeToRadius: MGPMap<EncapsulePiece, number> = new MGPMap();
         for (const player of Player.PLAYERS) {
-            for (let size: number = 1; size <= this.state.nbOfPieceSize; size++) {
+            for (let size: number = 1; size <= this.state().nbOfPieceSize; size++) {
                 const piece: EncapsulePiece = EncapsulePiece.ofSizeAndPlayer(size, player);
-                this.pieceSizeToRadius.set(piece, this.getPieceRadius(size));
+                pieceSizeToRadius.set(piece, this.getPieceRadius(size));
             }
         }
+        this.pieceSizeToRadius.set(pieceSizeToRadius);
     }
 
     private getListPieces(content: EncapsuleSpace): EncapsulePiece[] {
@@ -152,7 +153,7 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
     }
 
     protected getRemainingPiecesTypeOfPlayer(player: Player): Set<EncapsulePiece> {
-        const pieceMap: EncapsuleSizeToNumberMap = this.getState().getRemainingPiecesOfPlayer(player);
+        const pieceMap: EncapsuleSizeToNumberMap = this.state().getRemainingPiecesOfPlayer(player);
         const remainingSizeToNumber: MGPMap<number, number> =
             pieceMap.filter((_key: number, value: number) => value > 0);
         const remainingPieceSet: Set<number> = remainingSizeToNumber.getKeySet();
@@ -162,12 +163,12 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
     @ClickHandler((x: number, y: number) => `#click-${ x }-${ y }`)
     protected async onBoardClick(x: number, y: number): Promise<MGPValidation> {
         const clickedCoord: Coord = new Coord(x, y);
-        const state: EncapsuleState = this.getState();
-        if (this.chosenCoord.isAbsent()) {
-            this.chosenCoord = MGPOptional.of(clickedCoord);
-            if (this.chosenPiece.isPresent()) {
+        const state: EncapsuleState = this.state();
+        if (this.chosenCoord().isAbsent()) {
+            this.chosenCoord.set(MGPOptional.of(clickedCoord));
+            if (this.chosenPiece().isPresent()) {
                 const chosenMove: EncapsuleMove =
-                    EncapsuleMove.ofDrop(this.chosenPiece.get(), clickedCoord);
+                    EncapsuleMove.ofDrop(this.chosenPiece().get(), clickedCoord);
                 return this.chooseMove(chosenMove);
             } else if (state.getPieceAt(clickedCoord).belongsTo(state.getCurrentPlayer()) === false) {
                 return this.cancelMove(EncapsuleFailure.INVALID_PIECE_SELECTED());
@@ -176,31 +177,31 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
                 return MGPValidation.SUCCESS;
             }
         } else {
-            if (this.chosenCoord.equalsValue(clickedCoord)) {
+            if (this.chosenCoord().equalsValue(clickedCoord)) {
                 return this.cancelMove();
             } else {
                 const chosenMove: EncapsuleMove =
-                    EncapsuleMove.ofMove(this.chosenCoord.get(), clickedCoord);
+                    EncapsuleMove.ofMove(this.chosenCoord().get(), clickedCoord);
                 return this.chooseMove(chosenMove);
             }
         }
     }
 
     public override cancelMoveAttempt(): void {
-        this.chosenCoord = MGPOptional.empty();
-        this.chosenPiece = MGPOptional.empty();
+        this.chosenCoord.set(MGPOptional.empty());
+        this.chosenPiece.set(MGPOptional.empty());
     }
 
     @ClickHandler((piece: EncapsulePiece) => '#remaining-piece-' + piece.toString())
     protected async onPieceClick(piece: EncapsulePiece): Promise<MGPValidation> {
-        const state: EncapsuleState = this.getState();
+        const state: EncapsuleState = this.state();
         if (state.isDroppable(piece) === false) {
             return this.cancelMove(EncapsuleFailure.NOT_DROPPABLE());
-        } else if (this.chosenCoord.isAbsent()) {
-            if (this.chosenPiece.equalsValue(piece)) {
+        } else if (this.chosenCoord().isAbsent()) {
+            if (this.chosenPiece().equalsValue(piece)) {
                 return this.cancelMove();
             } else {
-                this.chosenPiece = MGPOptional.of(piece);
+                this.chosenPiece.set(MGPOptional.of(piece));
                 return MGPValidation.SUCCESS;
             }
         } else {
@@ -217,10 +218,10 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
 
     private isSelected(x: number, y: number): boolean {
         const coord: Coord = new Coord(x, y);
-        if (this.lastStartingCoord.equalsValue(coord)) {
+        if (this.lastStartingCoord().equalsValue(coord)) {
             return true;
         }
-        if (this.lastLandingCoord.equalsValue(coord)) {
+        if (this.lastLandingCoord().equalsValue(coord)) {
             return true;
         }
         return false;
@@ -246,7 +247,7 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
         // We want a stroke such that:
         //     - the stroke of the biggest piece still fits within a space of (SPACE_SIZE - HALF_STROKE)
         //     - the spacing between concentric circles is half as big as their stroke
-        return 1.5 * size * this.ringStrokeWidth;
+        return 1.5 * size * this.ringStrokeWidth();
     }
 
     protected getSidePieceClasses(piece: EncapsulePiece): string[] {
@@ -258,7 +259,7 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
     }
 
     private isSelectedPiece(piece: EncapsulePiece): boolean {
-        return this.chosenPiece.equalsValue(piece);
+        return this.chosenPiece().equalsValue(piece);
     }
 
     private calculateLeftPieceCoords(): void {
@@ -271,9 +272,9 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
          * 3 . . .
          *   4 5 6
          */
-        this.remainingPieceCenterCoords = new MGPMap();
-        const height: number = this.state.getHeight();
-        const maxX: number = this.state.getWidth() - 1;
+        const remainingPieceCenterCoords: MGPMap<Player, Coord[]> = new MGPMap();
+        const height: number = this.height();
+        const maxX: number = this.width() - 1;
         const maxY: number = height - 1;
         for (const player of Player.PLAYERS) {
             const playersRemainingPieceLeftPieceCoords: Coord[] = [];
@@ -295,12 +296,13 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
                 const realY: number = this.getPieceCenter(rotatedAbstractCoord.y);
                 playersRemainingPieceLeftPieceCoords.push(new Coord(realX, realY));
             }
-            this.remainingPieceCenterCoords.set(player, playersRemainingPieceLeftPieceCoords);
+            remainingPieceCenterCoords.set(player, playersRemainingPieceLeftPieceCoords);
         }
+        this.remainingPieceCenterCoords.set(remainingPieceCenterCoords);
     }
 
     protected getRemainingPieceTranslate(player: Player, pieceIdX: number): string {
-        const coord: Coord = this.remainingPieceCenterCoords.get(player).get()[pieceIdX];
+        const coord: Coord = this.remainingPieceCenterCoords().get(player).get()[pieceIdX];
         return this.getSVGTranslationAt(coord);
     }
 
@@ -313,7 +315,7 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
 
     protected getRemainingPieceQuantity(piece: EncapsulePiece): number {
         const player: Player = piece.getPlayer() as Player;
-        return this.state.remainingPieces
+        return this.state().remainingPieces
             .get(player)
             .get(piece.getSize())
             .getOrElse(-1);
@@ -323,7 +325,7 @@ export class EncapsuleComponent extends RectangularGameComponent<EncapsuleRules,
         const offsetX: number = 0.7 * this.SPACE_SIZE;
         let cx: number = - offsetX;
         let cy: number = 0;
-        if (pieceIdx > this.getState().getHeight()) {
+        if (pieceIdx > this.height()) {
             cx = 0;
             cy = offsetX;
         }

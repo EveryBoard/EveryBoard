@@ -2,12 +2,13 @@
 import { DebugElement } from '@angular/core';
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { Player } from '../../../jscaip/Player';
+import { Coord } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { TrexoMove } from '@everyboard/games/trexo';
+import { TrexoPiece, TrexoPieceStack, TrexoState } from '@everyboard/games/trexo';
+import { TrexoFailure } from '@everyboard/games/trexo';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { TrexoFailure } from '../TrexoFailure';
-import { TrexoMove } from '../TrexoMove';
-import { TrexoPiece, TrexoPieceStack, TrexoState } from '../TrexoState';
 import { TrexoComponent } from '../trexo.component';
 
 const _____: TrexoPieceStack = TrexoPieceStack.EMPTY;
@@ -123,6 +124,7 @@ describe('TrexoComponent', () => {
                         // Given any board
                         // When clicking on a possible first coord (whose neighbor are empty spaces)
                         await testUtils.expectClickSuccess('#space-5-5');
+
                         // Then the possible next click should be highlighted
                         testUtils.expectElementToHaveClass('#space-4-5', 'darker');
                         testUtils.expectElementToHaveClass('#space-6-5', 'darker');

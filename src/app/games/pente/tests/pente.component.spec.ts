@@ -1,13 +1,14 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { PenteMove } from '@everyboard/games/pente';
+import { PenteState } from '@everyboard/games/pente';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { PenteMove } from '../PenteMove';
-import { PenteState } from '../PenteState';
 import { PenteComponent } from '../pente.component';
 
 describe('PenteComponent', () => {
@@ -48,6 +49,7 @@ describe('PenteComponent', () => {
         // When doing a move
         const move: PenteMove = PenteMove.of(new Coord(4, 2));
         await testUtils.expectMoveSuccess('.space-4-2', move);
+
         // Then it should show the last move
         testUtils.expectElementToHaveClass('#piece-4-2', 'last-move-stroke');
     }));
@@ -111,8 +113,10 @@ describe('PenteComponent', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], PlayerNumberMap.of(0, 0), 6);
+
         // When displaying it
         await testUtils.setupState(state);
+
         // Then it should show the victory
         testUtils.expectElementToHaveClass('#piece-9-9', 'victory-stroke');
         testUtils.expectElementToHaveClass('#piece-10-9', 'victory-stroke');

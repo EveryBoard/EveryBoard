@@ -1,13 +1,14 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
-import { Table } from '../../../jscaip/TableUtils';
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { TeekoDropMove, TeekoMove, TeekoTranslationMove } from '@everyboard/games/teeko';
+import { TeekoState } from '@everyboard/games/teeko';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { TeekoDropMove, TeekoMove, TeekoTranslationMove } from '../TeekoMove';
-import { TeekoState } from '../TeekoState';
 import { TeekoComponent } from '../teeko.component';
 
 describe('TeekoComponent', () => {
@@ -61,6 +62,7 @@ describe('TeekoComponent', () => {
             // Given a board with a last move that is a drop
             const move: TeekoMove = TeekoDropMove.from(new Coord(2, 2));
             await testUtils.expectMoveSuccess('#click-2-2', move);
+
             // When rendering the board
             // Then the last move should be highlighted
             testUtils.expectElementToHaveClasses('#piece-2-2', ['base', 'player0-fill', 'last-move-stroke']);

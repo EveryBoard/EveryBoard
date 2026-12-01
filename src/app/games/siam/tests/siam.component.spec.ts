@@ -1,19 +1,19 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { Orthogonal } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { SiamMove } from '@everyboard/games/siam';
+import { SiamPiece } from '@everyboard/games/siam';
+import { SiamRules } from '@everyboard/games/siam';
+import { SiamState } from '@everyboard/games/siam';
+import { SiamFailure } from '@everyboard/games/siam';
 import { MGPOptional } from '@everyboard/lib';
 
-import { Coord } from '../../../jscaip/Coord';
-import { Orthogonal } from '../../../jscaip/Orthogonal';
-import { Player, PlayerOrNone } from '../../../jscaip/Player';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
-import { Table } from '../../../jscaip/TableUtils';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { SiamFailure } from '../SiamFailure';
-import { SiamMove } from '../SiamMove';
-import { SiamPiece } from '../SiamPiece';
-import { SiamRules } from '../SiamRules';
-import { SiamState } from '../SiamState';
 import { SiamComponent } from '../siam.component';
 
 describe('SiamComponent', () => {
@@ -56,6 +56,7 @@ describe('SiamComponent', () => {
         await testUtils.expectClickSuccess('#remaining-pieces-PLAYER_ZERO');
         await testUtils.expectClickSuccess('#square-2-0');
         const move: SiamMove = SiamMove.of(2, -1, MGPOptional.of(Orthogonal.DOWN), Orthogonal.DOWN);
+
         // Then it should succeed
         await testUtils.expectMoveSuccess('#orientation-DOWN', move);
     }));
@@ -71,6 +72,7 @@ describe('SiamComponent', () => {
         // Given a component
         // When the player clicks on a piece for insertion
         await testUtils.expectClickSuccess('#remaining-pieces-PLAYER_ZERO');
+
         // Then it should be selected
         testUtils.expectElementToHaveClass('#remaining-pieces-PLAYER_ZERO-4', 'selected-stroke');
     }));
@@ -193,6 +195,7 @@ describe('SiamComponent', () => {
         // and must select an orientation arrow
         await testUtils.expectClickSuccess('#remaining-pieces-PLAYER_ZERO');
         await testUtils.expectClickSuccess('#square-0-0');
+
         // When clicking somewhere else on the board
         // Then it should fail
         await testUtils.expectClickFailure('#square-2-2', SiamFailure.MUST_SELECT_ORIENTATION());
@@ -202,6 +205,7 @@ describe('SiamComponent', () => {
         // Given a component on which the player has selected a piece for insertion,
         // and must select the target for a move
         await testUtils.expectClickSuccess('#remaining-pieces-PLAYER_ZERO');
+
         // When the player clicks on an empty target which would result in an impossible move
         // Then it should fail
         await testUtils.expectClickFailure('#square-1-1', SiamFailure.MUST_SELECT_VALID_DESTINATION());
@@ -211,6 +215,7 @@ describe('SiamComponent', () => {
         // Given a component on which the player has selected a piece for insertion,
         // and must select the target for a move
         await testUtils.expectClickSuccess('#remaining-pieces-PLAYER_ZERO');
+
         // When the player clicks on an invalid target which would result in an impossible move
         // Then it should fail
         await testUtils.expectClickFailure('#square-2-2', SiamFailure.MUST_SELECT_VALID_DESTINATION());

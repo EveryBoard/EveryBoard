@@ -1,36 +1,40 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 
+import { Coord } from '@everyboard/games';
+import { Ordinal } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { ScoreName } from '@everyboard/games';
+import { EpaminondasAttackHeuristic } from '@everyboard/games/epaminondas';
+import { EpaminondasFailure } from '@everyboard/games/epaminondas';
+import { EpaminondasMove } from '@everyboard/games/epaminondas';
+import { EpaminondasMoveGenerator } from '@everyboard/games/epaminondas';
+import { EpaminondasPhalanxSizeAndFilterMoveGenerator } from '@everyboard/games/epaminondas';
+import { EpaminondasPieceThenRowDominationThenAlignmentThenRowPresenceHeuristic } from '@everyboard/games/epaminondas';
+import { EpaminondasPositionalHeuristic } from '@everyboard/games/epaminondas';
+import {
+    EpaminondasConfig,
+    EpaminondasLegalityInformation,
+    EpaminondasNode,
+    EpaminondasRules,
+} from '@everyboard/games/epaminondas';
+import { EpaminondasState } from '@everyboard/games/epaminondas';
 import { MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { Arrow } from '../../components/game-components/arrow-component/Arrow';
 import { DirArrowComponent } from '../../components/game-components/arrow-component/dir-arrow.component';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
-import { ScoreName } from '../../components/game-components/game-component/ScoreName';
 import { RectangularGameComponent } from '../../components/game-components/rectangular-game-component/RectangularGameComponent';
-import { Coord } from '../../jscaip/Coord';
-import { Ordinal } from '../../jscaip/Ordinal';
-import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
-import { RulesFailure } from '../../jscaip/RulesFailure';
-
-import { EpaminondasAttackHeuristic } from './EpaminondasAttackHeuristic';
-import { EpaminondasFailure } from './EpaminondasFailure';
-import { EpaminondasMove } from './EpaminondasMove';
-import { EpaminondasMoveGenerator } from './EpaminondasMoveGenerator';
-import { EpaminondasPhalanxSizeAndFilterMoveGenerator } from './EpaminondasPhalanxSizeAndFilterMoveGenerator';
-import { EpaminondasPieceThenRowDominationThenAlignmentThenRowPresenceHeuristic } from './EpaminondasPieceThenRowDominationThenAlignmentThenRowPresenceHeuristic';
-import { EpaminondasPositionalHeuristic } from './EpaminondasPositionalHeuristic';
-import { EpaminondasConfig, EpaminondasLegalityInformation, EpaminondasNode, EpaminondasRules } from './EpaminondasRules';
-import { EpaminondasState } from './EpaminondasState';
 
 export type PossibleMove = {
 
-    arrow: Arrow<Ordinal>;
+    readonly arrow: Arrow<Ordinal>;
 
-    endingCoord: Coord;
+    readonly endingCoord: Coord;
 
-    relatedMove: EpaminondasMove;
+    readonly relatedMove: EpaminondasMove;
 };
 
 @Component({
@@ -40,20 +44,21 @@ export type PossibleMove = {
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass, DirArrowComponent],
 })
-export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRules,
-                                                                   EpaminondasMove,
-                                                                   EpaminondasState,
-                                                                   PlayerOrNone,
-                                                                   EpaminondasConfig,
-                                                                   EpaminondasLegalityInformation>
-{
+export class EpaminondasComponent extends RectangularGameComponent<
+    EpaminondasRules,
+    EpaminondasMove,
+    EpaminondasState,
+    PlayerOrNone,
+    EpaminondasConfig,
+    EpaminondasLegalityInformation
+> {
 
-    public NONE: PlayerOrNone = PlayerOrNone.NONE;
+    protected readonly NONE: PlayerOrNone = PlayerOrNone.NONE;
 
     // Data linked to the move attempt
-    public firstPiece: MGPOptional<Coord> = MGPOptional.empty();
-    public lastPiece: MGPOptional<Coord> = MGPOptional.empty();
-    public possibleMoves: PossibleMove[] = [];
+    private readonly firstPiece: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
+    private readonly lastPiece: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
+    protected readonly possibleMoves: WritableSignal<ReadonlyArray<PossibleMove>> = signal([]);
 
     // Data linked to the last move
     private moveds: Coord[] = [];
@@ -105,12 +110,12 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.board = this.getState().getCopiedBoard();
+        this.board = this.state().getCopiedBoard();
         this.scores = this.getScores();
     }
 
     private getScores(): MGPOptional<PlayerNumberMap> {
-        const state: EpaminondasState = this.getState();
+        const state: EpaminondasState = this.state();
         const playerMap: PlayerNumberMap = PlayerNumberMap.of(
             state.countPieceOnBoard(Player.ZERO),
             state.countPieceOnBoard(Player.ONE),
@@ -127,7 +132,7 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
             this.moveds.push(moved);
         }
         const previousNode: EpaminondasNode = this.node().parent.get();
-        const previousOpponent: Player = this.getState().getPreviousOpponent();
+        const previousOpponent: Player = this.state().getPreviousOpponent();
         while (previousNode.gameState.hasPieceAt(moved, previousOpponent)) {
             this.capturedCoords.push(moved);
             moved = moved.getNext(move.direction, 1);
@@ -136,7 +141,7 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
 
     @ClickHandler((x: number, y: number) => `#click-${ x }-${ y }`)
     public async onClick(x: number, y: number): Promise<MGPValidation> {
-        if (this.firstPiece.isPresent()) {
+        if (this.firstPiece().isPresent()) {
             return this.secondClick(x, y);
         } else {
             return this.firstClick(x, y);
@@ -144,12 +149,12 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     private async firstClick(x: number, y: number): Promise<MGPValidation> {
-        const opponent: Player = this.getState().getCurrentOpponent();
-        const player: Player = this.getState().getCurrentPlayer();
+        const opponent: Player = this.state().getCurrentOpponent();
+        const player: Player = this.state().getCurrentPlayer();
         switch (this.board[y][x]) {
             case player:
-                this.firstPiece = MGPOptional.of(new Coord(x, y));
-                this.possibleMoves = this.getPossibleMoves();
+                this.firstPiece.set(MGPOptional.of(new Coord(x, y)));
+                this.possibleMoves.set(this.getPossibleMoves());
                 return MGPValidation.SUCCESS;
             case opponent:
                 return this.cancelMove(RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
@@ -165,22 +170,22 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     private getPossibleMoves(): PossibleMove[] {
-        const state: EpaminondasState = this.getState();
+        const state: EpaminondasState = this.state();
         const possibleMoves: PossibleMove[] = [];
         for (const direction of Ordinal.ORDINALS) {
             const phalanxSize: number = this.countPhalanxSize(direction);
-            let coord: Coord = this.firstPiece.get().getNext(direction, phalanxSize);
+            let coord: Coord = this.firstPiece().get().getNext(direction, phalanxSize);
             for (let stepSize: number = 1; stepSize <= phalanxSize; stepSize++) {
                 const move: EpaminondasMove = new EpaminondasMove(
-                    this.firstPiece.get().x,
-                    this.firstPiece.get().y,
+                    this.firstPiece().get().x,
+                    this.firstPiece().get().y,
                     phalanxSize,
                     stepSize,
                     direction,
                 );
                 if (this.rules.isLegal(move, state).isSuccess()) {
                     const arrow: Arrow<Ordinal> = new Arrow<Ordinal>(
-                        this.firstPiece.get(),
+                        this.firstPiece().get(),
                         coord,
                         direction,
                         (c: Coord) => this.getCenterAt(c),
@@ -203,24 +208,24 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     public override cancelMoveAttempt(): void {
-        this.firstPiece = MGPOptional.empty();
-        this.possibleMoves = [];
-        this.lastPiece = MGPOptional.empty();
+        this.firstPiece.set(MGPOptional.empty());
+        this.possibleMoves.set([]);
+        this.lastPiece.set(MGPOptional.empty());
     }
 
     private async secondClick(x: number, y: number): Promise<MGPValidation> {
         const clicked: Coord = new Coord(x, y);
-        const firstPiece: Coord = this.firstPiece.get();
+        const firstPiece: Coord = this.firstPiece().get();
         if (clicked.equals(firstPiece)) {
             return this.cancelMove();
         }
         const validMoves: PossibleMove[] =
-            this.possibleMoves.filter((m: PossibleMove) => m.endingCoord.equals(clicked));
+            this.possibleMoves().filter((m: PossibleMove) => m.endingCoord.equals(clicked));
         if (validMoves.length > 0) {
             return this.chooseMove(validMoves[0].relatedMove);
         }
         const player: Player = this.getCurrentPlayer();
-        if (this.getState().getPieceAt(clicked) === player) {
+        if (this.state().getPieceAt(clicked) === player) {
             return this.firstClick(x, y);
         }
         if (clicked.isAlignedWith(firstPiece) === false) {
@@ -230,25 +235,27 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     private chooseMoveFromClicks(clicked: Coord): Promise<MGPValidation> {
-        const direction: Ordinal = this.firstPiece.get().getDirectionToward(clicked).get();
+        const direction: Ordinal = this.firstPiece().get().getDirectionToward(clicked).get();
         const phalanxSize: number = this.countPhalanxSize(direction);
         const stepSize: number = this.getStepSize(clicked, phalanxSize);
         if (stepSize > phalanxSize) {
             return this.cancelMove(EpaminondasFailure.PHALANX_CANNOT_JUMP_FURTHER_THAN_ITS_SIZE(stepSize, phalanxSize));
         }
-        const move: EpaminondasMove = new EpaminondasMove(this.firstPiece.get().x,
-                                                          this.firstPiece.get().y,
-                                                          phalanxSize,
-                                                          stepSize,
-                                                          direction);
+        const move: EpaminondasMove = new EpaminondasMove(
+            this.firstPiece().get().x,
+            this.firstPiece().get().y,
+            phalanxSize,
+            stepSize,
+            direction,
+        );
         return this.chooseMove(move);
     }
 
     private countPhalanxSize(direction: Ordinal): number {
         let phalanxSize: number = 1;
-        let coord: Coord = this.firstPiece.get().getNext(direction, 1);
-        const currentPlayer: Player = this.getState().getCurrentPlayer();
-        while (this.getState().hasPieceAt(coord, currentPlayer)) {
+        let coord: Coord = this.firstPiece().get().getNext(direction, 1);
+        const currentPlayer: Player = this.state().getCurrentPlayer();
+        while (this.state().hasPieceAt(coord, currentPlayer)) {
             phalanxSize++;
             coord = coord.getNext(direction, 1);
         }
@@ -257,9 +264,9 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
 
     private getStepSize(clicked: Coord, phalanxSize: number): number {
         // Only called if clicked is aligned with first piece
-        const direction: Ordinal = this.firstPiece.get().getDirectionToward(clicked).get();
+        const direction: Ordinal = this.firstPiece().get().getDirectionToward(clicked).get();
         let stepSize: number = 1;
-        let coord: Coord = this.firstPiece.get().getNext(direction, phalanxSize);
+        let coord: Coord = this.firstPiece().get().getNext(direction, phalanxSize);
         while (coord.equals(clicked) === false) {
             stepSize++;
             coord = coord.getNext(direction, 1);
@@ -276,7 +283,7 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     private getPieceStrokeClasses(x: number, y: number): string[] {
         // Show pieces belonging to the phalanx to move
         const coord: Coord = new Coord(x, y);
-        if (this.firstPiece.equalsValue(coord)) {
+        if (this.firstPiece().equalsValue(coord)) {
             return ['selected-stroke'];
         } else {
             return [];
@@ -294,11 +301,11 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
     }
 
     public getHighlightedCoords(): Coord[] {
-        if (this.interactive === false) {
+        if (this.interactive() === false) {
             return [];
         }
-        if (this.firstPiece.isPresent()) {
-            return this.possibleMoves.map((p: PossibleMove) => p.endingCoord);
+        if (this.firstPiece().isPresent()) {
+            return this.possibleMoves().map((p: PossibleMove) => p.endingCoord);
         } else {
             return this.getCurrentPlayerPieces();
         }
@@ -306,10 +313,10 @@ export class EpaminondasComponent extends RectangularGameComponent<EpaminondasRu
 
     private getCurrentPlayerPieces(): Coord[] {
         const pieces: Coord[] = [];
-        const state: EpaminondasState = this.getState();
+        const state: EpaminondasState = this.state();
         const player: Player = state.getCurrentPlayer();
-        for (let y: number = 0; y < this.getHeight(); y++) {
-            for (let x: number = 0; x < this.getWidth(); x++) {
+        for (let y: number = 0; y < this.height(); y++) {
+            for (let x: number = 0; x < this.width(); x++) {
                 if (this.board[y][x] === player) {
                     pieces.push(new Coord(x, y));
                 }

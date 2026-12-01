@@ -2,7 +2,7 @@
   "name": "@everyboard/lib",
   "version": "1.0.0",
   "description": "EveryBoard's library",
-  "private": "true",
+  "private": true,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,13 +20,14 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "test": "TS_NODE_PROJECT=tsconfig.test.json nyc -x '**/*.spec.ts' --reporter=lcov --reporter=text --reporter=text-summary npx jasmine --config=jasmine.json",
+    "test": "nyc -x '**/*.spec.ts' --reporter=lcov --reporter=text --reporter=text-summary jasmine --config=jasmine.json",
     "coverage": "nyc --branches 100 --lines 100 --statements 100 --functions 100 check-coverage"
   },
   "devDependencies": {
     "@types/jasmine": "^6.0.0",
-    "jasmine": "^6.2.0",
+    "jasmine": "^6.3.0",
     "nyc": "^18.0.0",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }

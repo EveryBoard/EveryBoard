@@ -1,27 +1,26 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { Coord } from '@everyboard/games';
+import { CoordSet } from '@everyboard/games';
+import { FlatHexaOrientation } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { PlayerMap, PlayerNumberMap } from '@everyboard/games';
+import { EmptyRulesConfig } from '@everyboard/games';
+import { YinshFailure } from '@everyboard/games/yinsh';
+import { YinshCapture, YinshMove } from '@everyboard/games/yinsh';
+import { YinshMoveGenerator } from '@everyboard/games/yinsh';
+import { YinshPiece } from '@everyboard/games/yinsh';
+import { YinshLegalityInformation, YinshRules } from '@everyboard/games/yinsh';
+import { YinshScoreHeuristic } from '@everyboard/games/yinsh';
+import { YinshState } from '@everyboard/games/yinsh';
 import { MGPFallible, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
+import { HexaLayout } from '../../components/game-components/HexaLayout';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { HexagonalGameComponent } from '../../components/game-components/game-component/HexagonalGameComponent';
-import { Coord } from '../../jscaip/Coord';
-import { CoordSet } from '../../jscaip/CoordSet';
-import { HexaLayout } from '../../jscaip/HexaLayout';
-import { FlatHexaOrientation } from '../../jscaip/HexaOrientation';
-import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerMap, PlayerNumberMap } from '../../jscaip/PlayerMap';
-import { EmptyRulesConfig } from '../../jscaip/RulesConfigUtil';
 import { RingComponent } from '../common/ring/ring.component';
-
-import { YinshFailure } from './YinshFailure';
-import { YinshCapture, YinshMove } from './YinshMove';
-import { YinshMoveGenerator } from './YinshMoveGenerator';
-import { YinshPiece } from './YinshPiece';
-import { YinshLegalityInformation, YinshRules } from './YinshRules';
-import { YinshScoreHeuristic } from './YinshScoreHeuristic';
-import { YinshState } from './YinshState';
 
 interface ViewInfo {
     targets: Coord[];
@@ -41,13 +40,14 @@ interface ViewInfo {
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass, RingComponent],
 })
-export class YinshComponent extends HexagonalGameComponent<YinshRules,
-                                                           YinshMove,
-                                                           YinshState,
-                                                           YinshPiece,
-                                                           EmptyRulesConfig,
-                                                           YinshLegalityInformation>
-{
+export class YinshComponent extends HexagonalGameComponent<
+    YinshRules,
+    YinshMove,
+    YinshState,
+    YinshPiece,
+    EmptyRulesConfig,
+    YinshLegalityInformation
+> {
     protected override computeViewBox(): ViewBox {
         return new ViewBox(0, 250, 1065, 1060);
     }
@@ -117,14 +117,16 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
         this.encoder = YinshMove.encoder;
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
 
-        this.hexaLayout = new HexaLayout(YinshComponent.RING_OUTER_SIZE * 1.50,
-                                         new Coord(YinshComponent.RING_OUTER_SIZE * 2, 0),
-                                         FlatHexaOrientation.INSTANCE);
-        this.constructedState = this.getState();
+        this.hexaLayout = new HexaLayout(
+            YinshComponent.RING_OUTER_SIZE * 1.50,
+            new Coord(YinshComponent.RING_OUTER_SIZE * 2, 0),
+            FlatHexaOrientation.INSTANCE,
+        );
+        this.constructedState = this.state();
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        const state: YinshState = this.getState();
+        const state: YinshState = this.state();
         this.constructedState = state;
         this.hexaBoard = this.constructedState.board;
         this.scores = MGPOptional.of(state.countScores());
@@ -153,7 +155,7 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
                     this.selectableCoords.unionList(this.constructedState.getRingCoords(currentPlayer));
                 break;
             case 'MOVE_START':
-                if (this.getState().isInitialPlacementPhase() === false) {
+                if (this.state().isInitialPlacementPhase() === false) {
                     this.selectableCoords =
                         this.selectableCoords.unionList(this.constructedState.getRingCoords(currentPlayer));
                 }
@@ -274,7 +276,7 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
     }
 
     public override cancelMoveAttempt(): void {
-        this.constructedState = this.getState();
+        this.constructedState = this.state();
         this.possibleCaptures = [];
         this.initialCaptures = [];
         this.finalCaptures = [];
@@ -390,7 +392,8 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
         this.constructedState = new YinshState(
             this.rules.applyCaptureWithoutTakingRing(this.constructedState, capture),
             this.constructedState.sideRings,
-            this.constructedState.turn);
+            this.constructedState.turn,
+        );
 
         if (this.movePhase === 'INITIAL_CAPTURE_SELECT_FIRST' ||
             this.movePhase === 'INITIAL_CAPTURE_SELECT_LAST')
@@ -453,10 +456,12 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
     }
 
     private async tryMove(): Promise<MGPValidation> {
-        const move: YinshMove = new YinshMove(this.initialCaptures,
-                                              this.moveStart.get(),
-                                              this.moveEnd,
-                                              this.finalCaptures);
+        const move: YinshMove = new YinshMove(
+            this.initialCaptures,
+            this.moveStart.get(),
+            this.moveEnd,
+            this.finalCaptures,
+        );
         const validity: MGPValidation = await this.chooseMove(move);
         return validity;
     }
@@ -486,7 +491,7 @@ export class YinshComponent extends HexagonalGameComponent<YinshRules,
         if (this.moveStart.equalsValue(coord)) {
             return this.cancelMove();
         }
-        const currentPlayerRing: YinshPiece = YinshPiece.RINGS.get(this.getState().getCurrentPlayer());
+        const currentPlayerRing: YinshPiece = YinshPiece.RINGS.get(this.state().getCurrentPlayer());
         if (this.constructedState.getPieceAt(coord) === currentPlayerRing) {
             this.cancelMoveAttempt();
             return this.selectMoveStart(coord);

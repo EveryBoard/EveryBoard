@@ -3,13 +3,13 @@ import { DebugElement } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
+import { P4Config, P4Rules } from '@everyboard/games/p4';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
 import { FirstPlayer, Status, GameType, ConfigRoom, GameDuration } from '../../../domain/ConfigRoom';
 import { ConfigRoomMocks } from '../../../domain/ConfigRoomMocks.spec';
 import { MinimalUser } from '../../../domain/MinimalUser';
 import { UserMocks } from '../../../domain/UserMocks.spec';
-import { P4Config, P4Rules } from '../../../games/p4/P4Rules';
 import { AbstractConfigRoomService, ConfigRoomService } from '../../../services/ConfigRoomService';
 import { ConfigRoomServiceMock } from '../../../services/tests/ConfigRoomServiceMock.spec';
 import { ConnectedUserServiceMock } from '../../../services/tests/ConnectedUserService.spec';
@@ -61,7 +61,7 @@ describe('GameCreationComponent', () => {
         await clickElement('#presenceOf_' + candidate.name);
         configRoomService.mockConfigRoomUpdate({
             ...ConfigRoomMocks.getInitial(defaultConfig),
-            chosenOpponent: candidate,
+            chosenOpponent: { user: candidate, elo: 0 },
         });
     }
     async function clickElement(elementName: string): Promise<void> {
@@ -106,6 +106,7 @@ describe('GameCreationComponent', () => {
     it('should initialize properly', fakeAsync(async() => {
         // Given a component
         expect(component).toBeTruthy();
+
         // When it is loaded
         // Then it should not trigger any error
         await awaitComponentInitialization();
@@ -123,7 +124,8 @@ describe('GameCreationComponent', () => {
             async() => {
                 await receiveError('already-subscribed');
                 await expectValidRouting(router, ['/'], WelcomeComponent);
-            });
+            },
+        );
     }));
 
     it('should go to /notFound if it receives unknown-game from the server', fakeAsync(async() => {
@@ -164,7 +166,8 @@ describe('GameCreationComponent', () => {
             async() => {
                 await receiveError('unknown-message');
                 await expectValidRouting(router, ['/'], WelcomeComponent);
-            });
+            },
+        );
 
     }));
 
@@ -210,6 +213,7 @@ describe('GameCreationComponent', () => {
                 await testUtils.expectToDisplayInfoMessage(infoMessage, async() => {
                     await clickElement('#play-against-ai');
                 });
+
                 // Then it should navigate to local game
                 await expectValidRouting(router, ['/local', 'P4', 'config'], LocalGameConfigurationComponent);
             }));
@@ -297,6 +301,7 @@ describe('GameCreationComponent', () => {
                 expect(findElement('#proposeConfig').nativeElement.disabled).withContext(contextBefore).toBeTruthy();
 
                 spyOn(configRoomService, 'selectOpponent');
+
                 // When choosing the opponent
                 await chooseOpponent();
                 testUtils.detectChanges();
@@ -370,14 +375,14 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: candidate,
+                    chosenOpponent: { user: candidate, elo: 0 },
                     status: Status.CONFIG_PROPOSED,
                 });
 
                 // Then currentConfigRoom should be updated with the proposed config
                 const proposedConfig: ConfigRoom = {
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: candidate,
+                    chosenOpponent: { user: candidate, elo: 0 },
                     status: Status.CONFIG_PROPOSED,
                 };
                 expect(component.currentConfigRoom).toEqual(proposedConfig);
@@ -400,7 +405,7 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: candidate,
+                    chosenOpponent: { user: candidate, elo: 0 },
                     rulesConfig: proposedRulesConfig,
                     status: Status.CONFIG_PROPOSED,
                 });
@@ -434,7 +439,7 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: candidate,
+                    chosenOpponent: { user: candidate, elo: 0 },
                     status: Status.CONFIG_PROPOSED,
                 });
                 testUtils.detectChanges();
@@ -557,7 +562,8 @@ describe('GameCreationComponent', () => {
                 // Given a game creation where the config has been proposed
                 await awaitComponentInitialization();
                 configRoomService.mockConfigRoomUpdate(
-                    ConfigRoomMocks.withProposedConfig(defaultConfig));
+                    ConfigRoomMocks.withProposedConfig(defaultConfig),
+                );
 
                 // When the config is reviewed
                 spyOn(configRoomService, 'reviewConfig');
@@ -634,7 +640,8 @@ describe('GameCreationComponent', () => {
                 async() => {
                     await receiveCancellation();
                     await expectValidRouting(router, ['/'], WelcomeComponent);
-                });
+                },
+            );
         }));
 
         it('should update the view accordingly when receiving blitz update', fakeAsync(async() => {

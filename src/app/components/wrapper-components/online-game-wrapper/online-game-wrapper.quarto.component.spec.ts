@@ -3,6 +3,10 @@ import { DebugElement } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
+import { GameStatus } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { QuartoMove } from '@everyboard/games/quarto';
+import { QuartoPiece } from '@everyboard/games/quarto';
 import { JSONValue, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { Action, Game, GameResult, RequestType } from '../../../domain/Game';
@@ -10,11 +14,7 @@ import { GameMocks } from '../../../domain/GameMocks.spec';
 import { MinimalUser } from '../../../domain/MinimalUser';
 import { User } from '../../../domain/User';
 import { UserMocks } from '../../../domain/UserMocks.spec';
-import { QuartoMove } from '../../../games/quarto/QuartoMove';
-import { QuartoPiece } from '../../../games/quarto/QuartoPiece';
 import { QuartoComponent } from '../../../games/quarto/quarto.component';
-import { GameStatus } from '../../../jscaip/GameStatus';
-import { Player, PlayerOrNone } from '../../../jscaip/Player';
 import { AuthUser } from '../../../services/ConnectedUserService';
 import { AbstractGameService, GameService } from '../../../services/GameService';
 import { GameServiceMock } from '../../../services/tests/GameServiceMock.spec';
@@ -45,10 +45,12 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
         username: 'jeanJaja',
         verified: true,
     };
-    const USER_OBSERVER: AuthUser = new AuthUser('obs3rv3eDu8012',
-                                                 MGPOptional.ofNullable(OBSERVER.username),
-                                                 MGPOptional.of('observer@home'),
-                                                 true);
+    const USER_OBSERVER: AuthUser = new AuthUser(
+        'obs3rv3eDu8012',
+        MGPOptional.ofNullable(OBSERVER.username),
+        MGPOptional.of('observer@home'),
+        true,
+    );
 
     const FIRST_MOVE: QuartoMove = new QuartoMove(0, 3, QuartoPiece.BABB);
     const SECOND_MOVE: QuartoMove = new QuartoMove(2, 3, QuartoPiece.ABBA);
@@ -89,11 +91,12 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
         testUtils.detectChanges();
     }
 
-    async function receiveReply(player: Player,
-                                accept: boolean,
-                                request: RequestType,
-                                data?: JSONValue)
-    : Promise<void> {
+    async function receiveReply(
+        player: Player,
+        accept: boolean,
+        request: RequestType,
+        data?: JSONValue,
+    ): Promise<void> {
         await gameService.mockGameEvent({
             eventType: 'Reply',
             timestamp: 1,
@@ -174,10 +177,10 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
         tick(0);
     }
 
-    async function prepareTestUtilsFor(authUser: AuthUser,
-                                       options?: PreparationOptions)
-    : Promise<void>
-    {
+    async function prepareTestUtilsFor(
+        authUser: AuthUser,
+        options?: PreparationOptions,
+    ): Promise<void> {
         const preparationResult: PreparationResult<QuartoComponent> =
             await prepareStartedGameFor<QuartoComponent>(authUser, 'Quarto', options);
         testUtils = preparationResult.testUtils;
@@ -205,7 +208,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
 
     it('should be able to prepare a started game for creator', fakeAsync(async() => {
         await prepareTestUtilsFor(UserMocks.CREATOR_AUTH_USER, PreparationOptions.withoutClocks);
-        expect(Utils.getNonNullable(wrapper.currentUser).name).toEqual('creator');
+        expect(Utils.getNonNullable(wrapper.currentUser()).name).toEqual('creator');
     }));
 
     it('should no longer have GameCreationComponent and should have QuartoComponent instead', fakeAsync(async() => {
@@ -238,6 +241,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
         // When doing a move
         spyOn(gameService, 'addMove').and.callThrough();
         await doMoveByClicks(Player.ZERO, FIRST_MOVE, FIRST_MOVE_ENCODED);
+
         // Then it should be sent to the game service,
         expect(gameService.addMove).toHaveBeenCalledOnceWith(FIRST_MOVE_ENCODED);
         // and the displayed turn should be updated when receiving it back
@@ -245,6 +249,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
 
         // And when receiving a second move
         await receiveMove(Player.ONE, SECOND_MOVE_ENCODED);
+
         // Then the displayed turn should also be updated
         expectTurnToBe(2);
 
@@ -257,7 +262,10 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             ...PreparationOptions.withoutClocks,
             game: {
                 ...GameMocks.STARTED,
-                playerZero: { ...UserMocks.CREATOR_MINIMAL_USER, isBot: true },
+                playerZero: {
+                    ...GameMocks.STARTED.playerZero,
+                    user: { ...UserMocks.CREATOR_MINIMAL_USER, isBot: true },
+                },
             },
         });
         await receiveSync();
@@ -280,11 +288,13 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
 
         // When receiving a move
         await receiveMove(Player.ZERO, FIRST_MOVE_ENCODED);
+
         // Then the displayed turn should be updated
         expectTurnToBe(1);
 
         // And when doing a second move
         await receiveMove(Player.ONE, SECOND_MOVE_ENCODED);
+
         // Then the displayed turn should also be updated
         expectTurnToBe(2);
 
@@ -301,7 +311,8 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             'Unexpected error from backend: unknown-message',
             async() => {
                 await receiveError('unknown-message');
-            });
+            },
+        );
     }));
 
     describe('Animation', () => {
@@ -340,12 +351,14 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             // Given a board where you arrive late
             await prepareTestUtilsFor(UserMocks.CREATOR_AUTH_USER);
             spyOn(testUtils.getGameComponent(), 'updateBoard').and.callThrough();
+
             // When you receive a bunch of moves but no "sync" yet
             await receiveMove(Player.ZERO, FIRST_MOVE_ENCODED);
             await receiveMove(Player.ZERO, SECOND_MOVE_ENCODED);
             await receiveMove(Player.ZERO, THIRD_MOVE_ENCODED);
             await receiveMove(Player.ZERO, FOURTH_MOVE_ENCODED);
             tick(2);
+
             // Then there's no animation
             expect(testUtils.getGameComponent().updateBoard).not.toHaveBeenCalledWith(true);
 
@@ -364,7 +377,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             await receiveSync();
 
             // Then the game is up to date
-            expect(testUtils.getWrapper().gameComponent.getState().turn).toBe(2);
+            expect(testUtils.getWrapper().gameComponent.state().turn).toBe(2);
 
             await receiveEndGame();
         }));
@@ -380,7 +393,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             await receiveSync();
 
             // Then the game is up to date
-            expect(testUtils.getWrapper().gameComponent.getState().turn).toBe(3);
+            expect(testUtils.getWrapper().gameComponent.state().turn).toBe(3);
 
             await receiveEndGame();
         }));
@@ -562,6 +575,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
                 // Given a board where nobody already played
                 await prepareTestUtilsFor(UserMocks.OPPONENT_AUTH_USER, PreparationOptions.withoutClocks);
                 await receiveSync();
+
                 // When displaying the page
                 // Then the take back button should not be there
                 testUtils.expectElementToBeDisabled('#proposeTakeBack');
@@ -573,8 +587,10 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
                 // Given a board where nobody already played
                 await prepareTestUtilsFor(UserMocks.OPPONENT_AUTH_USER, PreparationOptions.withoutClocks);
                 await receiveSync();
+
                 // When receiving a new move
                 await receiveMove(Player.ZERO, FIRST_MOVE_ENCODED);
+
                 // Then the take back button should not be there
                 testUtils.expectElementToBeDisabled('#proposeTakeBack');
 
@@ -582,7 +598,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             }));
 
             it('should only propose to accept take back when opponent asked', fakeAsync(async() => {
-                // Given a board where opponent did not ask to take back and where both player could ask
+                // Given a board where opponent did not ask to take back and where both players could ask
                 await prepareTestUtilsFor(UserMocks.CREATOR_AUTH_USER);
                 await receiveSync();
                 await doMoveByClicks(Player.ZERO, FIRST_MOVE, FIRST_MOVE_ENCODED);
@@ -1497,6 +1513,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             await receiveMove(Player.ONE, SECOND_MOVE_ENCODED);
             // and a request
             await receiveRequest(Player.ZERO, 'TakeBack');
+
             // When displaying the component
             // Then we don't see any interaction button
             const forbiddenButtons: string[] = [
@@ -1677,7 +1694,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
 
             // When displaying it
             // Then it should be interactive
-            expect(testUtils.getGameComponent().isInteractive()).toBeTrue();
+            expect(testUtils.getGameComponent().interactive()).toBeTrue();
 
             await receiveEndGame();
         }));
@@ -1692,7 +1709,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             testUtils.detectChanges();
 
             // Then it should not be interactive
-            expect(testUtils.getGameComponent().isInteractive()).toBeFalse();
+            expect(testUtils.getGameComponent().interactive()).toBeFalse();
 
             await receiveEndGame();
         }));
@@ -1707,7 +1724,7 @@ describe('OnlineGameWrapperComponent of Quarto:', () => {
             await receiveEndGame();
 
             // Then it should not be interactive
-            expect(testUtils.getGameComponent().isInteractive()).toBeFalse();
+            expect(testUtils.getGameComponent().interactive()).toBeFalse();
 
             await receiveEndGame();
         }));

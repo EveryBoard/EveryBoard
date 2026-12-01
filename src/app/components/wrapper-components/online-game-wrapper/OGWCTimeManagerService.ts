@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 
+import { Player } from '@everyboard/games';
+import { PlayerMap, PlayerNumberMap } from '@everyboard/games';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
 import { ConfigRoom } from '../../../domain/ConfigRoom';
 import { GameEventMove, GameEventAction, Game } from '../../../domain/Game';
 import { MinimalUser } from '../../../domain/MinimalUser';
-import { Player } from '../../../jscaip/Player';
-import { PlayerMap, PlayerNumberMap } from '../../../jscaip/PlayerMap';
 import { TimerComponent } from '../../normal-component/timer/timer.component';
 
 /**
@@ -48,10 +48,10 @@ export class OGWCTimeManagerService {
     // Whether the game is finished
     private gameEnd: boolean = false;
 
-    public setTimers(moveTimers: [TimerComponent, TimerComponent],
-                     gameTimers: [TimerComponent, TimerComponent])
-    : void
-    {
+    public setTimers(
+        moveTimers: [TimerComponent, TimerComponent],
+        gameTimers: [TimerComponent, TimerComponent],
+    ): void {
         this.moveTimers = moveTimers;
         this.gameTimers = gameTimers;
         this.allTimers = moveTimers.concat(gameTimers);

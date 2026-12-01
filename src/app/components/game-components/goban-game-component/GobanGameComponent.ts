@@ -1,25 +1,25 @@
+import { Coord } from '@everyboard/games';
+import { GobanConfig } from '@everyboard/games';
+import { GobanUtils } from '@everyboard/games';
+import { Move } from '@everyboard/games';
+import { SuperRules } from '@everyboard/games';
+import { GameStateWithTable } from '@everyboard/games';
 import { Comparable } from '@everyboard/lib';
 
-import { Coord } from '../../../jscaip/Coord';
-import { GobanConfig } from '../../../jscaip/GobanConfig';
-import { GobanUtils } from '../../../jscaip/GobanUtils';
-import { Move } from '../../../jscaip/Move';
-import { SuperRules } from '../../../jscaip/Rules';
-import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 import { RectangularGameComponent } from '../rectangular-game-component/RectangularGameComponent';
 
 /**
  * This component is used for games that are played on a Goban.
  * It helps displaying hoshis.
  */
-export abstract class GobanGameComponent<R extends SuperRules<M, S, C, L>,
-                                         M extends Move,
-                                         S extends GameStateWithTable<P>,
-                                         P extends NonNullable<Comparable>,
-                                         C extends GobanConfig = GobanConfig,
-                                         L = void>
-    extends RectangularGameComponent<R, M, S, P, C, L>
-{
+export abstract class GobanGameComponent<
+    R extends SuperRules<M, S, C, L>,
+    M extends Move,
+    S extends GameStateWithTable<P>,
+    P extends NonNullable<Comparable>,
+    C extends GobanConfig = GobanConfig,
+    L = void
+> extends RectangularGameComponent<R, M, S, P, C, L> {
 
     public constructor(urlName: string) {
         super(urlName);
@@ -31,8 +31,8 @@ export abstract class GobanGameComponent<R extends SuperRules<M, S, C, L>,
      * Must be called after `this.board` has been set, usually in `updateBoard`.
      */
     public createHoshis(): void {
-        const height: number = this.getHeight();
-        const width: number = this.getWidth();
+        const height: number = this.height();
+        const width: number = this.width();
         this.hoshis = GobanUtils.getHoshis(width, height);
     }
 

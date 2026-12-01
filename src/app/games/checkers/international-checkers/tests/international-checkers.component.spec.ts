@@ -1,18 +1,18 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { DirectionFailure } from '@everyboard/games';
+import { PlayerMap, PlayerNumberMap } from '@everyboard/games';
+import { CheckersConfig } from '@everyboard/games/international-checkers';
+import { CheckersMove } from '@everyboard/games/international-checkers';
+import { CheckersFailure } from '@everyboard/games/international-checkers';
+import { CheckersPiece, CheckersStack, CheckersState, OddCheckersState } from '@everyboard/games/international-checkers';
+import { InternationalCheckersRules } from '@everyboard/games/international-checkers';
 import { MGPOptional } from '@everyboard/lib';
 
-import { Coord } from '../../../../jscaip/Coord';
-import { DirectionFailure } from '../../../../jscaip/Direction';
-import { PlayerMap, PlayerNumberMap } from '../../../../jscaip/PlayerMap';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
-import { CheckersConfig } from '../../common/AbstractCheckersRules';
-import { CheckersFailure } from '../../common/CheckersFailure';
-import { CheckersMove } from '../../common/CheckersMove';
-import { CheckersPiece, CheckersStack, CheckersState, OddCheckersState } from '../../common/CheckersState';
 import { CheckersComponentTestEntries, DoCheckersTests } from '../../common/tests/CheckersTest.spec';
-import { InternationalCheckersRules } from '../InternationalCheckersRules';
 import { InternationalCheckersComponent } from '../international-checkers.component';
 
 const zero: CheckersPiece = CheckersPiece.ZERO;
@@ -23,8 +23,8 @@ const O: CheckersStack = new CheckersStack([CheckersPiece.ZERO_PROMOTED]);
 const V: CheckersStack = new CheckersStack([one]);
 const _: CheckersStack = CheckersStack.EMPTY;
 
-type InternationalCheckersComponentTestEntries = CheckersComponentTestEntries<InternationalCheckersComponent,
-                                                                              InternationalCheckersRules>;
+type InternationalCheckersComponentTestEntries =
+    CheckersComponentTestEntries<InternationalCheckersComponent, InternationalCheckersRules>;
 
 const internationalCheckersEntries: InternationalCheckersComponentTestEntries = {
     gameName: 'InternationalCheckers',
@@ -120,6 +120,21 @@ const internationalCheckersEntries: InternationalCheckersComponentTestEntries = 
             [U, _, U, _, U, _, U, _, U, _],
         ], 1),
         move: CheckersMove.fromCapture([new Coord(0, 5), new Coord(2, 7)]),
+    },
+    tripleFlyingCaptureTest: {
+        state: OddCheckersState.of([
+            [_, _, _, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+            [_, _, _, V, _, _, _, _, _, _],
+            [_, _, _, _, _, _, V, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+            [O, _, _, _, _, _, V, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _, _, _],
+        ], 0),
+        move: CheckersMove.fromCapture([new Coord(0, 5), new Coord(4, 1), new Coord(7, 4), new Coord(5, 6)]),
     },
     promotionTest: {
         state: OddCheckersState.of([
@@ -419,6 +434,7 @@ describe('InternationalCheckersComponent', () => {
 
             // Then the move should be finalized
             await testUtils.expectMoveSuccess('#coord-6-5', move);
+
             // Then the stack of captured pieces should not exist
             testUtils.expectElementToExist('#square-6-5-piece-0');
             testUtils.expectElementNotToExist('#square-6-5-piece-1');
@@ -457,7 +473,8 @@ describe('InternationalCheckersComponent', () => {
         it('should show possible selections when interactive', fakeAsync(async() => {
             // Given a state
             // When it is interactive
-            testUtils.getGameComponent().setInteractive(true);
+            testUtils.getGameComponent().interactive.set(true);
+
             // Then it should show possible selections
             testUtils.expectElementToHaveClass('#clickable-highlight-1-6', 'clickable-stroke');
             testUtils.expectElementToHaveClass('#clickable-highlight-3-6', 'clickable-stroke');
@@ -471,7 +488,7 @@ describe('InternationalCheckersComponent', () => {
             const state: CheckersState = InternationalCheckersRules.get().getInitialState(defaultConfig);
 
             // When it is not interactive
-            testUtils.getGameComponent().setInteractive(false);
+            testUtils.getGameComponent().interactive.set(false);
             await testUtils.setupState(state);
 
             // Then it should not show possible selections

@@ -1,24 +1,24 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { Coord } from '@everyboard/games';
+import { Ordinal } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { EmptyRulesConfig } from '@everyboard/games';
+import { MartianChessMove } from '@everyboard/games/martian-chess';
+import { MartianChessMoveGenerator } from '@everyboard/games/martian-chess';
+import { MartianChessPiece } from '@everyboard/games/martian-chess';
+import { MartianChessMoveResult, MartianChessRules } from '@everyboard/games/martian-chess';
+import { MartianChessScoreHeuristic } from '@everyboard/games/martian-chess';
+import { MartianChessState } from '@everyboard/games/martian-chess';
 import { MGPFallible, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { RectangularGameComponent } from '../../components/game-components/rectangular-game-component/RectangularGameComponent';
-import { Coord } from '../../jscaip/Coord';
-import { Ordinal } from '../../jscaip/Ordinal';
-import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
-import { EmptyRulesConfig } from '../../jscaip/RulesConfigUtil';
 
 import { MartianChessComponentUtils } from './MartianChessComponentUtils';
-import { MartianChessMove } from './MartianChessMove';
-import { MartianChessMoveGenerator } from './MartianChessMoveGenerator';
-import { MartianChessPiece } from './MartianChessPiece';
-import { MartianChessMoveResult, MartianChessRules } from './MartianChessRules';
-import { MartianChessScoreHeuristic } from './MartianChessScoreHeuristic';
-import { MartianChessState } from './MartianChessState';
 import { MartianChessDroneComponent } from './martian-chess-drone.component';
 import { MartianChessPawnComponent } from './martian-chess-pawn.component';
 import { MartianChessQueenComponent } from './martian-chess-queen.component';
@@ -56,13 +56,14 @@ export type MartianChessPoint = 'Concentric Circles' | 'Dots' | 'Horizontal Poin
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass, MartianChessPawnComponent, MartianChessDroneComponent, MartianChessQueenComponent],
 })
-export class MartianChessComponent extends RectangularGameComponent<MartianChessRules,
-                                                                    MartianChessMove,
-                                                                    MartianChessState,
-                                                                    MartianChessPiece,
-                                                                    EmptyRulesConfig,
-                                                                    MartianChessMoveResult>
-{
+export class MartianChessComponent extends RectangularGameComponent<
+    MartianChessRules,
+    MartianChessMove,
+    MartianChessState,
+    MartianChessPiece,
+    EmptyRulesConfig,
+    MartianChessMoveResult
+> {
     public INDICATOR_SIZE: number = 20;
     public readonly HORIZONTAL_CENTER: number = 0.5 * MartianChessState.WIDTH * MartianChessComponentUtils.SPACE_SIZE;
     private readonly UNSTROKED_HEIGHT: number = MartianChessState.HEIGHT * MartianChessComponentUtils.SPACE_SIZE;
@@ -161,11 +162,10 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.state = this.getState();
-        this.board = this.state.board;
-        const scoreZero: number = this.state.getScoreOf(Player.ZERO);
-        const scoreOne: number = this.state.getScoreOf(Player.ONE);
-        this.countDown = this.state.countDown;
+        this.board = this.state().board;
+        const scoreZero: number = this.state().getScoreOf(Player.ZERO);
+        const scoreOne: number = this.state().getScoreOf(Player.ONE);
+        this.countDown = this.state().countDown;
         this.scores = MGPOptional.of(PlayerNumberMap.of(scoreZero, scoreOne));
     }
 
@@ -231,7 +231,7 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
     }
 
     private getLegalLandings(coord: Coord): Coord[] {
-        const firstPiece: MartianChessPiece = this.state.getPieceAt(coord);
+        const firstPiece: MartianChessPiece = this.state().getPieceAt(coord);
         let landingSquares: Coord[];
         if (firstPiece === MartianChessPiece.PAWN) {
             landingSquares = Ordinal.DIAGONALS.map((d: Ordinal) => coord.getNext(d));
@@ -243,7 +243,7 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
         return landingSquares.filter((c: Coord) => {
             const moveCreated: MGPFallible<MartianChessMove> = MartianChessMove.from(coord, c);
             if (moveCreated.isSuccess()) {
-                return this.rules.isLegal(moveCreated.get(), this.getState()).isSuccess();
+                return this.rules.isLegal(moveCreated.get(), this.state()).isSuccess();
             } else {
                 return false;
             }
@@ -257,7 +257,7 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
             let steps: number = 1;
             while (MartianChessState.isOnBoard(landing) && steps <= until) {
                 landings.push(landing);
-                if (this.getState().getPieceAt(landing) === MartianChessPiece.EMPTY) {
+                if (this.state().getPieceAt(landing) === MartianChessPiece.EMPTY) {
                     landing = landing.getNext(d);
                     steps++;
                 } else {
@@ -291,8 +291,8 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
     }
 
     private isOneOfUsersPieces(coord: Coord): boolean {
-        return this.state.getPieceAt(coord) !== MartianChessPiece.EMPTY &&
-               this.state.isInPlayerTerritory(coord);
+        return this.state().getPieceAt(coord) !== MartianChessPiece.EMPTY &&
+               this.state().isInPlayerTerritory(coord);
     }
 
     public override cancelMoveAttempt(): void {
@@ -302,7 +302,7 @@ export class MartianChessComponent extends RectangularGameComponent<MartianChess
 
     @ClickHandler(() => `#clock-or-count-down-view`)
     public async onClockClick(): Promise<MGPValidation> {
-        const canCallTheClock: boolean = this.getState().countDown.isAbsent();
+        const canCallTheClock: boolean = this.state().countDown.isAbsent();
         if (canCallTheClock) {
             this.callTheClock = this.callTheClock === false;
         }

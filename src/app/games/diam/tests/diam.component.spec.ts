@@ -1,13 +1,14 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
+import { Coord } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { DiamMove, DiamMoveDrop, DiamMoveShift } from '@everyboard/games/diam';
+import { DiamPiece } from '@everyboard/games/diam';
+import { DiamState } from '@everyboard/games/diam';
+import { DiamFailure } from '@everyboard/games/diam';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { DiamFailure } from '../DiamFailure';
-import { DiamMove, DiamMoveDrop, DiamMoveShift } from '../DiamMove';
-import { DiamPiece } from '../DiamPiece';
-import { DiamState } from '../DiamState';
 import { DiamComponent } from '../diam.component';
 
 describe('DiamComponent', () => {
@@ -45,6 +46,7 @@ describe('DiamComponent', () => {
                 [__, __, __, __, __, __, __, O2],
             ], 4);
             await testUtils.setupState(state);
+
             // When clicking on B2
             // Then this is not a legal selection for a shift
             await testUtils.expectClickFailure('#click-7-1', RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());

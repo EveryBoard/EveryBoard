@@ -1,11 +1,10 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { RulesConfig } from '../../../jscaip/RulesConfigUtil';
-import { MGPValidators } from '../../../utils/MGPValidator';
+import { NumberConfig, RulesConfig, RulesConfigDescription } from '@everyboard/games';
+import { MGPValidators } from '@everyboard/games';
+
 import { ActivatedRouteStub, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { NumberConfig } from '../../wrapper-components/rules-configuration/NumberConfig';
-import { RulesConfigDescription } from '../../wrapper-components/rules-configuration/RulesConfigDescription';
 import { RulesConfigurationComponent } from '../../wrapper-components/rules-configuration/rules-configuration.component';
 
 import { ViewConfigComponent } from './view-config.component';
@@ -46,8 +45,10 @@ describe('ViewConfigComponent', () => {
         // Given a game with default config
         testUtils.setInput('rulesConfig', defaultConfig);
         testUtils.expectElementNotToExist('#rules-config-component');
+
         // When clicking on "show config" button
         await testUtils.clickElement('#show-config');
+
         // Then it should show rules config, with the default config selected
         testUtils.expectElementToExist('#rules-config-component');
         const rulesConfigurationComponent: RulesConfigurationComponent =
@@ -61,8 +62,10 @@ describe('ViewConfigComponent', () => {
         testUtils.expectElementNotToExist('#rules-config-component');
         await testUtils.clickElement('#show-config');
         testUtils.expectElementToExist('#rules-config-component');
+
         // When clicking on "close config" button
         await testUtils.clickElement('#close-config');
+
         // Then it should close rules config
         testUtils.expectElementNotToExist('#rules-config-component');
     }));
@@ -70,8 +73,10 @@ describe('ViewConfigComponent', () => {
     it('should show config when clicking on "show config" (custom config)', fakeAsync(async() => {
         // Given a game with custom config
         testUtils.setInput('rulesConfig', customConfig);
+
         // When clicking on "show config" button
         await testUtils.clickElement('#show-config');
+
         // Then it should rules config, with the custom config selected
         const rulesConfigurationComponent: RulesConfigurationComponent =
             testUtils.findElementByDirective(RulesConfigurationComponent).componentInstance;

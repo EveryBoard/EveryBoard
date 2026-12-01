@@ -1,22 +1,26 @@
 import { Injectable, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 
+import { Debug } from '@everyboard/games';
+
 import { ConfigRoom, ConfigProposal } from '../domain/ConfigRoom';
 import { MinimalUser } from '../domain/MinimalUser';
-import { Debug } from '../utils/Debug';
+import { PlayerInfo } from '../domain/PlayerInfo';
 
 import { BackendService, BackendMessage } from './BackendService';
 
-export type Candidate = { user: MinimalUser; elo: number };
+export type Candidate = PlayerInfo;
 
 export abstract class AbstractConfigRoomService {
-    public abstract join(gameId: string,
-                         configRoomUpdate: (configRoom: ConfigRoom) => void,
-                         configRoomDeleted: () => void,
-                         candidateJoined: (candidate: Candidate) => void,
-                         candidateLeft: (user: MinimalUser) => void,
-                         error: (reason: string) => void)
-    : Promise<Subscription>;
+
+    public abstract join(
+        gameId: string,
+        configRoomUpdate: (configRoom: ConfigRoom) => void,
+        configRoomDeleted: () => void,
+        candidateJoined: (candidate: Candidate) => void,
+        candidateLeft: (user: MinimalUser) => void,
+        error: (reason: string) => void,
+    ): Promise<Subscription>;
 
     public abstract proposeConfig(proposal: ConfigProposal): Promise<void>;
 
@@ -35,14 +39,14 @@ export class ConfigRoomService extends AbstractConfigRoomService {
 
     private readonly backendService: BackendService = inject(BackendService);
 
-    public override async join(gameId: string,
-                               configRoomUpdate: (configRoom: ConfigRoom) => void,
-                               configRoomDeleted: () => void,
-                               candidateJoined: (candidate: Candidate) => void,
-                               candidateLeft: (user: MinimalUser) => void,
-                               error: (reason: string) => void)
-    : Promise<Subscription>
-    {
+    public override async join(
+        gameId: string,
+        configRoomUpdate: (configRoom: ConfigRoom) => void,
+        configRoomDeleted: () => void,
+        candidateJoined: (candidate: Candidate) => void,
+        candidateLeft: (user: MinimalUser) => void,
+        error: (reason: string) => void,
+    ): Promise<Subscription> {
         const gameSubscription: Subscription = await this.backendService.subscribeToConfigRoom(gameId);
         const configRoomSubscription: Subscription =
             this.backendService.setCallback('ConfigRoomUpdate', (message: BackendMessage): void => {
@@ -54,7 +58,7 @@ export class ConfigRoomService extends AbstractConfigRoomService {
             });
         const candidateJoinedSubscription: Subscription =
             this.backendService.setCallback('CandidateJoined', (message: BackendMessage): void => {
-                candidateJoined({ user: message.getArgument('candidate'), elo: message.getArgument('elo') });
+                candidateJoined(message.getArgument('candidate'));
             });
         const candidateLeftSubscription: Subscription =
             this.backendService.setCallback('CandidateLeft', (message: BackendMessage): void => {

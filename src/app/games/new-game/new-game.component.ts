@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { PlayerNumberMap } from '@everyboard/games';
+import { RulesConfig } from '@everyboard/games';
+import { NewGameHeuristic } from '@everyboard/games/new-game';
+import { NewGameMove } from '@everyboard/games/new-game';
+import { NewGameMoveGenerator } from '@everyboard/games/new-game';
+import { NewGameLegalityInfo, NewGameRules } from '@everyboard/games/new-game';
+import { NewGameState } from '@everyboard/games/new-game';
 import { MGPOptional } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { GameComponent } from '../../components/game-components/game-component/GameComponent';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
-import { RulesConfig } from '../../jscaip/RulesConfigUtil';
-
-import { NewGameHeuristic } from './NewGameHeuristic';
-import { NewGameMove } from './NewGameMove';
-import { NewGameMoveGenerator } from './NewGameMoveGenerator';
-import { NewGameLegalityInfo, NewGameRules } from './NewGameRules';
-import { NewGameState } from './NewGameState';
 
 /**
  * This is an Angular directive to specify that this is a component of the app.
@@ -28,12 +27,13 @@ import { NewGameState } from './NewGameState';
  * The generic base class is `GameComponent`.
  * If you have a rectangular game, you might want to use `RectangularGameComponent` instead.
  */
-export class NewGameComponent extends GameComponent<NewGameRules,
-                                                    NewGameMove,
-                                                    NewGameState,
-                                                    RulesConfig,
-                                                    NewGameLegalityInfo>
-{
+export class NewGameComponent extends GameComponent<
+    NewGameRules,
+    NewGameMove,
+    NewGameState,
+    RulesConfig,
+    NewGameLegalityInfo
+> {
     /**
      * The component constructor always takes the same parameters.
      * It must set up the `rules`, `encoder`, `node`, and `aiConfig` fields.

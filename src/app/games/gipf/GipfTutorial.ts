@@ -1,16 +1,16 @@
+
+import { Coord } from '@everyboard/games';
+import { FourStatePiece } from '@everyboard/games';
+import { GipfCapture } from '@everyboard/games';
+import { HexaDirection } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { GipfMove, GipfPlacement } from '@everyboard/games/gipf';
+import { GipfRules } from '@everyboard/games/gipf';
+import { GipfState } from '@everyboard/games/gipf';
 import { MGPOptional, MGPValidation } from '@everyboard/lib';
 
 import { Tutorial, TutorialStep } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-import { Coord } from '../../jscaip/Coord';
-import { FourStatePiece } from '../../jscaip/FourStatePiece';
-import { GipfCapture } from '../../jscaip/GipfProjectHelper';
-import { HexaDirection } from '../../jscaip/HexaDirection';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
-
-import { GipfMove, GipfPlacement } from './GipfMove';
-import { GipfRules } from './GipfRules';
-import { GipfState } from './GipfState';
 
 const N: FourStatePiece = FourStatePiece.UNREACHABLE;
 const _: FourStatePiece = FourStatePiece.EMPTY;
@@ -136,29 +136,31 @@ export class GipfTutorial extends Tutorial {
                 [O, O, O, X, X, N, N],
                 [_, _, _, O, N, N, N],
             ], 42, PlayerNumberMap.of(3, 4), PlayerNumberMap.of(2, 3)),
-            new GipfMove(new GipfPlacement(new Coord(3, 6), MGPOptional.of(HexaDirection.UP)),
-                         [new GipfCapture([
-                             new Coord(6, 0),
-                             new Coord(6, 1),
-                             new Coord(6, 2),
-                             new Coord(6, 3),
-                         ])],
-                         [
-                             new GipfCapture([
-                                 new Coord(0, 5),
-                                 new Coord(1, 5),
-                                 new Coord(2, 5),
-                                 new Coord(3, 5),
-                                 new Coord(4, 5),
-                             ]),
-                             new GipfCapture([
-                                 new Coord(1, 2),
-                                 new Coord(2, 2),
-                                 new Coord(3, 2),
-                                 new Coord(4, 2),
-                                 new Coord(5, 2),
-                             ]),
-                         ]),
+            new GipfMove(
+                new GipfPlacement(new Coord(3, 6), MGPOptional.of(HexaDirection.UP)),
+                [new GipfCapture([
+                    new Coord(6, 0),
+                    new Coord(6, 1),
+                    new Coord(6, 2),
+                    new Coord(6, 3),
+                ])],
+                [
+                    new GipfCapture([
+                        new Coord(0, 5),
+                        new Coord(1, 5),
+                        new Coord(2, 5),
+                        new Coord(3, 5),
+                        new Coord(4, 5),
+                    ]),
+                    new GipfCapture([
+                        new Coord(1, 2),
+                        new Coord(2, 2),
+                        new Coord(3, 2),
+                        new Coord(4, 2),
+                        new Coord(5, 2),
+                    ]),
+                ],
+            ),
             (move: GipfMove, _previous: GipfState, _result: GipfState) => {
                 if (move.finalCaptures.length === 2) {
                     return MGPValidation.SUCCESS;

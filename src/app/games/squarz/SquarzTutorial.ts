@@ -1,13 +1,13 @@
+
+import { Coord } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { SquarzMove } from '@everyboard/games/squarz';
+import { SquarzConfig, SquarzRules } from '@everyboard/games/squarz';
+import { SquarzState } from '@everyboard/games/squarz';
 import { MGPValidation } from '@everyboard/lib';
 
 import { Tutorial, TutorialStep } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-import { Coord } from '../../jscaip/Coord';
-import { Player, PlayerOrNone } from '../../jscaip/Player';
-
-import { SquarzMove } from './SquarzMove';
-import { SquarzConfig, SquarzRules } from './SquarzRules';
-import { SquarzState } from './SquarzState';
 
 const defaultConfig: SquarzConfig = SquarzRules.get().getDefaultRulesConfig();
 const initialState: SquarzState = SquarzRules.get().getInitialState(defaultConfig);
@@ -111,17 +111,19 @@ export class SquarzTutorial extends Tutorial {
                 }
             },
             TutorialStepMessage.CONGRATULATIONS_YOU_WON(),
-        ).withPreviousMove(SquarzMove.from(new Coord(3, 1), new Coord(3, 2)).get(),
-                           new SquarzState([
-                               [X, X, X, X, X, X, X, X],
-                               [O, O, O, O, O, O, O, O],
-                               [O, O, O, _, O, O, O, O],
-                               [O, O, O, O, O, O, O, O],
-                               [X, X, X, _, X, X, X, X],
-                               [X, X, X, X, X, X, X, X],
-                               [X, X, X, X, X, X, X, X],
-                               [O, O, O, O, O, O, O, O],
-                           ], 2)),
+        ).withPreviousMove(
+            SquarzMove.from(new Coord(3, 1), new Coord(3, 2)).get(),
+            new SquarzState([
+                [X, X, X, X, X, X, X, X],
+                [O, O, O, O, O, O, O, O],
+                [O, O, O, _, O, O, O, O],
+                [O, O, O, O, O, O, O, O],
+                [X, X, X, _, X, X, X, X],
+                [X, X, X, X, X, X, X, X],
+                [X, X, X, X, X, X, X, X],
+                [O, O, O, O, O, O, O, O],
+            ], 2),
+        ),
 
     ];
 

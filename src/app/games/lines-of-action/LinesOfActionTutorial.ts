@@ -1,13 +1,13 @@
+
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { LinesOfActionMove } from '@everyboard/games/lines-of-action';
+import { LinesOfActionRules } from '@everyboard/games/lines-of-action';
+import { LinesOfActionState } from '@everyboard/games/lines-of-action';
 import { MGPValidation } from '@everyboard/lib';
 
 import { TutorialStep } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-import { Coord } from '../../jscaip/Coord';
-import { PlayerOrNone } from '../../jscaip/Player';
-
-import { LinesOfActionMove } from './LinesOfActionMove';
-import { LinesOfActionRules } from './LinesOfActionRules';
-import { LinesOfActionState } from './LinesOfActionState';
 
 const _: PlayerOrNone = PlayerOrNone.NONE;
 const O: PlayerOrNone = PlayerOrNone.ZERO;
@@ -123,7 +123,7 @@ export class LinesOfActionTutorial {
         ),
         TutorialStep.fromMove(
             $localize`Tie`,
-            $localize`In the special case where a move ends up connecting all pieces of both player, simultaneously,
+            $localize`In the special case where a move ends up connecting all pieces of both players, simultaneously,
         then the game ends up with a tie.<br/><br/>
         You're playing Dark, force the tie in one move.`,
             new LinesOfActionState([

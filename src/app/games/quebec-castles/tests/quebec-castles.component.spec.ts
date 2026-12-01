@@ -2,16 +2,16 @@
 import { DebugElement } from '@angular/core';
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { PlayerMap } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { QuebecCastlesMove } from '@everyboard/games/quebec-castles';
+import { QuebecCastlesConfig, QuebecCastlesRules } from '@everyboard/games/quebec-castles';
+import { QuebecCastlesState } from '@everyboard/games/quebec-castles';
 import { MGPOptional } from '@everyboard/lib';
 
-import { Coord } from '../../../jscaip/Coord';
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { PlayerMap } from '../../../jscaip/PlayerMap';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { QuebecCastlesMove } from '../QuebecCastlesMove';
-import { QuebecCastlesConfig, QuebecCastlesRules } from '../QuebecCastlesRules';
-import { QuebecCastlesState } from '../QuebecCastlesState';
 import { QuebecCastlesComponent } from '../quebec-castles.component';
 
 const _: PlayerOrNone = PlayerOrNone.NONE;
@@ -38,6 +38,7 @@ describe('QuebecCastlesComponent', () => {
         // Given any board in move phase
         // When clicking on a piece of current player
         await testUtils.expectClickSuccess('#click-7-7');
+
         // Then first coord should be selected
         testUtils.expectElementToHaveClass('#piece-7-7', 'selected-stroke');
     }));
@@ -92,6 +93,7 @@ describe('QuebecCastlesComponent', () => {
         // Given any board in move phase
         // When clicking on an opponent piece
         await testUtils.expectClickFailure('#click-2-2', RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
+
         // Then opponent piece should not be selected
         testUtils.expectElementNotToHaveClass('#piece-2-2', 'selected-stroke');
     }));
@@ -217,7 +219,7 @@ describe('QuebecCastlesComponent', () => {
                     dropMode: 'BY_BATCH',
                 };
                 await testUtils.setupState(rules.getInitialState(customConfig), { config: customConfig });
-                await testUtils.getComponent().setInteractive(false);
+                testUtils.setInteractive(false);
 
                 // When displaying board
                 // Then it should not have drop-validator
@@ -419,8 +421,10 @@ describe('QuebecCastlesComponent', () => {
                 };
                 await testUtils.setupState(rules.getInitialState(customConfig), { config: customConfig });
                 await testUtils.expectClickSuccess('#click-7-7');
+
                 // When dropping another one
                 await testUtils.expectClickSuccess('#click-6-6');
+
                 // Then the other piece should be dropped
                 testUtils.expectElementToHaveClasses('#piece-7-7', ['base', 'player0-fill', 'selected-stroke']);
                 testUtils.expectElementToHaveClasses('#piece-6-6', ['base', 'player0-fill', 'selected-stroke']);

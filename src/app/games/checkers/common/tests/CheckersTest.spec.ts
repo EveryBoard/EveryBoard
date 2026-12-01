@@ -2,21 +2,26 @@
 import { Type } from '@angular/core';
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { Direction, DirectionFailure } from '@everyboard/games';
+import { CheckersFailure } from '@everyboard/games/families/checkers';
+import { CheckersMove } from '@everyboard/games/families/checkers';
+import { CheckersMoveGenerator } from '@everyboard/games/families/checkers';
+import { AbstractCheckersRules, CheckersConfig, CheckersNode } from '@everyboard/games/families/checkers';
+import { CheckersStack, CheckersState } from '@everyboard/games/families/checkers';
 import { Encoder } from '@everyboard/lib';
 import { EncoderTestUtils } from '@everyboard/lib/testing';
 
-import { Coord } from '../../../../jscaip/Coord';
-import { Direction, DirectionFailure } from '../../../../jscaip/Direction';
-import { Player } from '../../../../jscaip/Player';
-import { RulesConfigUtils } from '../../../../jscaip/RulesConfigUtil';
-import { RulesFailure } from '../../../../jscaip/RulesFailure';
+import { RulesConfigUtils } from '../../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
-import { AbstractCheckersRules, CheckersConfig, CheckersNode } from '../AbstractCheckersRules';
-import { CheckersFailure } from '../CheckersFailure';
-import { CheckersMove } from '../CheckersMove';
-import { CheckersMoveGenerator } from '../CheckersMoveGenerator';
-import { CheckersStack, CheckersState } from '../CheckersState';
 import { CheckersComponent } from '../checkers.component';
+
+type StateAndMove = {
+    state: CheckersState;
+    move: CheckersMove;
+}
 
 export type CheckersComponentTestEntries<C extends CheckersComponent<R>, R extends AbstractCheckersRules> = {
     component: Type<C>; // InternationalCheckersComponent, LascaComponent, etc
@@ -56,35 +61,23 @@ export type CheckersComponentTestEntries<C extends CheckersComponent<R>, R exten
         coord: Coord;
     };
 
-    simpleCaptureTest: {
-        // A state on which a simple capture is possible
-        state: CheckersState;
-        move: CheckersMove;
-    };
+    // A state on which a simple capture is possible
+    simpleCaptureTest: StateAndMove;
 
-    promotionTest: {
-        // A state on which a promotion is possible
-        state: CheckersState;
-        move: CheckersMove;
-    };
+    // A triple flying capture
+    tripleFlyingCaptureTest: StateAndMove;
 
-    complexCaptureTest: {
-        // A state on which a complex capture is possible
-        state: CheckersState;
-        move: CheckersMove;
-    };
+    // A state on which a promotion is possible
+    promotionTest: StateAndMove;
 
-    returnToStartCaptureTest: {
-        // A state on which a multiple capture can end on its starting coordinate
-        state: CheckersState;
-        move: CheckersMove;
-    };
+    // A state on which a complex capture is possible
+    complexCaptureTest: StateAndMove;
 
-    invalidCaptureTest: {
-        // A state on which an invalid capture is possible
-        state: CheckersState;
-        move: CheckersMove;
-    };
+    // A state on which a multiple capture can end on its starting coordinate
+    returnToStartCaptureTest: StateAndMove;
+
+    // A state on which an invalid capture is possible
+    invalidCaptureTest: StateAndMove;
 
     // A move that can be done after secondMove but that is not orthogonal (described as two coords)
     invalidThirdMoveTest: {
@@ -93,8 +86,10 @@ export type CheckersComponentTestEntries<C extends CheckersComponent<R>, R exten
     };
 }
 
-export function DoCheckersTests<C extends CheckersComponent<R>,
-                                R extends AbstractCheckersRules>(
+export function DoCheckersTests<
+    C extends CheckersComponent<R>,
+    R extends AbstractCheckersRules
+>(
     getTestUtils: () => ComponentTestUtils<C>,
     entries: CheckersComponentTestEntries<C, R>,
 ): void {
@@ -116,7 +111,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
         });
 
         async function clickOnOpponentPieceAndFail(): Promise<void> {
-            const state: CheckersState = testUtils.getGameComponent().getState();
+            const state: CheckersState = testUtils.getGameComponent().state();
             const reason: string = RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT();
             for (const coord of state.allCoords()) {
                 const stack: CheckersStack = state.getPieceAt(coord);
@@ -130,6 +125,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
         function expectCoordsToBeTheOnlyClickable(state: CheckersState, coords: Coord[]): void {
             state.forEachCoord((coord: Coord) => {
                 const id: string = `#clickable-highlight-${ coord.x }-${ coord.y }`;
+
                 // Then only some pieces should be highlighted
                 if (coords.some((c: Coord) => c.equals(coord))) {
                     testUtils.expectElementToHaveClass(id, 'clickable-stroke');
@@ -153,7 +149,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
 
             it('should highlight possible clicks (at first turn)', fakeAsync(async() => {
                 // Given any board (here the initial step)
-                const state: CheckersState = testUtils.getGameComponent().getState();
+                const state: CheckersState = testUtils.getGameComponent().state();
 
                 // When displaying it
                 expectCoordsToBeTheOnlyClickable(state, entries.firstPlayerCoords);
@@ -161,7 +157,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
 
             it('should highlight possible step-landing after selecting normal piece', fakeAsync(async() => {
                 // Given any board where steps are possible (initial board)
-                const state: CheckersState = testUtils.getGameComponent().getState();
+                const state: CheckersState = testUtils.getGameComponent().state();
 
                 // When selecting a piece
                 const first: Coord = entries.firstPlayerCoords[0];
@@ -230,7 +226,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
 
             it('should forbid clicking on empty square', fakeAsync(async() => {
                 // Given any board
-                const state: CheckersState = testUtils.getGameComponent().getState();
+                const state: CheckersState = testUtils.getGameComponent().state();
 
                 // When clicking on an empty square
                 // Then it should fail
@@ -271,6 +267,29 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
         });
 
         describe('Second click', () => {
+
+            function getStepFlownOverEmptyCoords(state: CheckersState, start: Coord, end: Coord): Coord[] {
+                const flownOverEmptyCoords: Coord[] = [];
+                const direction: Direction = start.getDirectionToward(end).get();
+                let coord: Coord = start.getNext(direction);
+                while (coord.equals(end) === false) {
+                    if (state.getPieceAt(coord).isEmpty()) {
+                        flownOverEmptyCoords.push(coord);
+                    }
+                    coord = coord.getNext(direction);
+                }
+                return flownOverEmptyCoords;
+            }
+
+            function getMoveFlownOverEmptyCoords(stateAndMove: StateAndMove): Coord[] {
+                const start: Coord = stateAndMove.move.coords[0];
+                const first: Coord = stateAndMove.move.coords[1];
+                const second: Coord = stateAndMove.move.coords[2];
+                return [
+                    ...getStepFlownOverEmptyCoords(stateAndMove.state, start, first),
+                    ...getStepFlownOverEmptyCoords(stateAndMove.state, first, second),
+                ];
+            }
 
             it('should fail when clicking on opponent', fakeAsync(async() => {
                 // Given any board with a selected piece
@@ -321,7 +340,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
 
             it('should show possible first-selection again when deselecting piece', fakeAsync(async() => {
                 // Given any board with a selected piece
-                const state: CheckersState = testUtils.getGameComponent().getState();
+                const state: CheckersState = testUtils.getGameComponent().state();
                 const firstClick: Coord = entries.firstPlayerCoords[0];
                 const firstClickId: string = `#coord-${ firstClick.x }-${ firstClick.y }`;
                 await testUtils.expectClickSuccess(firstClickId);
@@ -389,6 +408,26 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
                 // Then it should be a success
                 const end: Coord = entries.simpleCaptureTest.move.getEndingCoord();
                 await testUtils.expectMoveSuccess(`#coord-${ end.x }-${ end.y }`, move);
+            }));
+
+            it('should highlight flown over coords', fakeAsync(async() => {
+                // Given a board with a selected piece and a possible triple capture
+                const state: CheckersState = entries.tripleFlyingCaptureTest.state;
+                await testUtils.setupState(state);
+                const start: Coord = entries.tripleFlyingCaptureTest.move.coords[0];
+                const first: Coord = entries.tripleFlyingCaptureTest.move.coords[1];
+                const second: Coord = entries.tripleFlyingCaptureTest.move.coords[2];
+                await testUtils.expectClickSuccess(`#coord-${ start.x }-${ start.y }`);
+
+                // When doing the two first captures
+                await testUtils.expectClickSuccess(`#coord-${ first.x }-${ first.y }`);
+                await testUtils.expectClickSuccess(`#coord-${ second.x }-${ second.y }`);
+
+                // Then every flown over coords that are not starting or captured should be "moved"
+                const flownOverEmptyCoords: Coord[] = getMoveFlownOverEmptyCoords(entries.tripleFlyingCaptureTest);
+                for (const coord of flownOverEmptyCoords) {
+                    testUtils.expectElementToHaveClass(`#square-${ coord.x }-${ coord.y }`, 'moved-fill');
+                }
             }));
 
             it(`should have a promotion's symbol on the piece that just got promoted`, fakeAsync(async() => {
@@ -464,7 +503,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
 
             function reverseCoord(coord: Coord): Coord {
                 const gameComponent: CheckersComponent<AbstractCheckersRules> = testUtils.getGameComponent();
-                const state: CheckersState = gameComponent.getState();
+                const state: CheckersState = gameComponent.state();
                 const x: number = state.getWidth() - (1 + coord.x);
                 const y: number = state.getHeight() - (1 + coord.y);
                 return new Coord(x, y);
@@ -531,7 +570,7 @@ export function DoCheckersTests<C extends CheckersComponent<R>,
             it('should adapt square translation to point of view', fakeAsync(async() => {
                 // Given the default point of view
                 const gameComponent: CheckersComponent<AbstractCheckersRules> = testUtils.getGameComponent();
-                const state: CheckersState = gameComponent.getState();
+                const state: CheckersState = gameComponent.state();
                 const maxX: number = state.getWidth() - 1;
                 const maxY: number = state.getHeight() - 1;
                 const expectedTranslation: string = gameComponent.getTranslationAtXYZ(maxX, maxY, 0);

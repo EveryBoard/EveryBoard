@@ -1,13 +1,19 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import {
+    ConspirateursMove,
+    ConspirateursMoveDrop,
+    ConspirateursMoveJump,
+    ConspirateursMoveSimple,
+} from '@everyboard/games/conspirateurs';
+import { ConspirateursState } from '@everyboard/games/conspirateurs';
+import { ConspirateursFailure } from '@everyboard/games/conspirateurs';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { ConspirateursFailure } from '../ConspirateursFailure';
-import { ConspirateursMove, ConspirateursMoveDrop, ConspirateursMoveJump, ConspirateursMoveSimple } from '../ConspirateursMove';
-import { ConspirateursState } from '../ConspirateursState';
 import { ConspirateursComponent } from '../conspirateurs.component';
 
 describe('ConspirateursComponent', () => {
@@ -282,6 +288,7 @@ describe('ConspirateursComponent', () => {
         it('should forbid creation of invalid jumps', fakeAsync(async() => {
             // Given a selected piece
             await testUtils.expectClickSuccess('#click-5-4');
+
             // When clicking on an invalid jump target
             // Then it should fail
             await testUtils.expectClickFailure('#click-5-8', ConspirateursFailure.INVALID_JUMP());
@@ -291,6 +298,7 @@ describe('ConspirateursComponent', () => {
             // Given a jump being constructed
             await testUtils.expectClickSuccess('#click-5-4');
             await testUtils.expectClickSuccess('#click-5-2');
+
             // When clicking on an invalid jump target
             // Then it should fail
             await testUtils.expectClickFailure('#click-2-2', ConspirateursFailure.INVALID_JUMP());
@@ -438,6 +446,7 @@ describe('ConspirateursComponent', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 40);
             await testUtils.setupState(state);
+
             // When displaying it
             // Then it should show a score of 2 for player 0 and 1 for player 1
             testUtils.expectTextToBe('#score-0', '2 protected pieces');

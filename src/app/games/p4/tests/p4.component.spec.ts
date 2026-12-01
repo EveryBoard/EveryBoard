@@ -1,12 +1,13 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { Table } from '../../../jscaip/TableUtils';
+import { PlayerOrNone } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { P4Move } from '@everyboard/games/p4';
+import { P4Rules, P4Config } from '@everyboard/games/p4';
+import { P4State } from '@everyboard/games/p4';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { P4Move } from '../P4Move';
-import { P4Rules, P4Config } from '../P4Rules';
-import { P4State } from '../P4State';
 import { P4Component } from '../p4.component';
 
 describe('P4Component', () => {
@@ -80,6 +81,7 @@ describe('P4Component', () => {
                 height: 4,
             };
             const state: P4State = P4Rules.get().getInitialState(config);
+
             // When displaying it
             await testUtils.setupState(state, { config });
 

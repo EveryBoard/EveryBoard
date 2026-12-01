@@ -3,17 +3,13 @@ import { DebugElement } from '@angular/core';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { AbstractControl } from '@angular/forms';
 
+import { BooleanConfig, EnumConfig, NumberConfig, RulesConfig, RulesConfigDescription } from '@everyboard/games';
+import { MGPValidators } from '@everyboard/games';
 import { MGPOptional, Utils, MGPValidation } from '@everyboard/lib';
 import { TestUtils } from '@everyboard/lib/testing';
 
-import { RulesConfig } from '../../../jscaip/RulesConfigUtil';
-import { MGPValidators } from '../../../utils/MGPValidator';
 import { ActivatedRouteStub, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 
-import { BooleanConfig } from './BooleanConfig';
-import { EnumConfig } from './EnumConfig';
-import { NumberConfig } from './NumberConfig';
-import { RulesConfigDescription } from './RulesConfigDescription';
 import { RulesConfigurationComponent } from './rules-configuration.component';
 
 describe('RulesConfigurationComponent', () => {
@@ -89,18 +85,16 @@ describe('RulesConfigurationComponent', () => {
     const secondConfig: TestRulesConfig = { nombre: 42, canailleDeBoule: 42 };
 
     const rulesConfigDescriptionWithNumber: RulesConfigDescription<TestRulesConfig> =
-        new RulesConfigDescription<TestRulesConfig>(
-            {
-                name: (): string => 'the_default_config_name',
-                config: {
-                    nombre: new NumberConfig(5, () => 'nombre', MGPValidators.range(1, 99)),
-                    canailleDeBoule: new NumberConfig(12, () => 'canaille', MGPValidators.range(1, 99)),
-                },
-            }, [{
-                name: (): string => 'the_other_config_name',
-                config: secondConfig,
-            }],
-        );
+        new RulesConfigDescription<TestRulesConfig>({
+            name: (): string => 'the_default_config_name',
+            config: {
+                nombre: new NumberConfig(5, () => 'nombre', MGPValidators.range(1, 99)),
+                canailleDeBoule: new NumberConfig(12, () => 'canaille', MGPValidators.range(1, 99)),
+            },
+        }, [{
+            name: (): string => 'the_other_config_name',
+            config: secondConfig,
+        }]);
 
     const rulesConfigDescriptionWithBooleans: RulesConfigDescription<RulesConfig> = new RulesConfigDescription(
         {
@@ -177,7 +171,7 @@ describe('RulesConfigurationComponent', () => {
             // Given a custom config that has been selected
             setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
             await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
-            const previousControl: AbstractControl = component.rulesConfigForm.controls['nombre'];
+            const previousControl: AbstractControl = component.rulesConfigForm.controls.nombre;
             spyOn(component.updateCallback, 'emit').and.callThrough();
 
             // When changing to the standard config, then modifying the stale control
@@ -436,27 +430,25 @@ describe('RulesConfigurationComponent', () => {
             describe('multi-field change', () => {
 
                 const rulesConfigDescriptionWithMultiFieldValidation: RulesConfigDescription<TestRulesConfig> =
-                    new RulesConfigDescription(
-                        {
-                            name: (): string => 'config name',
-                            config: {
-                                nombre: new NumberConfig(40, () => 'nombre', MGPValidators.range(1, 99)),
-                                canailleDeBoule: new NumberConfig(50, () => 'canaille', MGPValidators.range(1, 99)),
+                    new RulesConfigDescription({
+                        name: (): string => 'config name',
+                        config: {
+                            nombre: new NumberConfig(40, () => 'nombre', MGPValidators.range(1, 99)),
+                            canailleDeBoule: new NumberConfig(50, () => 'canaille', MGPValidators.range(1, 99)),
+                        },
+                        validators: [
+                            (config: TestRulesConfig): MGPValidation => {
+                                if ((config.nombre + config.canailleDeBoule) > 100) {
+                                    return MGPValidation.failure('The sum of both fields must be <= 100');
+                                } else {
+                                    return MGPValidation.SUCCESS;
+                                }
                             },
-                            validators: [
-                                (config: TestRulesConfig): MGPValidation => {
-                                    if ((config.nombre + config.canailleDeBoule) > 100) {
-                                        return MGPValidation.failure('The sum of both fields must be <= 100');
-                                    } else {
-                                        return MGPValidation.SUCCESS;
-                                    }
-                                },
-                            ],
-                        }, [{
-                            name: (): string => 'the_other_config_name',
-                            config: { nombre: 42, canailleDeBoule: 42 },
-                        }],
-                    );
+                        ],
+                    }, [{
+                        name: (): string => 'the_other_config_name',
+                        config: { nombre: 42, canailleDeBoule: 42 },
+                    }]);
 
                 it('should not emit when a multiple field validator fails', fakeAsync(async() => {
                     // Given a rules config description with two number fields whose sum must be <= 100
@@ -741,8 +733,8 @@ describe('RulesConfigurationComponent', () => {
 
         // Then the displayed read-only form is refreshed
         expectConfigToBeSelected('the_other_config_name');
-        expect(component.rulesConfigForm.controls['nombre'].value).toEqual(42);
-        expect(component.rulesConfigForm.controls['canailleDeBoule'].value).toEqual(42);
+        expect(component.rulesConfigForm.controls.nombre.value).toEqual(42);
+        expect(component.rulesConfigForm.controls.canailleDeBoule.value).toEqual(42);
         testUtils.expectElementToBeDisabled('#nombre_number_config_input');
     }));
 

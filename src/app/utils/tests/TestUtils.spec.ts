@@ -1,17 +1,26 @@
-/* eslint-disable max-lines-per-function */
 import { HttpClient, provideHttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, DebugElement, importProvidersFrom, ProviderToken, Type } from '@angular/core';
+import {
+    ChangeDetectorRef,
+    Component,
+    DebugElement,
+    provideZoneChangeDetection,
+    ProviderToken,
+    Type,
+} from '@angular/core';
 import { ComponentFixture, TestBed, tick } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule, By } from '@angular/platform-browser';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationExtras, provideRouter, Route, Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import * as FireAuth from '@firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { firstValueFrom, Subscription } from 'rxjs';
 
-import { Comparable, MGPFallible, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
+import { AbstractNode, GameNode } from '@everyboard/games';
+import { Move } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { ConfigDescriptionType, RulesConfig } from '@everyboard/games';
+import { GameState } from '@everyboard/games';
+import { Comparable, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
-import { TestVars } from '../../../TestVars.spec';
 import { initializeFirebase, routes } from '../../app.routes';
 import { findMatchingRoute } from '../../app.routes.spec';
 import { AbstractGameComponent } from '../../components/game-components/game-component/AbstractGameComponent';
@@ -23,16 +32,6 @@ import { OGWCTimeManagerService } from '../../components/wrapper-components/onli
 import { UserDAO } from '../../dao/UserDAO';
 import { UserDAOMock } from '../../dao/tests/UserDAOMock.spec';
 import { UserMocks } from '../../domain/UserMocks.spec';
-import { AIDepthLimitOptions, AIOptions } from '../../jscaip/AI/AI';
-import { MinimaxConfig } from '../../jscaip/AI/AIConfig';
-import { createMinimaxFromConfig } from '../../jscaip/AI/AIConfigUtils';
-import { AbstractNode, GameNode, GameNodeStats } from '../../jscaip/AI/GameNode';
-import { Minimax } from '../../jscaip/AI/Minimax';
-import { Move } from '../../jscaip/Move';
-import { Player } from '../../jscaip/Player';
-import { SuperRules } from '../../jscaip/Rules';
-import { ConfigDescriptionType, RulesConfig } from '../../jscaip/RulesConfigUtil';
-import { GameState } from '../../jscaip/state/GameState';
 import { ActiveConfigRoomsService } from '../../services/ActiveConfigRoomsService';
 import { BackendService } from '../../services/BackendService';
 import { ChatService } from '../../services/ChatService';
@@ -103,11 +102,11 @@ export class SimpleComponentTestUtils<T> {
     private criticalMessageSpy: jasmine.Spy;
     protected gameMessageSpy: jasmine.Spy;
 
-    public static async create<U>(componentType: Type<U>,
-                                  activatedRouteStub?: ActivatedRouteStub,
-                                  configureTestModule: boolean = true)
-    : Promise<SimpleComponentTestUtils<U>>
-    {
+    public static async create<U>(
+        componentType: Type<U>,
+        activatedRouteStub?: ActivatedRouteStub,
+        configureTestModule: boolean = true,
+    ): Promise<SimpleComponentTestUtils<U>> {
         if (configureTestModule) {
             await ConfigureTestingModuleUtils.configureTestingModule(activatedRouteStub);
         }
@@ -376,28 +375,28 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
 
     public static async forGame<Component extends AbstractGameComponent>(
         game: string,
-        configureTestingModule: boolean = true)
-    : Promise<ComponentTestUtils<Component>>
-    {
+        configureTestingModule: boolean = true,
+    ): Promise<ComponentTestUtils<Component>> {
         const gameInfos: GameInfo[] = GameInfo.getAllGames();
         const nullableGameInfo: GameInfo | undefined = gameInfos.find((info: GameInfo) => info.urlName === game);
         const optionalGameInfo: MGPOptional<GameInfo> = MGPOptional.ofNullable(nullableGameInfo);
         if (optionalGameInfo.isAbsent()) {
             throw new Error(game + ' is not a game developed on EveryBoard, check if its name is in the second param of GameInfo (in GameInfo.ts)');
         }
-        return ComponentTestUtils.forGameWithWrapper(game,
-                                                     LocalGameWrapperComponent,
-                                                     AuthUser.NOT_CONNECTED,
-                                                     configureTestingModule);
+        return ComponentTestUtils.forGameWithWrapper(
+            game,
+            LocalGameWrapperComponent,
+            AuthUser.NOT_CONNECTED,
+            configureTestingModule,
+        );
     }
 
     public static async forGameWithWrapper<Component extends AbstractGameComponent, Actor extends Comparable>(
         game: string,
         wrapperKind: Type<GameWrapper<Actor>>,
         user: AuthUser = AuthUser.NOT_CONNECTED,
-        configureTestingModule: boolean = true)
-    : Promise<ComponentTestUtils<Component, Actor>>
-    {
+        configureTestingModule: boolean = true,
+    ): Promise<ComponentTestUtils<Component, Actor>> {
         const testUtils: ComponentTestUtils<Component, Actor> =
             await ComponentTestUtils.basic(game, configureTestingModule);
         ConnectedUserServiceMock.setUser(user);
@@ -411,9 +410,8 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
 
     public static async basic<Component extends AbstractGameComponent, Actor extends Comparable>(
         game: string,
-        configureTestingModule: boolean = true)
-    : Promise<ComponentTestUtils<Component, Actor>>
-    {
+        configureTestingModule: boolean = true,
+    ): Promise<ComponentTestUtils<Component, Actor>> {
         const activatedRouteStub: ActivatedRouteStub = new ActivatedRouteStub(game, 'configRoomId');
         if (configureTestingModule) {
             await ConfigureTestingModuleUtils.configureTestingModuleForGame(activatedRouteStub);
@@ -461,10 +459,13 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         super.forceChangeDetection();
     }
 
-    public async setupState(state: GameState,
-                            params: { previousState?: GameState;
-                                      previousMove?: Move;
-                                      config?: RulesConfig; } = {},
+    public async setupState(
+        state: GameState,
+        params: {
+            previousState?: GameState;
+            previousMove?: Move;
+            config?: RulesConfig;
+        } = {},
     ): Promise<void> {
         const config: RulesConfig = this.getConfigFrom(params.config);
         if (Object.keys(config).length > 0) {
@@ -509,15 +510,19 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         return (this.gameComponent as unknown) as C;
     }
 
+    public setInteractive(interactive: boolean): void {
+        this.getGameComponent().interactive.set(interactive);
+    }
+
     /**
      * @param nameInHtml The real name (id) of the element in the XML
      * @param nameInFunction Its name inside the code
      */
-    public async expectClickSuccessWithAsymmetricNaming(nameInHtml: string,
-                                                        nameInFunction: string,
-                                                        context?: string)
-    : Promise<void>
-    {
+    public async expectClickSuccessWithAsymmetricNaming(
+        nameInHtml: string,
+        nameInFunction: string,
+        context?: string,
+    ): Promise<void> {
         await this.expectInterfaceClickSuccess(nameInHtml, context);
         expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(nameInFunction);
         this.canUserPlaySpy.calls.reset();
@@ -554,11 +559,11 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
      * @param nameInFunction name of the element inside the TS file
      * @param reason the toasted error message
      */
-    public async expectClickFailureWithAsymmetricNaming(nameInHtml: string,
-                                                        nameInFunction: string,
-                                                        reason?: string)
-    : Promise<void>
-    {
+    public async expectClickFailureWithAsymmetricNaming(
+        nameInHtml: string,
+        nameInFunction: string,
+        reason?: string,
+    ): Promise<void> {
         if (reason == null) {
             await this.clickElement(nameInHtml);
         } else {
@@ -598,20 +603,20 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         this.cancelMoveSpy.calls.reset();
     }
 
-    public async expectMoveSuccess(elementName: string,
-                                   move: Move,
-                                   clickAnimationDuration?: number,
-    ): Promise<void>
-    {
+    public async expectMoveSuccess(
+        elementName: string,
+        move: Move,
+        clickAnimationDuration?: number,
+    ): Promise<void> {
         return this.expectMoveSuccessWithAsymmetricNaming(elementName, elementName, move, clickAnimationDuration);
     }
 
-    public async expectMoveSuccessWithAsymmetricNaming(nameInHtml: string,
-                                                       nameInFunction: string,
-                                                       move: Move,
-                                                       clickAnimationDuration?: number)
-    : Promise<void>
-    {
+    public async expectMoveSuccessWithAsymmetricNaming(
+        nameInHtml: string,
+        nameInFunction: string,
+        move: Move,
+        clickAnimationDuration?: number,
+    ): Promise<void> {
         await this.clickElement(nameInHtml);
         if (clickAnimationDuration === undefined) {
             tick(0);
@@ -693,9 +698,8 @@ export class ConfigureTestingModuleUtils {
     public static async configureTestingModuleForGame(activatedRouteStub: ActivatedRouteStub): Promise<void> {
         await TestBed.configureTestingModule({
             imports: [],
-            schemas: [CUSTOM_ELEMENTS_SCHEMA],
             providers: [
-                importProvidersFrom(BrowserModule, ReactiveFormsModule, FormsModule, FontAwesomeModule),
+                provideZoneChangeDetection(),
                 provideRouter(routes),
                 { provide: ActivatedRoute, useValue: activatedRouteStub },
                 { provide: ActivatedRouteStub, useValue: activatedRouteStub },
@@ -714,14 +718,11 @@ export class ConfigureTestingModuleUtils {
         }).compileComponents();
     }
 
-    public static async configureTestingModule(activatedRouteStub?: ActivatedRouteStub)
-    : Promise<void>
-    {
+    public static async configureTestingModule(activatedRouteStub?: ActivatedRouteStub): Promise<void> {
         await TestBed.configureTestingModule({
             imports: [],
-            schemas: [CUSTOM_ELEMENTS_SCHEMA],
             providers: [
-                importProvidersFrom(BrowserModule, ReactiveFormsModule, FormsModule, FontAwesomeModule),
+                provideZoneChangeDetection(),
                 provideRouter(routes),
                 { provide: ActivatedRoute, useValue: activatedRouteStub },
                 { provide: ActivatedRouteStub, useValue: activatedRouteStub },
@@ -741,6 +742,9 @@ export class ConfigureTestingModuleUtils {
 
 export async function setupEmulators(): Promise<unknown> {
     initializeFirebase();
+    // Browser lifecycle events may close Firebase Auth's IndexedDB connection while Karma is still running.
+    // Tests do not need to persist authentication across page loads, so keep their auth state in memory.
+    await FireAuth.setPersistence(FireAuth.getAuth(), FireAuth.inMemoryPersistence);
     await TestBed.configureTestingModule({
         providers: [
             provideHttpClient(),
@@ -770,14 +774,14 @@ function getComponentClassName(component: Type<any>): string {
  * routed to matches `component`. In case multiple router.navigate calls happen,
  * set otherRoutes to true.
  */
-export async function expectValidRouting(router: Router,
-                                         path: string[],
-                                         component: Type<any>, // eslint-disable-line @typescript-eslint/no-explicit-any
-                                         options?: { otherRoutes?: boolean;
-                                                     skipLocationChange?: boolean;
-                                                     queryParams?: Record<string, string>; })
-: Promise<void>
-{
+export async function expectValidRouting(
+    router: Router,
+    path: string[],
+    component: Type<any>, // eslint-disable-line @typescript-eslint/no-explicit-any
+    options?: { otherRoutes?: boolean;
+        skipLocationChange?: boolean;
+        queryParams?: Record<string, string>; },
+): Promise<void> {
     expect(path[0][0]).withContext('Routings should start with /').toBe('/');
     if (!(path.length === 1 && path[0] === '/')) {
         // Unless the path is / (in which case, it must finish by /), we need to ensure the presence of /
@@ -816,8 +820,7 @@ export async function expectValidRouting(router: Router,
  * Similar to expectValidRouting, but for checking HTML elements that provide a routerLink.
  */
 export async function expectValidRoutingLink(element: DebugElement, fullPath: string, component: Type<unknown>)
-  : Promise<void>
-{
+: Promise<void> {
     expect(fullPath[0]).withContext('Routings should start with /').toBe('/');
 
     expect(element.attributes.routerLink).withContext('Routing links should have a routerLink').toBeDefined();
@@ -888,145 +891,4 @@ export function prepareUnsubscribeCheck(service: any, subscribeMethod: string): 
             .withContext('Service should have unsubscribed to ' + subscribeMethod + ' method but did not')
             .toBeTrue();
     };
-}
-
-const regularIt: (name: string, testBody: () => void) => void = it;
-const regularFit: (name: string, testBody: () => void) => void = fit;
-const regularXit: (name: string, testBody: () => void) => void = xit;
-export namespace SlowTest {
-
-    // Run a slow test, only if that option is enabled
-    export function it(name: string, testBody: () => void): void {
-        if (TestVars.slowTests) {
-            regularIt(name, testBody);
-        } else {
-            // Instead of doing nothing when slow tests are disabled, which would result in a potential karma error
-            // ("describe without it"), we use xit
-            regularXit(name, testBody);
-        }
-    }
-
-    // Does a focused test (a fit), and ignores the TestVars.slowTests option
-    export function fit(name: string, testBody: () => void): void {
-        regularFit(name, testBody);
-    }
-
-}
-
-export const UNIVERSAL_SELF_PLAY_PLIES: number = 24;
-
-export type MinimaxTestOptions<R extends SuperRules<M, S, C, L>,
-                               M extends Move,
-                               S extends GameState,
-                               O extends AIOptions,
-                               C extends RulesConfig,
-                               L> = {
-    rules: R;
-    minimax: Minimax<M, S, C, L>;
-    options: O;
-    config: C;
-    shouldFinish: boolean;
-}
-
-export type BoundedMinimaxTestOptions<R extends SuperRules<M, S, C, L>,
-                                      M extends Move,
-                                      S extends GameState,
-                                      O extends AIDepthLimitOptions,
-                                      C extends RulesConfig,
-                                      L> = {
-    rules: R;
-    playerZeroMinimax: Minimax<M, S, C, L>;
-    playerZeroOptions: O;
-    playerOneMinimax?: Minimax<M, S, C, L>;
-    playerOneOptions?: O;
-    config: C;
-    maxPlies: number;
-    maxDurationMillis: number;
-}
-
-/* Run a minimax test by battling it against itself for a number of turns */
-export function minimaxTest<R extends SuperRules<M, S, C, L>,
-                            M extends Move,
-                            S extends GameState,
-                            O extends AIDepthLimitOptions,
-                            C extends RulesConfig,
-                            L>(options: MinimaxTestOptions<R, M, S, O, C, L>): void
-{
-    // Given a component where AI plays against AI
-    let node: GameNode<M, S> = options.rules.getInitialNode(options.config);
-    const limit: number = 10000; // Play for 10 seconds at most
-
-    // When playing the needed number of turns
-    // Then it should not throw errors
-    let turn: number = 0;
-    const start: number = performance.now();
-    const nodesBefore: number = GameNodeStats.createdNodes;
-    while (performance.now() < start + limit && options.rules.getGameStatus(node, options.config).isEndGame === false) {
-        const bestMove: M = options.minimax.chooseNextMove(node, options.options, options.config);
-        expect(bestMove).toBeDefined();
-        const nextNode: MGPFallible<GameNode<M, S>> = options.rules.choose(node, bestMove, options.config);
-        expect(nextNode.isSuccess()).withContext(`${options.minimax.name} should choose a legal move at turn ${turn}`).toBeTrue();
-        node = nextNode.get();
-        turn++;
-    }
-    const seconds: number = (performance.now() - start) / 1000;
-    const nodesCreated: number = GameNodeStats.createdNodes - nodesBefore;
-    console.log(`${turn / seconds} turn/s for ${options.minimax.constructor.name} with ${turn} turns in ${seconds} seconds, created ${nodesCreated} nodes, so ${nodesCreated / seconds} nodes/s`);
-    // And maybe the game needs to be over
-    if (options.shouldFinish) {
-        expect(options.rules.getGameStatus(node, options.config).isEndGame).toBeTrue();
-    }
-}
-
-export function expectToBeAbleToPlayAgainstItself<R extends SuperRules<M, S, C, L>,
-                                                  M extends Move,
-                                                  S extends GameState,
-                                                  O extends AIDepthLimitOptions,
-                                                  C extends RulesConfig,
-                                                  L>(options: BoundedMinimaxTestOptions<R, M, S, O, C, L>): void {
-    let node: GameNode<M, S> = options.rules.getInitialNode(options.config);
-    const playerOneMinimax: Minimax<M, S, C, L> = options.playerOneMinimax ?? options.playerZeroMinimax;
-    const playerOneOptions: O = options.playerOneOptions ?? options.playerZeroOptions;
-    const deadline: number = performance.now() + options.maxDurationMillis;
-
-    for (let ply: number = 0; ply < options.maxPlies && performance.now() < deadline; ply++) {
-        if (options.rules.getGameStatus(node, options.config).isEndGame) {
-            return;
-        }
-        const currentPlayer: Player = node.gameState.getCurrentPlayer();
-        const minimax: Minimax<M, S, C, L> =
-            currentPlayer === Player.ZERO ? options.playerZeroMinimax : playerOneMinimax;
-        const aiOptions: O = currentPlayer === Player.ZERO ? options.playerZeroOptions : playerOneOptions;
-        const move: M = minimax.chooseNextMove(node, aiOptions, options.config);
-        expect(move).withContext(`${minimax.name} should choose a move at ply ${ply}`).toBeDefined();
-        const nextNode: MGPFallible<GameNode<M, S>> = options.rules.choose(node, move, options.config);
-        expect(nextNode.isSuccess()).withContext(`${minimax.name} should choose a legal move at ply ${ply}`).toBeTrue();
-        node = nextNode.get();
-    }
-}
-
-export function getShallowestMinimaxOptions<M extends Move,
-                                            S extends GameState,
-                                            C extends RulesConfig,
-                                            L>(minimax: Minimax<M, S, C, L>): AIDepthLimitOptions
-{
-    const options: AIOptions[] = minimax.availableOptions as AIOptions[];
-    const depthOptions: AIDepthLimitOptions[] = options.filter((option: AIOptions): option is AIDepthLimitOptions => {
-        return 'maxDepth' in option;
-    });
-    Utils.assert(depthOptions.length > 0, `Minimax ${minimax.name} should expose at least one depth-limited option`);
-    return depthOptions.reduce((best: AIDepthLimitOptions, option: AIDepthLimitOptions) => {
-        return option.maxDepth < best.maxDepth ? option : best;
-    });
-}
-
-export function createConfiguredMinimaxForTest<R extends SuperRules<M, S, C, L>,
-                                               M extends Move,
-                                               S extends GameState,
-                                               C extends RulesConfig,
-                                               L>(rules: R,
-                                                  config: MinimaxConfig<M, S, C>)
-: Minimax<M, S, C, L>
-{
-    return createMinimaxFromConfig(rules, config);
 }

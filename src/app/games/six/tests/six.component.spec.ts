@@ -1,15 +1,16 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { Player, PlayerOrNone } from '../../../jscaip/Player';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
-import { Table } from '../../../jscaip/TableUtils';
+import { Coord } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { SixMove } from '@everyboard/games/six';
+import { SixConfig, SixRules } from '@everyboard/games/six';
+import { SixState } from '@everyboard/games/six';
+import { SixFailure } from '@everyboard/games/six';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { SixFailure } from '../SixFailure';
-import { SixMove } from '../SixMove';
-import { SixConfig, SixRules } from '../SixRules';
-import { SixState } from '../SixState';
 import { SixComponent } from '../six.component';
 
 describe('SixComponent', () => {
@@ -280,6 +281,7 @@ describe('SixComponent', () => {
             const state: SixState = SixState.ofRepresentation(board, 9);
             const config: SixConfig = { piecesPerPlayer: 5 };
             await testUtils.setupState(state, { config });
+
             // When displaying it
             // Then the score should be 0 and 1 pieces to drop
             testUtils.expectTextToBe('#score-0', '0 pieces to drop');
@@ -295,6 +297,7 @@ describe('SixComponent', () => {
             ];
             const state: SixState = SixState.ofRepresentation(board, 40);
             await testUtils.setupState(state);
+
             // When displaying it
             // Then the score should be the number of remaining pieces
             testUtils.expectTextToBe('#score-0', '6 remaining pieces');
@@ -319,6 +322,7 @@ describe('SixComponent', () => {
                 [X],
             ];
             const state: SixState = SixState.ofRepresentation(board, 10);
+
             // When clicking on empty space after first click of 10th turn
             await testUtils.setupState(state, { config: customConfig });
 

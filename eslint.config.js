@@ -1,5 +1,5 @@
 const eslint = require('@eslint/js');
-const stylisticTs = require('@stylistic/eslint-plugin-ts');
+const stylisticTs = require('@stylistic/eslint-plugin');
 const angularEslint = require('angular-eslint');
 const google = require('eslint-config-google');
 const importPlugin = require('eslint-plugin-import');
@@ -126,6 +126,7 @@ module.exports = [{
                 },
             },
         ],
+        '@stylistic/ts/function-paren-newline': ['error', 'multiline-arguments'],
         '@typescript-eslint/no-unnecessary-condition': ['warn'],
         '@typescript-eslint/no-unnecessary-type-arguments': ['warn'],
         '@typescript-eslint/no-unnecessary-type-assertion': ['warn'],

@@ -1,15 +1,16 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { FourStatePiece } from '../../../jscaip/FourStatePiece';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
-import { Table } from '../../../jscaip/TableUtils';
+import { Coord } from '@everyboard/games';
+import { FourStatePiece } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { CoerceoMove, CoerceoRegularMove, CoerceoTileExchangeMove } from '@everyboard/games/coerceo';
+import { CoerceoConfig, CoerceoRules } from '@everyboard/games/coerceo';
+import { CoerceoState } from '@everyboard/games/coerceo';
+import { CoerceoFailure } from '@everyboard/games/coerceo';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { CoerceoFailure } from '../CoerceoFailure';
-import { CoerceoMove, CoerceoRegularMove, CoerceoTileExchangeMove } from '../CoerceoMove';
-import { CoerceoConfig, CoerceoRules } from '../CoerceoRules';
-import { CoerceoState } from '../CoerceoState';
 import { CoerceoComponent } from '../coerceo.component';
 
 describe('CoerceoComponent', () => {
@@ -155,9 +156,11 @@ describe('CoerceoComponent', () => {
             const move: CoerceoMove = CoerceoTileExchangeMove.of(new Coord(6, 9));
 
             // Then it should fail
-            await testUtils.expectMoveFailure('#pyramid-6-9',
-                                              CoerceoFailure.NOT_ENOUGH_TILES_TO_EXCHANGE(),
-                                              move);
+            await testUtils.expectMoveFailure(
+                '#pyramid-6-9',
+                CoerceoFailure.NOT_ENOUGH_TILES_TO_EXCHANGE(),
+                move,
+            );
         }));
 
         it('should show captured piece and used tiles when doing tiles exchange', fakeAsync(async() => {
@@ -315,8 +318,10 @@ describe('CoerceoComponent', () => {
             testUtils.expectElementToHaveClass('#last-start-8-9', 'last-move-stroke');
 
             // When applying a tile exchange
-            await testUtils.expectMoveSuccess('#pyramid-6-9',
-                                              CoerceoTileExchangeMove.of(new Coord(6, 9)));
+            await testUtils.expectMoveSuccess(
+                '#pyramid-6-9',
+                CoerceoTileExchangeMove.of(new Coord(6, 9)),
+            );
 
             // Then the start and end of penultimate move should be gone
             testUtils.expectElementNotToExist('#last-end-6-9');

@@ -1,21 +1,21 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { FourStatePiece } from '@everyboard/games';
+import { GipfCapture } from '@everyboard/games';
+import { HexaDirection } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { GipfMove, GipfPlacement } from '@everyboard/games/gipf';
+import { GipfRules } from '@everyboard/games/gipf';
+import { GipfState } from '@everyboard/games/gipf';
+import { GipfFailure } from '@everyboard/games/gipf';
 import { MGPOptional } from '@everyboard/lib';
 
 import { Arrow } from '../../../components/game-components/arrow-component/Arrow';
-import { Coord } from '../../../jscaip/Coord';
-import { FourStatePiece } from '../../../jscaip/FourStatePiece';
-import { GipfCapture } from '../../../jscaip/GipfProjectHelper';
-import { HexaDirection } from '../../../jscaip/HexaDirection';
-import { Player } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
-import { Table } from '../../../jscaip/TableUtils';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { GipfFailure } from '../GipfFailure';
-import { GipfMove, GipfPlacement } from '../GipfMove';
-import { GipfRules } from '../GipfRules';
-import { GipfState } from '../GipfState';
 import { GipfComponent } from '../gipf.component';
 
 describe('GipfComponent', () => {
@@ -231,10 +231,13 @@ describe('GipfComponent', () => {
             await testUtils.setupState(state);
 
             await testUtils.expectClickSuccess('#click-3-3');
-            const move: GipfMove = new GipfMove(new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
-                                                [new GipfCapture([
-                                                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
-                                                ])], []);
+            const move: GipfMove = new GipfMove(
+                new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
+                [new GipfCapture([
+                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
+                ])],
+                [],
+            );
             await testUtils.expectMoveSuccess('#click-0-4', move);
         }));
 
@@ -275,10 +278,13 @@ describe('GipfComponent', () => {
             await testUtils.setupState(state);
 
             await testUtils.expectClickSuccess('#click-3-3');
-            const move: GipfMove = new GipfMove(new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
-                                                [new GipfCapture([
-                                                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
-                                                ])], []);
+            const move: GipfMove = new GipfMove(
+                new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
+                [new GipfCapture([
+                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
+                ])],
+                [],
+            );
 
             await testUtils.expectMoveSuccess('#click-0-4', move);
 
@@ -302,10 +308,13 @@ describe('GipfComponent', () => {
             await testUtils.setupState(state);
 
             await testUtils.expectClickSuccess('#click-3-3');
-            const move: GipfMove = new GipfMove(new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
-                                                [new GipfCapture([
-                                                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
-                                                ])], []);
+            const move: GipfMove = new GipfMove(
+                new GipfPlacement(new Coord(0, 4), MGPOptional.empty()),
+                [new GipfCapture([
+                    new Coord(3, 2), new Coord(3, 3), new Coord(3, 4), new Coord(3, 5),
+                ])],
+                [],
+            );
 
             await testUtils.expectMoveSuccess('#click-0-4', move);
 
@@ -419,18 +428,23 @@ describe('GipfComponent', () => {
             const state: GipfState = new GipfState(board, P0Turn, PlayerNumberMap.of(5, 5), PlayerNumberMap.of(0, 0));
             await testUtils.setupState(state);
 
-            const move: GipfMove = new GipfMove(new GipfPlacement(new Coord(6, 3),
-                                                                  MGPOptional.empty()),
-                                                [
-                                                    new GipfCapture([
-                                                        new Coord(4, 4), new Coord(4, 3),
-                                                        new Coord(4, 2), new Coord(4, 1),
-                                                    ]),
-                                                    new GipfCapture([
-                                                        new Coord(2, 4), new Coord(2, 3),
-                                                        new Coord(2, 2), new Coord(2, 1),
-                                                    ]),
-                                                ], []);
+            const move: GipfMove = new GipfMove(
+                new GipfPlacement(
+                    new Coord(6, 3),
+                    MGPOptional.empty(),
+                ),
+                [
+                    new GipfCapture([
+                        new Coord(4, 4), new Coord(4, 3),
+                        new Coord(4, 2), new Coord(4, 1),
+                    ]),
+                    new GipfCapture([
+                        new Coord(2, 4), new Coord(2, 3),
+                        new Coord(2, 2), new Coord(2, 1),
+                    ]),
+                ],
+                [],
+            );
 
             await testUtils.expectClickSuccess('#click-4-4');
             await testUtils.expectClickSuccess('#click-2-4');
@@ -473,19 +487,23 @@ describe('GipfComponent', () => {
         const state: GipfState = new GipfState(board, P0Turn, PlayerNumberMap.of(5, 5), PlayerNumberMap.of(0, 0));
         await testUtils.setupState(state);
 
-        const move: GipfMove = new GipfMove(new GipfPlacement(new Coord(5, 4),
-                                                              MGPOptional.of(HexaDirection.LEFT)),
-                                            [],
-                                            [
-                                                new GipfCapture([
-                                                    new Coord(4, 4), new Coord(4, 3),
-                                                    new Coord(4, 2), new Coord(4, 1),
-                                                ]),
-                                                new GipfCapture([
-                                                    new Coord(2, 4), new Coord(2, 3),
-                                                    new Coord(2, 2), new Coord(2, 1),
-                                                ]),
-                                            ]);
+        const move: GipfMove = new GipfMove(
+            new GipfPlacement(
+                new Coord(5, 4),
+                MGPOptional.of(HexaDirection.LEFT),
+            ),
+            [],
+            [
+                new GipfCapture([
+                    new Coord(4, 4), new Coord(4, 3),
+                    new Coord(4, 2), new Coord(4, 1),
+                ]),
+                new GipfCapture([
+                    new Coord(2, 4), new Coord(2, 3),
+                    new Coord(2, 2), new Coord(2, 1),
+                ]),
+            ],
+        );
 
         await testUtils.expectClickSuccess('#click-5-4'); // select placement coord
         await testUtils.expectClickSuccess('#click-4-4'); // select direction

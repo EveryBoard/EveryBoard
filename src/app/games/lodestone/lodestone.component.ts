@@ -1,26 +1,45 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { Coord } from '@everyboard/games';
+import { Ordinal } from '@everyboard/games';
+import { Player, PlayerOrNone } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { EmptyRulesConfig } from '@everyboard/games';
+import { TableUtils } from '@everyboard/games';
+import { ScoreName } from '@everyboard/games';
+import { LodestoneFailure } from '@everyboard/games/lodestone';
+import { LodestoneCaptures, LodestoneMove } from '@everyboard/games/lodestone';
+import { LodestoneMoveGenerator } from '@everyboard/games/lodestone';
+import {
+    LodestoneOrientation,
+    LodestoneDirection,
+    LodestonePiece,
+    LodestonePieceNone,
+    LodestonePieceLodestone,
+    LodestoneDescription,
+} from '@everyboard/games/lodestone';
+import {
+    LodestoneInfos,
+    PressurePlatePositionInformation,
+    LodestoneRules,
+    PressurePlateViewPosition,
+} from '@everyboard/games/lodestone';
+import { LodestoneScoreHeuristic } from '@everyboard/games/lodestone';
+import {
+    LodestonePositions,
+    LodestonePressurePlate,
+    LodestonePressurePlateGroup,
+    LodestonePressurePlatePosition,
+    LodestonePressurePlates,
+    LodestoneState,
+} from '@everyboard/games/lodestone';
 import { MGPMap, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { GameComponent } from '../../components/game-components/game-component/GameComponent';
-import { ScoreName } from '../../components/game-components/game-component/ScoreName';
-import { Coord } from '../../jscaip/Coord';
-import { Ordinal } from '../../jscaip/Ordinal';
-import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
-import { EmptyRulesConfig } from '../../jscaip/RulesConfigUtil';
-import { TableUtils } from '../../jscaip/TableUtils';
 
-import { LodestoneFailure } from './LodestoneFailure';
-import { LodestoneCaptures, LodestoneMove } from './LodestoneMove';
-import { LodestoneMoveGenerator } from './LodestoneMoveGenerator';
-import { LodestoneOrientation, LodestoneDirection, LodestonePiece, LodestonePieceNone, LodestonePieceLodestone, LodestoneDescription } from './LodestonePiece';
-import { LodestoneInfos, PressurePlatePositionInformation, LodestoneRules, PressurePlateViewPosition } from './LodestoneRules';
-import { LodestoneScoreHeuristic } from './LodestoneScoreHeuristic';
-import { LodestonePositions, LodestonePressurePlate, LodestonePressurePlateGroup, LodestonePressurePlatePosition, LodestonePressurePlates, LodestoneState } from './LodestoneState';
 import { LodestoneLodestoneComponent } from './lodestone-lodestone.component';
 
 export type LodestoneInfo = {
@@ -72,8 +91,7 @@ type PreCaptureInfo = {
     imports: [NgClass, LodestoneLodestoneComponent],
 })
 export class LodestoneComponent
-    extends GameComponent<LodestoneRules, LodestoneMove, LodestoneState, EmptyRulesConfig, LodestoneInfos>
-{
+    extends GameComponent<LodestoneRules, LodestoneMove, LodestoneState, EmptyRulesConfig, LodestoneInfos> {
     private static readonly PRESSURE_PLATE_EXTRA_SHIFT: number = 0.2;
 
     private static readonly PRESSURE_PLATES_POSITIONS: PressurePlatePositionInformation = MGPMap.from({
@@ -151,7 +169,7 @@ export class LodestoneComponent
         };
         this.encoder = LodestoneMove.encoder;
         this.PIECE_RADIUS = (this.SPACE_SIZE - (2 * this.STROKE_WIDTH)) * 0.5;
-        this.displayedState = this.getState();
+        this.displayedState = this.state();
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
     }
 
@@ -173,7 +191,7 @@ export class LodestoneComponent
         if (this.capturesToPlace > 0) {
             return this.cancelMove(LodestoneFailure.MUST_PLACE_CAPTURES());
         }
-        const targetValidity: MGPValidation = LodestoneRules.get().isTargetLegal(this.getState(), coord);
+        const targetValidity: MGPValidation = LodestoneRules.get().isTargetLegal(this.state(), coord);
         if (targetValidity.isFailure()) {
             return this.cancelMove(targetValidity.getReason());
         }
@@ -191,8 +209,10 @@ export class LodestoneComponent
 
     @ClickHandler((lodestone: LodestoneInfo) => `#lodestone-${ lodestone.direction }-${ lodestone.orientation }-${ lodestone.owner }`)
     public async selectLodestone(lodestone: LodestoneDescription): Promise<MGPValidation> {
-        Utils.assert(this.capturesToPlace === 0,
-                     'should not be able to click on a lodestone when captures need to be placed');
+        Utils.assert(
+            this.capturesToPlace === 0,
+            'should not be able to click on a lodestone when captures need to be placed',
+        );
         const player: Player = this.getCurrentPlayer();
         const playerLodestone: LodestonePieceLodestone = LodestonePieceLodestone.of(player, lodestone);
         if (this.selectedLodestone.equalsValue(playerLodestone)) {
@@ -218,7 +238,7 @@ export class LodestoneComponent
         Utils.assert(this.selectedLodestone.isPresent(), 'lodestone should have been selected');
         const coord: Coord = this.selectedCoord.get();
         const lodestone: LodestoneDescription = this.selectedLodestone.get();
-        const state: LodestoneState = this.getState();
+        const state: LodestoneState = this.state();
         const validity: MGPValidation = LodestoneRules.get().isLegalWithoutCaptures(state, coord, lodestone.direction);
         Utils.assert(validity.isSuccess(), 'Lodestone component should only allow creation of legal moves');
         const infos: LodestoneInfos = LodestoneRules.get().applyMoveWithoutPlacingCaptures(state, coord, lodestone);
@@ -245,14 +265,16 @@ export class LodestoneComponent
     }
 
     @ClickHandler(
-        (position: LodestonePressurePlatePosition,
-         plateIndex: number,
-         pieceIndex: number,
+        (
+            position: LodestonePressurePlatePosition,
+            plateIndex: number,
+            pieceIndex: number,
         ) => `#plate-${ position }-${ plateIndex }-${ pieceIndex}`,
     )
-    public async onPressurePlateClick(position: LodestonePressurePlatePosition,
-                                      _plateIndex: number,
-                                      _pieceIndex: number,
+    public async onPressurePlateClick(
+        position: LodestonePressurePlatePosition,
+        _plateIndex: number,
+        _pieceIndex: number,
     ): Promise<MGPValidation> {
         if (this.capturesToPlace === 0) {
             return this.cancelMove(LodestoneFailure.NO_CAPTURES_TO_PLACE_YET());
@@ -270,21 +292,23 @@ export class LodestoneComponent
             return this.applyMove();
         } else {
             this.updateViewInfo();
-            this.showPressurePlateDifferences(this.getState(), this.displayedState, true);
+            this.showPressurePlateDifferences(this.state(), this.displayedState, true);
         }
         return MGPValidation.SUCCESS;
     }
 
     @ClickHandler(
-        (position: LodestonePressurePlatePosition,
-         plateIndex: number,
-         pieceIndex: number,
+        (
+            position: LodestonePressurePlatePosition,
+            plateIndex: number,
+            pieceIndex: number,
         ) => `#plate-${ position }-${ plateIndex }-${ pieceIndex}`,
     )
-    public async onTemporaryPressurePlateClick(position: LodestonePressurePlatePosition,
-                                               _plateIndex: number,
-                                               _pieceIndex: number)
-    : Promise<MGPValidation> {
+    public async onTemporaryPressurePlateClick(
+        position: LodestonePressurePlatePosition,
+        _plateIndex: number,
+        _pieceIndex: number,
+    ): Promise<MGPValidation> {
         this.capturesToPlace++;
         this.captures[position]--;
         const state: LodestoneState = this.stateAfterPlacingLodestone.get();
@@ -295,22 +319,22 @@ export class LodestoneComponent
         LodestoneRules.get().updatePressurePlates(board, pressurePlates, lodestones, opponent, this.captures);
         this.displayedState = new LodestoneState(board, state.turn, lodestones, pressurePlates);
         this.updateViewInfo();
-        this.showPressurePlateDifferences(this.getState(), this.displayedState, true);
+        this.showPressurePlateDifferences(this.state(), this.displayedState, true);
         return MGPValidation.SUCCESS;
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.displayedState = this.getState();
+        this.displayedState = this.state();
         this.removePlayerLodestoneFromDisplayedState();
-        this.scores = MGPOptional.of(this.getState().getScores());
-        this.boardSize = this.getState().board.length * this.SPACE_SIZE;
-        const abstractPlateWidth: number = this.getState().pressurePlates.top.plates.length;
+        this.scores = MGPOptional.of(this.state().getScores());
+        this.boardSize = this.state().board.length * this.SPACE_SIZE;
+        const abstractPlateWidth: number = this.state().pressurePlates.top.plates.length;
         this.platesGroupSize = abstractPlateWidth * this.SPACE_SIZE * 1.2;
         this.updateViewInfo();
     }
 
     public override cancelMoveAttempt(): void {
-        this.displayedState = this.getState();
+        this.displayedState = this.state();
         this.stateAfterPlacingLodestone = MGPOptional.empty();
         this.ongoingCaptures = [];
         this.ongoingMoves = [];
@@ -350,9 +374,11 @@ export class LodestoneComponent
                 return [];
             }
             const pieceThatCrumbledLastEndOfTurn: MGPOptional<LodestonePiece> =
-                this.getPieceThatCrumbledLastEndOfTurn(coord,
-                                                       preCaptureInfo.get().preCaptureState,
-                                                       preCaptureInfo.get().preCaptureMove);
+                this.getPieceThatCrumbledLastEndOfTurn(
+                    coord,
+                    preCaptureInfo.get().preCaptureState,
+                    preCaptureInfo.get().preCaptureMove,
+                );
             if (pieceThatCrumbledLastEndOfTurn.isPresent()) {
                 const crumbledOwner: PlayerOrNone = pieceThatCrumbledLastEndOfTurn.get().owner;
                 classes = [
@@ -382,10 +408,12 @@ export class LodestoneComponent
     private getPreCaptureInfo(): MGPOptional<PreCaptureInfo> {
         if (this.selectedCoord.isPresent() && this.selectedLodestone.isPresent()) {
             return MGPOptional.of({
-                preCaptureMove: new LodestoneMove(this.selectedCoord.get(),
-                                                  this.selectedLodestone.get().direction,
-                                                  this.selectedLodestone.get().orientation),
-                preCaptureState: this.getState(),
+                preCaptureMove: new LodestoneMove(
+                    this.selectedCoord.get(),
+                    this.selectedLodestone.get().direction,
+                    this.selectedLodestone.get().orientation,
+                ),
+                preCaptureState: this.state(),
             });
         } else if (this.node().previousMove.isPresent()) {
             return MGPOptional.of({
@@ -429,8 +457,10 @@ export class LodestoneComponent
 
     private getCrumbledLodestoneInfo(coord: Coord): LodestoneInfo {
         const lodestone: LodestonePiece = this.getPreviousState().getPieceAt(coord);
-        Utils.assert(lodestone.isLodestone(),
-                     'getCrumbledLodestoneInfo should only be called with coord that contain crumbled lodestone!');
+        Utils.assert(
+            lodestone.isLodestone(),
+            'getCrumbledLodestoneInfo should only be called with coord that contain crumbled lodestone!',
+        );
         return this.getLodestoneInfoFromLodestone(lodestone as LodestonePieceLodestone);
     }
 
@@ -479,20 +509,22 @@ export class LodestoneComponent
         return this.getLodestoneInfoFromLodestone(lodestone);
     }
 
-    private getPieceThatCrumbledLastEndOfTurn(coord: Coord,
-                                              previousState: LodestoneState,
-                                              moveToDisplay: LodestoneMove)
-    : MGPOptional<LodestonePiece>
-    {
+    private getPieceThatCrumbledLastEndOfTurn(
+        coord: Coord,
+        previousState: LodestoneState,
+        moveToDisplay: LodestoneMove,
+    ): MGPOptional<LodestonePiece> {
         // This coord was filled after move, then crumbled after captures were placed
         const lodestoneDescription: LodestoneDescription = {
             direction: moveToDisplay.direction,
             orientation: moveToDisplay.orientation,
         };
         const lodestoneInfos: LodestoneInfos =
-            this.rules.applyMoveWithoutPlacingCaptures(previousState,
-                                                       moveToDisplay.coord,
-                                                       lodestoneDescription);
+            this.rules.applyMoveWithoutPlacingCaptures(
+                previousState,
+                moveToDisplay.coord,
+                lodestoneDescription,
+            );
         const previousPiece: LodestonePiece = lodestoneInfos.board[coord.y][coord.x];
         const coordHadAPiece: boolean = previousPiece.isEmpty() === false;
         const pieceWasReachable: boolean = previousPiece.isUnreachable() === false;
@@ -511,8 +543,8 @@ export class LodestoneComponent
             // Here, we rely on the state after the move, as the lodestones don't change during a move
             // Moreover, since we remove the lodestone from the board (for displaying purposes),
             // we break an assumption of nextLodestoneDirection
-            const player: Player = this.getState().getCurrentPlayer();
-            const nextDirection: MGPOptional<LodestoneDirection> = this.getState().nextLodestoneDirection();
+            const player: Player = this.state().getCurrentPlayer();
+            const nextDirection: MGPOptional<LodestoneDirection> = this.state().nextLodestoneDirection();
             if (nextDirection.isPresent()) {
                 const direction: LodestoneDirection = nextDirection.get();
                 this.viewInfo.availableLodestones = [
@@ -572,11 +604,11 @@ export class LodestoneComponent
         return groupInfo;
     }
 
-    private getPressurePlateInfo(plate: LodestonePressurePlate,
-                                 position: LodestonePressurePlatePosition,
-                                 plateIndex: number)
-    : PressurePlateInfo
-    {
+    private getPressurePlateInfo(
+        plate: LodestonePressurePlate,
+        position: LodestonePressurePlatePosition,
+        plateIndex: number,
+    ): PressurePlateInfo {
         const plateInfo: PressurePlateInfo = {
             plateIndex,
             coords: [],
@@ -590,12 +622,12 @@ export class LodestoneComponent
         return plateInfo;
     }
 
-    private getPressurePlateCoordInfo(plate: LodestonePressurePlate,
-                                      position: LodestonePressurePlatePosition,
-                                      plateIndex: number,
-                                      pieceIndex: number)
-    : PressurePlateCoordInfo
-    {
+    private getPressurePlateCoordInfo(
+        plate: LodestonePressurePlate,
+        position: LodestonePressurePlatePosition,
+        plateIndex: number,
+        pieceIndex: number,
+    ): PressurePlateCoordInfo {
         const content: LodestonePiece = plate.getPieceAt(pieceIndex);
         let pieceClass: string = '';
         if (content.isPlayerPiece()) {
@@ -622,7 +654,7 @@ export class LodestoneComponent
         this.lastCaptures = infos.captures;
         this.lastMoves = infos.moved;
         this.updateViewInfo();
-        const currentState: LodestoneState = this.getState();
+        const currentState: LodestoneState = this.state();
         this.showPressurePlateDifferences(lastState, currentState, false);
     }
 
@@ -634,22 +666,24 @@ export class LodestoneComponent
                     oldState.pressurePlates[position].plates[plateIndex];
                 const currentPressurePlate: LodestonePressurePlate =
                     newState.pressurePlates[position].plates[plateIndex];
-                this.showPressurePlateDifference(lastPressurePlate,
-                                                 currentPressurePlate,
-                                                 position,
-                                                 plateIndex,
-                                                 temporary);
+                this.showPressurePlateDifference(
+                    lastPressurePlate,
+                    currentPressurePlate,
+                    position,
+                    plateIndex,
+                    temporary,
+                );
             }
         }
     }
 
-    private showPressurePlateDifference(oldPlate: LodestonePressurePlate,
-                                        newPlate: LodestonePressurePlate,
-                                        position: LodestonePressurePlatePosition,
-                                        plateIndex: number,
-                                        temporary: boolean)
-    : void
-    {
+    private showPressurePlateDifference(
+        oldPlate: LodestonePressurePlate,
+        newPlate: LodestonePressurePlate,
+        position: LodestonePressurePlatePosition,
+        plateIndex: number,
+        temporary: boolean,
+    ): void {
         const groupInfos: PressurePlateGroupInfo[] = this.viewInfo.pressurePlateGroupInfos.filter(
             (info: PressurePlateGroupInfo) => info.groupPosition === position,
         );

@@ -2,31 +2,31 @@
 import { DebugElement, Type } from '@angular/core';
 import { fakeAsync, tick } from '@angular/core/testing';
 
+import { MoveGenerator } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { Cell, Table } from '@everyboard/games';
+import { MancalaDistribution, MancalaMove } from '@everyboard/games/families/mancala';
+import { MancalaDropResult, MancalaRules } from '@everyboard/games/families/mancala';
+import { MancalaState } from '@everyboard/games/families/mancala';
+import { MancalaConfig } from '@everyboard/games/families/mancala';
+import { MancalaFailure } from '@everyboard/games/families/mancala';
+import { MoveTestUtils } from '@everyboard/games/testing';
 import { Encoder, MGPOptional, TimeUtils, Utils } from '@everyboard/lib';
 
-import { MoveGenerator } from '../../../../jscaip/AI/AI';
-import { Coord } from '../../../../jscaip/Coord';
-import { Player } from '../../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../../jscaip/PlayerMap';
-import { RulesConfigUtils } from '../../../../jscaip/RulesConfigUtil';
-import { Cell, Table } from '../../../../jscaip/TableUtils';
-import { MoveTestUtils } from '../../../../jscaip/tests/Move.spec';
+import { RulesConfigUtils } from '../../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
 import { MancalaComponent, SeedDropResult } from '../MancalaComponent';
-import { MancalaConfig } from '../MancalaConfig';
-import { MancalaFailure } from '../MancalaFailure';
-import { MancalaDistribution, MancalaMove } from '../MancalaMove';
-import { MancalaDropResult, MancalaRules } from '../MancalaRules';
-import { MancalaState } from '../MancalaState';
 
 type MancalaHouseContents = Cell<{ mainContent: string; secondaryContent?: string }>;
 
-export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
-                                       R extends MancalaRules>
-{
+export class MancalaComponentTestUtils<C extends MancalaComponent<R>, R extends MancalaRules> {
 
-    public constructor(public readonly testUtils: ComponentTestUtils<C>,
-                       public readonly moveGenerator: MoveGenerator<MancalaMove, MancalaState, MancalaConfig>) {
+    public constructor(
+        public readonly testUtils: ComponentTestUtils<C>,
+        public readonly moveGenerator: MoveGenerator<MancalaMove, MancalaState, MancalaConfig>,
+    ) {
     }
 
     public async expectMoveSuccess(click: string, move: MancalaMove, config: MancalaConfig): Promise<void> {
@@ -57,10 +57,12 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
             awaitedTime += MancalaComponent.TIMEOUT_BETWEEN_SEEDS;
             while (seedDropResult.seedsInHand > 0) {
                 ({ seedDropResult, awaitedTime } =
-                    this.showSeedDrop(seedDropResult,
-                                      config,
-                                      initial,
-                                      awaitedTime)
+                    this.showSeedDrop(
+                        seedDropResult,
+                        config,
+                        initial,
+                        awaitedTime,
+                    )
                 );
             }
             if (seedDropResult.currentDropIsStore || config.continueLapUntilCaptureOrEmptyHouse === false) {
@@ -77,18 +79,20 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
         return awaitedTime;
     }
 
-    private showSeedDrop(seedDropResult: SeedDropResult,
-                         config: MancalaConfig,
-                         initial: Coord,
-                         awaitedTime: number)
-    : { seedDropResult: SeedDropResult; awaitedTime: number }
-    {
+    private showSeedDrop(
+        seedDropResult: SeedDropResult,
+        config: MancalaConfig,
+        initial: Coord,
+        awaitedTime: number,
+    ): { seedDropResult: SeedDropResult; awaitedTime: number } {
         const component: C = this.testUtils.getGameComponent();
         const player: Player = seedDropResult.resultingState.getCurrentPlayer();
-        const nextCoord: MGPOptional<Coord> = component.rules.getNextCoord(seedDropResult.houseToDistribute,
-                                                                           seedDropResult.currentDropIsStore,
-                                                                           seedDropResult.resultingState,
-                                                                           config);
+        const nextCoord: MGPOptional<Coord> = component.rules.getNextCoord(
+            seedDropResult.houseToDistribute,
+            seedDropResult.currentDropIsStore,
+            seedDropResult.resultingState,
+            config,
+        );
         const nextSeedDropResult: SeedDropResult = {
             ...seedDropResult,
             currentDropIsStore: nextCoord.isAbsent(),
@@ -100,10 +104,11 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
             nextSeedDropResult.houseToDistribute = nextCoord.get();
             if (initial.equals(nextSeedDropResult.houseToDistribute) === false || config.feedOriginalHouse) {
                 // not to distribute on our starting space
-                const feedResult: MancalaDropResult =
-                    component.rules.getDropResult(nextSeedDropResult.seedsInHand,
-                                                  nextSeedDropResult.resultingState,
-                                                  nextSeedDropResult.houseToDistribute);
+                const feedResult: MancalaDropResult = component.rules.getDropResult(
+                    nextSeedDropResult.seedsInHand,
+                    nextSeedDropResult.resultingState,
+                    nextSeedDropResult.houseToDistribute,
+                );
                 nextSeedDropResult.resultingState = feedResult.resultingState;
                 nextSeedDropResult.seedsInHand--; // drop in this space a piece we have in hand
             }
@@ -118,8 +123,10 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
         // This function requires a string and has the same name as the one in TestUtils, to optimize greppability
         const matches: RegExpMatchArray | null = click.match(/#click-([0-9]+)-([0-9]+)/);
         Utils.assert(matches !== null, 'MancalaTestUtils.expectClickSuccess should be called with a coord string, but was called with' + click);
-        const coord: Coord = new Coord(Number(Utils.getNonNullable(matches)[1]),
-                                       Number(Utils.getNonNullable(matches)[2]));
+        const coord: Coord = new Coord(
+            Number(Utils.getNonNullable(matches)[1]),
+            Number(Utils.getNonNullable(matches)[2]),
+        );
         const pieceInHouse: number = this.testUtils.getGameComponent().constructedState.getPieceAt(coord);
         const timeToWait: number = (pieceInHouse + 1) * MancalaComponent.TIMEOUT_BETWEEN_SEEDS;
         await this.testUtils.expectClickSuccess(click);
@@ -173,9 +180,11 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>,
     }
 
     public expectHouseToMatch(cell: MancalaHouseContents): void {
-        this.expectHouseToContain(new Coord(cell.x, cell.y),
-                                  cell.content.mainContent,
-                                  cell.content.secondaryContent);
+        this.expectHouseToContain(
+            new Coord(cell.x, cell.y),
+            cell.content.mainContent,
+            cell.content.secondaryContent,
+        );
     }
 
     public expectHouseToContain(coord: Coord, value: string, secondaryMessage?: string): void {
@@ -237,10 +246,10 @@ export type MancalaTestEntries<C extends MancalaComponent<R>, R extends MancalaR
     fillThenCapture: MancalaActionAndResult;
     receivedMultiDistributionAnimation?: ReceivedMultiDistributionAnimationTestEntry;
 }
-export function doMancalaComponentTests<C extends MancalaComponent<R>,
-                                        R extends MancalaRules>(entries: MancalaTestEntries<C, R>)
-: void
-{
+export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends MancalaRules>(
+    entries: MancalaTestEntries<C, R>,
+): void {
+
     let mancalaTestUtils: MancalaComponentTestUtils<C, R>;
 
     const defaultConfig: MancalaConfig = RulesConfigUtils.getGameDefaultConfig(entries.gameName);
@@ -290,7 +299,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>,
             await mancalaTestUtils.expectMoveSuccess('#click-' + suffix, move, defaultConfig);
 
             // Then the store should contain newScore +difference
-            const newState: MancalaState = mancalaTestUtils.testUtils.getGameComponent().getState();
+            const newState: MancalaState = mancalaTestUtils.testUtils.getGameComponent().state();
             const newScore: number = newState.scores.get(currentPlayer);
             const difference: number = newScore - initialScore;
             mancalaTestUtils.expectStoreContentToBe(currentPlayer, ' ' + newScore + ' ', ' +' + difference + ' ');
@@ -417,6 +426,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>,
         it('should display filled-then-captured capture', fakeAsync(async() => {
             // Given a board where some empty space could filled then captured
             await mancalaTestUtils.testUtils.setupState(entries.fillThenCapture.state);
+
             // When doing the capturing move
             const suffix: string = mancalaTestUtils.getSuffix(entries.fillThenCapture);
             await mancalaTestUtils.expectMoveSuccess('#click-' + suffix, entries.fillThenCapture.move, defaultConfig);
@@ -431,6 +441,23 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>,
             // Then it should fail cause it's dumb
             const reason: string = MancalaFailure.MUST_DISTRIBUTE_YOUR_OWN_HOUSES();
             await mancalaTestUtils.testUtils.expectClickFailure('#store-PLAYER_ZERO', reason);
+        }));
+
+        it('should have a minimax with hash', fakeAsync(async() => {
+            // Given any state
+            const mancalaComponent: MancalaComponent<MancalaRules> = mancalaTestUtils.testUtils.getGameComponent();
+            const config: MancalaConfig = mancalaComponent.rules.getDefaultRulesConfig();
+            const state: MancalaState = mancalaComponent.rules.getInitialState(config);
+
+            // When hashing it through the declared AI config
+            const hash: string = mancalaComponent.aiConfig.minimax[0].hash!(state);
+
+            // Then all state fields relevant to minimax identity should be encoded
+            expect(hash.split('-')).toEqual([
+                '0',
+                '[[4,4,4,4,4,4],[4,4,4,4,4,4]]',
+                '{"map":{"map":[{"key":{"value":0},"value":0},{"key":{"value":1},"value":0}],"isImmutable":false}}',
+            ]);
         }));
 
         describe('Move Animation', () => {

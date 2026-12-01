@@ -1,7 +1,7 @@
 package ws
 
 import (
-	"fmt"
+	"errors"
 	"sync"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
@@ -9,22 +9,22 @@ import (
 )
 
 type FakeStore struct {
-	mu           sync.Mutex
-	ConfigRooms  map[model.GameID]*model.ConfigRoom
-	Games        map[model.GameID]*model.Game
-	Events       map[model.GameID][]model.GameEvent
-	CurrentGames map[string]*model.CurrentGame
-	Candidates   map[model.GameID][]model.Candidate
-	Elos         map[string]map[string]*model.Elo
-	Messages     map[model.GameID][]*model.Message
-	nextID       model.GameID
+	mu             sync.Mutex
+	currentGamesMu sync.RWMutex
+	ConfigRooms    map[model.GameID]*model.ConfigRoom
+	Games          map[model.GameID]*model.Game
+	Events         map[model.GameID][]model.GameEvent
+	CurrentGames   map[string]*model.CurrentGame
+	Candidates     map[model.GameID][]model.Candidate
+	Elos           map[string]map[string]*model.Elo
+	Messages       map[model.GameID][]*model.Message
+	nextID         model.GameID
 }
 
 func NewFakeStore() *FakeStore {
 	lobby := &model.ConfigRoom{
 		ID:          model.GameIDLobby,
-		Creator:     model.MinimalUser{Name: "", ID: ""},
-		CreatorElo:  0,
+		Creator:     model.PlayerInfo{User: model.MinimalUser{Name: "", ID: ""}, Elo: 0},
 		Status:      model.StatusFinished,
 		FirstPlayer: model.FirstPlayerRandom,
 		GameType:    model.GameTypeStandard,
@@ -70,8 +70,8 @@ func (s *FakeStore) ConfigRoomForTest(gameId model.GameID) *model.ConfigRoom {
 	if configRoom == nil {
 		return nil
 	}
-	copy := *configRoom
-	return &copy
+	clone := *configRoom
+	return &clone
 }
 
 func (s *FakeStore) GameForTest(gameId model.GameID) *model.Game {
@@ -81,19 +81,19 @@ func (s *FakeStore) GameForTest(gameId model.GameID) *model.Game {
 	if game == nil {
 		return nil
 	}
-	copy := *game
-	return &copy
+	clone := *game
+	return &clone
 }
 
 func (s *FakeStore) CurrentGameForTest(userID string) *model.CurrentGame {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.currentGamesMu.RLock()
+	defer s.currentGamesMu.RUnlock()
 	currentGame := s.CurrentGames[userID]
 	if currentGame == nil {
 		return nil
 	}
-	copy := *currentGame
-	return &copy
+	clone := *currentGame
+	return &clone
 }
 
 func (s *FakeStore) CandidatesForTest(gameId model.GameID) []model.Candidate {
@@ -129,8 +129,8 @@ func (s *FakeStore) SetGameForTest(gameId model.GameID, game *model.Game) {
 }
 
 func (s *FakeStore) SetCurrentGameForTest(userID string, currentGame *model.CurrentGame) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.currentGamesMu.Lock()
+	defer s.currentGamesMu.Unlock()
 	s.CurrentGames[userID] = currentGame
 }
 
@@ -172,18 +172,16 @@ func (s *FakeStore) CreateConfigRoom(creator model.MinimalUser, gameName string)
 	}
 	id := s.allocateID()
 	configRoom := &model.ConfigRoom{
-		ID:                id,
-		Creator:           creator,
-		CreatorElo:        creatorElo.CurrentElo,
-		FirstPlayer:       model.FirstPlayerRandom,
-		ChosenOpponent:    nil,
-		ChosenOpponentElo: nil,
-		Status:            model.StatusCreated,
-		GameType:          model.GameTypeStandard,
-		MoveDuration:      model.StandardMoveDuration,
-		GameDuration:      model.StandardGameDuration,
-		RulesConfig:       nil,
-		GameName:          gameName,
+		ID:             id,
+		Creator:        model.PlayerInfo{User: creator, Elo: creatorElo.CurrentElo},
+		FirstPlayer:    model.FirstPlayerRandom,
+		ChosenOpponent: nil,
+		Status:         model.StatusCreated,
+		GameType:       model.GameTypeStandard,
+		MoveDuration:   model.StandardMoveDuration,
+		GameDuration:   model.StandardGameDuration,
+		RulesConfig:    nil,
+		GameName:       gameName,
 	}
 	s.ConfigRooms[id] = configRoom
 	return configRoom, nil
@@ -197,19 +195,17 @@ func (s *FakeStore) DeleteConfigRoom(configRoom *model.ConfigRoom) error {
 func (s *FakeStore) SelectOpponent(configRoom *model.ConfigRoom, opponent model.MinimalUser) error {
 	var candidateElo float64
 	for _, c := range s.Candidates[configRoom.ID] {
-		if c.User.ID == opponent.ID {
-			candidateElo = c.Elo
+		if c.PlayerInfo.User.ID == opponent.ID {
+			candidateElo = c.PlayerInfo.Elo
 			break
 		}
 	}
-	configRoom.ChosenOpponent = &opponent
-	configRoom.ChosenOpponentElo = &candidateElo
+	configRoom.ChosenOpponent = &model.PlayerInfo{User: opponent, Elo: candidateElo}
 	return nil
 }
 
 func (s *FakeStore) RemoveOpponent(configRoom *model.ConfigRoom) error {
 	configRoom.ChosenOpponent = nil
-	configRoom.ChosenOpponentElo = nil
 	return nil
 }
 
@@ -246,12 +242,12 @@ func (s *FakeStore) CreateRematch(configRoom *model.ConfigRoom, creator model.Mi
 
 	var firstPlayer model.FirstPlayer
 	var chosenOpponent model.MinimalUser
-	if game.PlayerZero.ID == creator.ID {
+	if game.PlayerZero.User.ID == creator.ID {
 		firstPlayer = model.FirstPlayerChosenOpponent
-		chosenOpponent = game.PlayerOne
+		chosenOpponent = game.PlayerOne.User
 	} else {
 		firstPlayer = model.FirstPlayerCreator
-		chosenOpponent = game.PlayerZero
+		chosenOpponent = game.PlayerZero.User
 	}
 
 	chosenOpponentElo, err := s.GetElo(configRoom.GameName, chosenOpponent)
@@ -261,18 +257,19 @@ func (s *FakeStore) CreateRematch(configRoom *model.ConfigRoom, creator model.Mi
 
 	id := s.allocateID()
 	rematch := &model.ConfigRoom{
-		ID:                id,
-		Creator:           creator,
-		CreatorElo:        creatorElo.CurrentElo,
-		FirstPlayer:       firstPlayer,
-		ChosenOpponent:    &chosenOpponent,
-		ChosenOpponentElo: &chosenOpponentElo.CurrentElo,
-		Status:            model.StatusStarted,
-		GameType:          configRoom.GameType,
-		MoveDuration:      configRoom.MoveDuration,
-		GameDuration:      configRoom.GameDuration,
-		RulesConfig:       configRoom.RulesConfig,
-		GameName:          configRoom.GameName,
+		ID:      id,
+		Creator: model.PlayerInfo{User: creator, Elo: creatorElo.CurrentElo},
+		ChosenOpponent: &model.PlayerInfo{
+			User: chosenOpponent,
+			Elo:  chosenOpponentElo.CurrentElo,
+		},
+		FirstPlayer:  firstPlayer,
+		Status:       model.StatusStarted,
+		GameType:     configRoom.GameType,
+		MoveDuration: configRoom.MoveDuration,
+		GameDuration: configRoom.GameDuration,
+		RulesConfig:  configRoom.RulesConfig,
+		GameName:     configRoom.GameName,
 	}
 	s.ConfigRooms[id] = rematch
 	return rematch, nil
@@ -291,9 +288,8 @@ func (s *FakeStore) ApplyToConfigRooms(action func(model.ConfigRoom) error) erro
 
 func (s *FakeStore) AddCandidate(configRoom *model.ConfigRoom, user model.MinimalUser, elo float64) error {
 	s.Candidates[configRoom.ID] = append(s.Candidates[configRoom.ID], model.Candidate{
-		GameID: configRoom.ID,
-		User:   user,
-		Elo:    elo,
+		GameID:     configRoom.ID,
+		PlayerInfo: model.PlayerInfo{User: user, Elo: elo},
 	})
 	return nil
 }
@@ -301,7 +297,7 @@ func (s *FakeStore) AddCandidate(configRoom *model.ConfigRoom, user model.Minima
 func (s *FakeStore) DeleteCandidate(configRoom *model.ConfigRoom, uid string) error {
 	candidates := s.Candidates[configRoom.ID]
 	for i, c := range candidates {
-		if c.User.ID == uid {
+		if c.PlayerInfo.User.ID == uid {
 			s.Candidates[configRoom.ID] = append(candidates[:i], candidates[i+1:]...)
 			return nil
 		}
@@ -324,7 +320,7 @@ func (s *FakeStore) GetGame(gameId model.GameID) (*model.Game, error) {
 
 func (s *FakeStore) CreateGame(configRoom *model.ConfigRoom, now int64, randBool bool) (*model.Game, error) {
 	if configRoom.ChosenOpponent == nil {
-		return nil, fmt.Errorf("cannot create a game if a config room has no opponent")
+		return nil, errors.New("cannot create a game if a config room has no opponent")
 	}
 
 	starter := configRoom.FirstPlayer
@@ -336,31 +332,23 @@ func (s *FakeStore) CreateGame(configRoom *model.ConfigRoom, now int64, randBool
 		}
 	}
 
-	var playerZero model.MinimalUser
-	var playerZeroElo float64
-	var playerOne model.MinimalUser
-	var playerOneElo float64
+	var playerZero model.PlayerInfo
+	var playerOne model.PlayerInfo
 	if starter == model.FirstPlayerCreator {
 		playerZero = configRoom.Creator
-		playerZeroElo = configRoom.CreatorElo
 		playerOne = *configRoom.ChosenOpponent
-		playerOneElo = *configRoom.ChosenOpponentElo
 	} else {
 		playerZero = *configRoom.ChosenOpponent
-		playerZeroElo = *configRoom.ChosenOpponentElo
 		playerOne = configRoom.Creator
-		playerOneElo = configRoom.CreatorElo
 	}
 
 	game := &model.Game{
-		GameID:        configRoom.ID,
-		GameName:      configRoom.GameName,
-		PlayerZero:    playerZero,
-		PlayerZeroElo: playerZeroElo,
-		PlayerOne:     playerOne,
-		PlayerOneElo:  playerOneElo,
-		Result:        model.ResultInProgress,
-		Beginning:     now,
+		GameID:     configRoom.ID,
+		GameName:   configRoom.GameName,
+		PlayerZero: playerZero,
+		PlayerOne:  playerOne,
+		Result:     model.ResultInProgress,
+		Beginning:  now,
 	}
 	s.Games[configRoom.ID] = game
 	return game, nil
@@ -431,20 +419,28 @@ func (s *FakeStore) UpdateElos(gameName string, winner model.MinimalUser, winner
 }
 
 func (s *FakeStore) GetCurrentGame(user model.MinimalUser) (*model.CurrentGame, error) {
+	s.currentGamesMu.RLock()
+	defer s.currentGamesMu.RUnlock()
 	return s.CurrentGames[user.ID], nil
 }
 
 func (s *FakeStore) SetCurrentGame(currentGame *model.CurrentGame) error {
+	s.currentGamesMu.Lock()
+	defer s.currentGamesMu.Unlock()
 	s.CurrentGames[currentGame.User.ID] = currentGame
 	return nil
 }
 
 func (s *FakeStore) UpdateCurrentGame(user model.MinimalUser, currentGame *model.CurrentGame) error {
+	s.currentGamesMu.Lock()
+	defer s.currentGamesMu.Unlock()
 	s.CurrentGames[user.ID] = currentGame
 	return nil
 }
 
 func (s *FakeStore) RemoveCurrentGame(user model.MinimalUser) error {
+	s.currentGamesMu.Lock()
+	defer s.currentGamesMu.Unlock()
 	delete(s.CurrentGames, user.ID)
 	return nil
 }
@@ -466,11 +462,13 @@ func (s *FakeStore) ApplyToMessagesOfGame(gameId model.GameID, action func(*mode
 
 func (s *FakeStore) ApplyToObservers(gameId model.GameID, action func(model.MinimalUser) error) error {
 	var observers []model.MinimalUser
+	s.currentGamesMu.RLock()
 	for _, cg := range s.CurrentGames {
 		if cg.GameID == gameId && cg.Role == model.UserRoleObserver {
 			observers = append(observers, cg.User)
 		}
 	}
+	s.currentGamesMu.RUnlock()
 	for _, observer := range observers {
 		if err := action(observer); err != nil {
 			return err

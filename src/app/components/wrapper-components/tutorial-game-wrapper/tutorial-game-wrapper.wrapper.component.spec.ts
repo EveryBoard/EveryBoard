@@ -2,22 +2,23 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
+import { Player } from '@everyboard/games';
+import { RulesConfig } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { QuartoConfig, QuartoRules } from '@everyboard/games/quarto';
+import { QuartoMove } from '@everyboard/games/quarto';
+import { QuartoPiece } from '@everyboard/games/quarto';
+import { QuartoState } from '@everyboard/games/quarto';
 import { Comparable, MGPFallible, MGPOptional, MGPValidation } from '@everyboard/lib';
 
-import { QuartoMove } from '../../../games/quarto/QuartoMove';
-import { QuartoPiece } from '../../../games/quarto/QuartoPiece';
-import { QuartoConfig, QuartoRules } from '../../../games/quarto/QuartoRules';
-import { QuartoState } from '../../../games/quarto/QuartoState';
 import { QuartoComponent } from '../../../games/quarto/quarto.component';
-import { Player } from '../../../jscaip/Player';
-import { RulesConfig, RulesConfigUtils } from '../../../jscaip/RulesConfigUtil';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { ComponentTestUtils, expectValidRouting } from '../../../utils/tests/TestUtils.spec';
 import { AbstractGameComponent } from '../../game-components/game-component/AbstractGameComponent';
 import { NotFoundComponent } from '../../normal-component/not-found/not-found.component';
 import { OnlineGameCreationComponent } from '../../normal-component/online-game-creation/online-game-creation.component';
 import { GameWrapperMessages } from '../GameWrapper';
 import { LocalGameConfigurationComponent } from '../local-game-configuration/local-game-configuration.component';
+import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 
 import { TutorialFailure } from './TutorialFailure';
 import { TutorialStep, TutorialStepAnyMove } from './TutorialStep';
@@ -86,6 +87,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                     'Perdu.',
                 ),
             ];
+
             // When starting tutorial
             await wrapper.startTutorial(tutorial);
 
@@ -93,7 +95,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             const expectedMessage: string = 'instruction';
             const currentMessage: string = testUtils.findElement('#currentMessage').nativeElement.innerHTML;
             expect(currentMessage).toBe(expectedMessage);
-            const actualState: QuartoState = testUtils.getGameComponent().getState();
+            const actualState: QuartoState = testUtils.getGameComponent().state();
             expect(actualState).toEqual(state);
         }));
 
@@ -145,6 +147,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                     QuartoRules.get().getInitialState(defaultConfig),
                 ),
             ];
+
             // When page rendered
             await wrapper.startTutorial(tutorial);
 
@@ -313,7 +316,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             const currentMessage: string =
                 testUtils.findElement('#currentMessage').nativeElement.innerHTML;
             expect(currentMessage).toBe('instruction');
-            expect(testUtils.getGameComponent().getState())
+            expect(testUtils.getGameComponent().state())
                 .toEqual(QuartoRules.get().getInitialState(defaultConfig));
         }));
 
@@ -330,6 +333,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                 ),
             ];
             await wrapper.startTutorial(tutorial);
+
             // When doing another move, then clicking retry
             await testUtils.expectClickSuccess('#click-piece-15');
             const move: QuartoMove = new QuartoMove(0, 0, QuartoPiece.BBBB);
@@ -340,7 +344,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             const currentMessage: string =
                 testUtils.findElement('#currentMessage').nativeElement.innerHTML;
             expect(currentMessage).toBe('instruction');
-            expect(testUtils.getGameComponent().getState())
+            expect(testUtils.getGameComponent().state())
                 .toEqual(QuartoRules.get().getInitialState(defaultConfig));
         }));
 
@@ -399,7 +403,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             const currentMessage: string =
                 testUtils.findElement('#currentMessage').nativeElement.innerHTML;
             expect(currentMessage).toBe(TutorialStepMessage.CONGRATULATIONS());
-            expect(testUtils.getGameComponent().getState())
+            expect(testUtils.getGameComponent().state())
                 .toEqual(QuartoRules.get().getInitialState(defaultConfig));
         }));
 
@@ -425,6 +429,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                     'Reperdu.',
                 ),
             ];
+
             // When clicking "Skip"
             await testUtils.clickElement('#nextButton');
 
@@ -920,7 +925,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             await testUtils.expectMoveSuccess('#click-piece-15', new QuartoMove(0, 0, QuartoPiece.BBBB));
 
             // Then the opponent should not be displayed as interactive
-            expect(gameComponent.isInteractive()).toBeFalse();
+            expect(gameComponent.interactive()).toBeFalse();
         }));
 
     });
@@ -1196,6 +1201,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                 ),
             ];
             await wrapper.startTutorial(tutorial);
+
             // When clicking "Next Button"
             const nextButtonMessage: string =
                 testUtils.findElement('#nextButton').nativeElement.textContent;
@@ -1378,6 +1384,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                     MGPOptional.of(customConfig),
                 ),
             ];
+
             // When starting tutorial
             await wrapper.startTutorial(tutorial);
 

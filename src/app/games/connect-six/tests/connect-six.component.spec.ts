@@ -1,12 +1,13 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { PlayerOrNone } from '../../../jscaip/Player';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
+import { Coord } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { ConnectSixDrops, ConnectSixFirstMove, ConnectSixMove } from '@everyboard/games/connect-six';
+import { ConnectSixState } from '@everyboard/games/connect-six';
+
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { ConnectSixDrops, ConnectSixFirstMove, ConnectSixMove } from '../ConnectSixMove';
-import { ConnectSixState } from '../ConnectSixState';
 import { ConnectSixComponent } from '../connect-six.component';
 
 describe('ConnectSixComponent', () => {
@@ -59,6 +60,7 @@ describe('ConnectSixComponent', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
             await testUtils.setupState(state);
+
             // When clicking on them
             // Then it should fail
             await testUtils.expectClickFailure('.space-9-9', RulesFailure.MUST_CLICK_ON_EMPTY_SQUARE());

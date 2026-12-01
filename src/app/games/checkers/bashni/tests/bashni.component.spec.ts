@@ -1,13 +1,14 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '../../../../jscaip/Coord';
+import { Coord } from '@everyboard/games';
+import { BashniRules } from '@everyboard/games/bashni';
+import { CheckersFailure } from '@everyboard/games/bashni';
+import { CheckersMove } from '@everyboard/games/bashni';
+import { CheckersPiece, CheckersStack, CheckersState, OddCheckersState } from '@everyboard/games/bashni';
+
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
-import { CheckersFailure } from '../../common/CheckersFailure';
-import { CheckersMove } from '../../common/CheckersMove';
-import { CheckersPiece, CheckersStack, CheckersState, OddCheckersState } from '../../common/CheckersState';
 import { CheckersComponentTestEntries, DoCheckersTests } from '../../common/tests/CheckersTest.spec';
-import { BashniRules } from '../BashniRules';
 import { BashniComponent } from '../bashni.component';
 
 const zero: CheckersPiece = CheckersPiece.ZERO;
@@ -90,6 +91,19 @@ const bashniEntries: CheckersComponentTestEntries<BashniComponent, BashniRules> 
             [__, __, __, __, __, __, __, __],
         ], 0),
         move: CheckersMove.fromCapture([new Coord(1, 4), new Coord(3, 2)]),
+    },
+    tripleFlyingCaptureTest: {
+        state: OddCheckersState.of([
+            [__, __, __, __, __, __, __, __],
+            [__, __, __, __, __, __, __, __],
+            [__, __, __, _V, __, __, __, __],
+            [__, __, __, __, __, __, _V, __],
+            [__, __, __, __, __, __, __, __],
+            [_O, __, __, __, __, __, _V, __],
+            [__, __, __, __, __, __, __, __],
+            [__, __, __, __, __, __, __, __],
+        ], 0),
+        move: CheckersMove.fromCapture([new Coord(0, 5), new Coord(4, 1), new Coord(7, 4), new Coord(5, 6)]),
     },
     promotionTest: {
         state: OddCheckersState.of([

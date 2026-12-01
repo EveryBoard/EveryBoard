@@ -1,13 +1,13 @@
+
+import { Coord } from '@everyboard/games';
+import { MartianChessMove } from '@everyboard/games/martian-chess';
+import { MartianChessPiece } from '@everyboard/games/martian-chess';
+import { MartianChessRules } from '@everyboard/games/martian-chess';
+import { MartianChessState } from '@everyboard/games/martian-chess';
 import { MGPOptional, MGPValidation } from '@everyboard/lib';
 
 import { Tutorial, TutorialStep } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-import { Coord } from '../../jscaip/Coord';
-
-import { MartianChessMove } from './MartianChessMove';
-import { MartianChessPiece } from './MartianChessPiece';
-import { MartianChessRules } from './MartianChessRules';
-import { MartianChessState } from './MartianChessState';
 
 const _: MartianChessPiece = MartianChessPiece.EMPTY;
 const A: MartianChessPiece = MartianChessPiece.PAWN;
@@ -172,7 +172,7 @@ export class MartianChessTutorial extends Tutorial {
         ),
         TutorialStep.anyMove(
             $localize`End game (by clock)`,
-            $localize`When seven turns have passed after the clock has been called, the player with the most points win. If both player have the same number of points, it is a tie.<br/><br/>You're playing Light, do the last move.`,
+            $localize`When seven turns have passed after the clock has been called, the player with the most points win. If both players have the same number of points, it is a tie.<br/><br/>You're playing Light, do the last move.`,
             new MartianChessState([
                 [_, _, _, C],
                 [_, A, _, _],

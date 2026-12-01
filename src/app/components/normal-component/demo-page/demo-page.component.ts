@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { GameNode } from '@everyboard/games';
+import { AbstractNode } from '@everyboard/games';
+import { Move } from '@everyboard/games';
+import { AbstractRules } from '@everyboard/games';
+import { RulesConfig } from '@everyboard/games';
+import { GameState } from '@everyboard/games';
 import { MGPFallible, MGPOptional } from '@everyboard/lib';
 
-import { GameNode } from '../../../jscaip/AI/GameNode';
-import { AbstractNode } from '../../../jscaip/AI/GameNode';
-import { Move } from '../../../jscaip/Move';
-import { AbstractRules } from '../../../jscaip/Rules';
-import { RulesConfig } from '../../../jscaip/RulesConfigUtil';
-import { GameState } from '../../../jscaip/state/GameState';
 import { DemoNodeInfo, DemoCardWrapperComponent } from '../../wrapper-components/demo-card-wrapper/demo-card-wrapper.component';
 import { TutorialStep } from '../../wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { GameInfo } from '../pick-game/GameInfo';
@@ -69,12 +69,12 @@ export class DemoPageComponent {
         return demoNodes;
     }
 
-    private getNodeFromStep(step: TutorialStep,
-                            rules: AbstractRules,
-                            defaultConfig: RulesConfig,
-                            name: string)
-    : DemoNodeInfo
-    {
+    private getNodeFromStep(
+        step: TutorialStep,
+        rules: AbstractRules,
+        defaultConfig: RulesConfig,
+        name: string,
+    ): DemoNodeInfo {
         const state: GameState = step.state;
         const stepConfig: RulesConfig = step.config.getOrElse(defaultConfig);
         if (step.hasSolution()) {
@@ -92,9 +92,10 @@ export class DemoPageComponent {
                 const legalityStatus: MGPFallible<unknown> = rules.isLegal(move, state, stepConfig);
                 const resultingState: GameState = rules.applyLegalMove(move, state, stepConfig, legalityStatus.get());
                 const parent: AbstractNode = new GameNode(state);
-                const node: AbstractNode = new GameNode(resultingState,
-                                                        MGPOptional.of(parent),
-                                                        MGPOptional.of(move),
+                const node: AbstractNode = new GameNode(
+                    resultingState,
+                    MGPOptional.of(parent),
+                    MGPOptional.of(move),
                 );
                 return {
                     node,

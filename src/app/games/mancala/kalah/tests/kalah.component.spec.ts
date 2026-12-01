@@ -2,25 +2,25 @@
 import { DebugElement } from '@angular/core';
 import { fakeAsync, tick } from '@angular/core/testing';
 
+import { AbstractAI, AbstractNode, AI, AIOptions } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
+import { Move } from '@everyboard/games';
+import { Player } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { RulesConfig } from '@everyboard/games';
+import { Table } from '@everyboard/games';
+import { GameState } from '@everyboard/games';
+import { MancalaDistribution, MancalaMove } from '@everyboard/games/kalah';
+import { MancalaState } from '@everyboard/games/kalah';
+import { MancalaConfig } from '@everyboard/games/kalah';
+import { MancalaFailure } from '@everyboard/games/kalah';
+import { KalahRules } from '@everyboard/games/kalah';
+import { KalahMoveGenerator } from '@everyboard/games/kalah';
+
 import { LocalGameWrapperComponent } from '../../../../components/wrapper-components/local-game-wrapper/local-game-wrapper.component';
-import { AbstractAI, AI, AIOptions } from '../../../../jscaip/AI/AI';
-import { AbstractNode } from '../../../../jscaip/AI/GameNode';
-import { Coord } from '../../../../jscaip/Coord';
-import { Move } from '../../../../jscaip/Move';
-import { Player } from '../../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../../jscaip/PlayerMap';
-import { RulesConfig } from '../../../../jscaip/RulesConfigUtil';
-import { Table } from '../../../../jscaip/TableUtils';
-import { GameState } from '../../../../jscaip/state/GameState';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
 import { MancalaComponent } from '../../common/MancalaComponent';
-import { MancalaConfig } from '../../common/MancalaConfig';
-import { MancalaFailure } from '../../common/MancalaFailure';
-import { MancalaDistribution, MancalaMove } from '../../common/MancalaMove';
-import { MancalaState } from '../../common/MancalaState';
 import { doMancalaComponentTests, MancalaComponentTestUtils } from '../../common/tests/GenericMancalaComponentTest.spec';
-import { KalahMoveGenerator } from '../KalahMoveGenerator';
-import { KalahRules } from '../KalahRules';
 import { KalahComponent } from '../kalah.component';
 
 describe('KalahComponent', () => {
@@ -164,6 +164,7 @@ describe('KalahComponent', () => {
 
                 // Then it should take TIMEOUT_BETWEEN_SEED ms to empty the initial house
                 tick(MancalaComponent.TIMEOUT_BETWEEN_SEEDS);
+
                 // Then 4 * TIMEOUT_BETWEEN_SEED ms to sow the 4 seeds
                 tick(4 * MancalaComponent.TIMEOUT_BETWEEN_SEEDS);
 
@@ -173,6 +174,7 @@ describe('KalahComponent', () => {
                 // hence a move in column 0 1 or 2, which will all be of 5 seeds now
                 // so again TIMEOUT_BETWEEN_SEED ms to empty the second initial house
                 tick(MancalaComponent.TIMEOUT_BETWEEN_SEEDS);
+
                 // Then 5 * TIMEOUT_BETWEEN_SEED ms to sow the final 5 seeds
                 tick(5 * MancalaComponent.TIMEOUT_BETWEEN_SEEDS);
             }));
@@ -232,8 +234,10 @@ describe('KalahComponent', () => {
         it('should allow double distribution move', fakeAsync(async() => {
             // Given any board where first distribution has been done
             await mancalaTestUtils.expectClickSuccess('#click-3-1');
+
             // When doing double distribution move
             const move: MancalaMove = MancalaMove.of(MancalaDistribution.of(3, 1), [MancalaDistribution.of(0, 1)]);
+
             // Then it should be a success
             await mancalaTestUtils.expectMoveSuccess('#click-0-1', move, defaultConfig);
         }));
@@ -271,8 +275,10 @@ describe('KalahComponent', () => {
             // When doing the complex move
             await mancalaTestUtils.expectClickSuccess('#click-0-0');
             await mancalaTestUtils.expectClickSuccess('#click-4-0');
-            const move: MancalaMove = MancalaMove.of(MancalaDistribution.of(0, 0),
-                                                     [MancalaDistribution.of(4, 0), MancalaDistribution.of(1, 0)]);
+            const move: MancalaMove = MancalaMove.of(
+                MancalaDistribution.of(0, 0),
+                [MancalaDistribution.of(4, 0), MancalaDistribution.of(1, 0)],
+            );
 
             // Then the move should succeed
             await mancalaTestUtils.expectMoveSuccess('#click-1-0', move, defaultConfig);
@@ -289,8 +295,10 @@ describe('KalahComponent', () => {
             // When doing the complex move
             await mancalaTestUtils.expectClickSuccess('#click-4-1');
             await mancalaTestUtils.expectClickSuccess('#click-0-1');
-            const move: MancalaMove = MancalaMove.of(MancalaDistribution.of(4, 1),
-                                                     [MancalaDistribution.of(0, 1), MancalaDistribution.of(5, 1)]);
+            const move: MancalaMove = MancalaMove.of(
+                MancalaDistribution.of(4, 1),
+                [MancalaDistribution.of(0, 1), MancalaDistribution.of(5, 1)],
+            );
 
             // Then the move should succeed
             await mancalaTestUtils.expectMoveSuccess('#click-5-1', move, defaultConfig);
@@ -309,8 +317,10 @@ describe('KalahComponent', () => {
             ];
             const state: MancalaState = new MancalaState(board, 5, PlayerNumberMap.of(5, 0));
             const previousMove: MancalaMove = MancalaMove.of(MancalaDistribution.of(3, 0));
-            await mancalaTestUtils.testUtils.setupState(state,
-                                                        { previousState, previousMove, config: defaultConfig });
+            await mancalaTestUtils.testUtils.setupState(
+                state,
+                { previousState, previousMove, config: defaultConfig },
+            );
 
             // When starting a multiple-capture move
             await mancalaTestUtils.expectClickSuccess('#click-2-0');

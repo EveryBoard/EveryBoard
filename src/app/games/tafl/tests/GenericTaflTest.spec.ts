@@ -2,20 +2,16 @@
 import { Type } from '@angular/core';
 import { fakeAsync } from '@angular/core/testing';
 
+import { RulesFailure } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
+import { TaflConfig, TaflFailure, TaflMoveGenerator, TaflPawn, TaflRules } from '@everyboard/games/families/tafl';
+import { TaflMove } from '@everyboard/games/families/tafl';
+import { TaflState } from '@everyboard/games/families/tafl';
 import { Encoder, MGPFallible } from '@everyboard/lib';
 import { EncoderTestUtils } from '@everyboard/lib/testing';
 
-import { Coord } from '../../../jscaip/Coord';
-import { RulesConfigUtils } from '../../../jscaip/RulesConfigUtil';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
+import { RulesConfigUtils } from '../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { TaflConfig } from '../TaflConfig';
-import { TaflFailure } from '../TaflFailure';
-import { TaflMove } from '../TaflMove';
-import { TaflMoveGenerator } from '../TaflMoveGenerator';
-import { TaflPawn } from '../TaflPawn';
-import { TaflRules } from '../TaflRules';
-import { TaflState } from '../TaflState';
 import { TaflComponent } from '../tafl.component';
 
 export type TaflTestEntries<C extends TaflComponent<R, M>, R extends TaflRules<M>, M extends TaflMove> = {
@@ -34,11 +30,9 @@ export type TaflTestEntries<C extends TaflComponent<R, M>, R extends TaflRules<M
     jumpOver: M; // An illegal move on stateReadyForJumpOver, that could make a piece jump over another
 }
 
-export function DoTaflTests<C extends TaflComponent<R, M>,
-                            R extends TaflRules<M>,
-                            M extends TaflMove>(entries: TaflTestEntries<C, R, M>)
-    : void
-{
+export function DoTaflTests<C extends TaflComponent<R, M>, R extends TaflRules<M>, M extends TaflMove>(
+    entries: TaflTestEntries<C, R, M>,
+): void {
 
     let testUtils: ComponentTestUtils<C>;
 

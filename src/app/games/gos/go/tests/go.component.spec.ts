@@ -1,19 +1,19 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { PlayerNumberMap } from '@everyboard/games';
+import { TableUtils, Table } from '@everyboard/games';
+import { GoMove } from '@everyboard/games/go';
+import { GoPhase } from '@everyboard/games/go';
+import { GoPiece } from '@everyboard/games/go';
+import { GoState } from '@everyboard/games/go';
+import { RectangularGoConfig } from '@everyboard/games/go';
+import { GoRules } from '@everyboard/games/go';
 import { MGPOptional } from '@everyboard/lib';
 
-import { Coord } from '../../../../jscaip/Coord';
-import { PlayerNumberMap } from '../../../../jscaip/PlayerMap';
-import { TableUtils, Table } from '../../../../jscaip/TableUtils';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
-import { GoMove } from '../../GoMove';
-import { GoPhase } from '../../GoPhase';
-import { GoPiece } from '../../GoPiece';
-import { GoState } from '../../GoState';
-import { RectangularGoConfig } from '../../abstract-rectangular-go/AbstractRectangularGoRules';
-import { GoRules } from '../../go/GoRules';
-import { GoComponent } from '../../go/go.component';
+import { GoComponent } from '../go.component';
 
 describe('GoComponent', () => {
 
@@ -257,13 +257,16 @@ describe('GoComponent', () => {
             testUtils.expectElementToExist('#zoom-0');
             testUtils.expectElementToExist('#zoom-1');
             testUtils.expectElementToExist('#zoom-2');
+
             // Then it should have 1 zoom 1
             testUtils.expectElementToExist('#zoom-0-zx-0-zy-0');
+
             // Then it should have 4 zoom 1
             testUtils.expectElementToExist('#zoom-1-zx-0-zy-0');
             testUtils.expectElementToExist('#zoom-1-zx-0-zy-1');
             testUtils.expectElementToExist('#zoom-1-zx-1-zy-0');
             testUtils.expectElementToExist('#zoom-1-zx-1-zy-1');
+
             // Then it should have 9 zoom 1
             testUtils.expectElementToExist('#zoom-2-zx-0-zy-0');
             testUtils.expectElementToExist('#zoom-2-zx-0-zy-1');

@@ -1,12 +1,12 @@
+import { Coord } from '@everyboard/games';
+import { TaflConfig } from '@everyboard/games/hnefatafl';
+import { TaflPawn } from '@everyboard/games/hnefatafl';
+import { TaflState } from '@everyboard/games/hnefatafl';
+import { HnefataflMove } from '@everyboard/games/hnefatafl';
+import { HnefataflRules } from '@everyboard/games/hnefatafl';
+
 import { Tutorial, TutorialStep } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-import { Coord } from '../../../jscaip/Coord';
-import { TaflConfig } from '../TaflConfig';
-import { TaflPawn } from '../TaflPawn';
-import { TaflState } from '../TaflState';
-
-import { HnefataflMove } from './HnefataflMove';
-import { HnefataflRules } from './HnefataflRules';
 
 const _: TaflPawn = TaflPawn.UNOCCUPIED;
 const O: TaflPawn = TaflPawn.PLAYER_ZERO_PAWN;
@@ -48,8 +48,10 @@ export class HnefataflTutorial extends Tutorial {
             [HnefataflMove.from(new Coord(5, 3), new Coord(3, 3)).get()],
             $localize`Congratulations, that will teach him a lesson!`,
             $localize`Failed, you missed an opportunity to capture a piece of the opponent.`,
-        ).withPreviousMove(HnefataflMove.from(new Coord(3, 0), new Coord(3, 4)).get(),
-                           HnefataflRules.get().getInitialState(defaultConfig)),
+        ).withPreviousMove(
+            HnefataflMove.from(new Coord(3, 0), new Coord(3, 4)).get(),
+            HnefataflRules.get().getInitialState(defaultConfig),
+        ),
         TutorialStep.fromMove(
             $localize`Capturing a soldier` + ' (2/2)',
             $localize`A second way to capture a soldier is to sandwich it against an empty throne. The king has moved and endangered one of its soldiers.<br/><br/>You're playing Dark. Capture the soldier.`,

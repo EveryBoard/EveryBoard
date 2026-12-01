@@ -1,23 +1,22 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { Coord } from '@everyboard/games';
+import { FourStatePiece } from '@everyboard/games';
+import { PointyHexaOrientation } from '@everyboard/games';
+import { PlayerOrNone } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { FourStatePieceGameStateWithTable } from '@everyboard/games';
+import { HexodiaAlignmentHeuristic } from '@everyboard/games/hexodia';
+import { HexodiaMove } from '@everyboard/games/hexodia';
+import { HexodiaMoveGenerator } from '@everyboard/games/hexodia';
+import { HexodiaConfig, HexodiaRules } from '@everyboard/games/hexodia';
 import { MGPValidation } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
+import { HexaLayout } from '../../components/game-components/HexaLayout';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { HexagonalGameComponent } from '../../components/game-components/game-component/HexagonalGameComponent';
-import { Coord } from '../../jscaip/Coord';
-import { FourStatePiece } from '../../jscaip/FourStatePiece';
-import { HexaLayout } from '../../jscaip/HexaLayout';
-import { PointyHexaOrientation } from '../../jscaip/HexaOrientation';
-import { PlayerOrNone } from '../../jscaip/Player';
-import { RulesFailure } from '../../jscaip/RulesFailure';
-import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
-
-import { HexodiaAlignmentHeuristic } from './HexodiaAlignmentHeuristic';
-import { HexodiaMove } from './HexodiaMove';
-import { HexodiaMoveGenerator } from './HexodiaMoveGenerator';
-import { HexodiaConfig, HexodiaRules } from './HexodiaRules';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,12 +25,13 @@ import { HexodiaConfig, HexodiaRules } from './HexodiaRules';
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass],
 })
-export class HexodiaComponent extends HexagonalGameComponent<HexodiaRules,
-                                                             HexodiaMove,
-                                                             FourStatePieceGameStateWithTable,
-                                                             FourStatePiece,
-                                                             HexodiaConfig>
-{
+export class HexodiaComponent extends HexagonalGameComponent<
+    HexodiaRules,
+    HexodiaMove,
+    FourStatePieceGameStateWithTable,
+    FourStatePiece,
+    HexodiaConfig
+> {
     public droppedCoords: Coord[] = [];
 
     public lastMoved: Coord[] = [];
@@ -60,18 +60,20 @@ export class HexodiaComponent extends HexagonalGameComponent<HexodiaRules,
 
     private setHexaLayout(): void {
         const halfStroke: number = this.STROKE_WIDTH / 2;
-        const configSize: number = Math.floor(this.getState().getWidth() / 2);
+        const configSize: number = Math.floor(this.state().getWidth() / 2);
         const hexaLayoutStartX: number =
             (- halfStroke * (configSize + 1)) + (Math.sqrt(2) * this.SPACE_SIZE);
         const hexaLayoutStartY: number = this.SPACE_SIZE + halfStroke;
         const hexaLayoutStartingCoord: Coord = new Coord(hexaLayoutStartX, hexaLayoutStartY);
-        this.hexaLayout = new HexaLayout(this.SPACE_SIZE,
-                                         hexaLayoutStartingCoord,
-                                         PointyHexaOrientation.INSTANCE);
+        this.hexaLayout = new HexaLayout(
+            this.SPACE_SIZE,
+            hexaLayoutStartingCoord,
+            PointyHexaOrientation.INSTANCE,
+        );
     }
 
     protected override computeViewBox(): ViewBox {
-        const abstractSize: number = this.getState().getWidth();
+        const abstractSize: number = this.state().getWidth();
         const pieceSize: number = this.SPACE_SIZE * 1.5;
         const size: number = (this.SPACE_SIZE * 0.5) + (abstractSize * pieceSize);
         const configSize: number = Math.floor(abstractSize / 2);
@@ -83,10 +85,10 @@ export class HexodiaComponent extends HexagonalGameComponent<HexodiaRules,
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        const state: FourStatePieceGameStateWithTable = this.getState();
+        const state: FourStatePieceGameStateWithTable = this.state();
         this.hexaBoard = state.getCopiedBoard();
         const config: HexodiaConfig = this.config();
-        this.victoryCoords = HexodiaRules.getVictoriousCoords(state, config);
+        this.victoryCoords = HexodiaRules.getVictoriousSpaces(state, config);
     }
 
     protected override async showLastMove(move: HexodiaMove): Promise<void> {
@@ -100,11 +102,11 @@ export class HexodiaComponent extends HexagonalGameComponent<HexodiaRules,
     @ClickHandler((coord: Coord) => '#click-' + coord.x + '-' + coord.y)
     public async onClick(coord: Coord): Promise<MGPValidation> {
         const totalDrop: number = this.config().numberOfDrops;
-        if (this.getState().turn === 0) {
+        if (this.state().turn === 0) {
             const move: HexodiaMove = HexodiaMove.of([coord]);
             return this.chooseMove(move);
         } else {
-            if (this.getState().getPieceAt(coord).isPlayer()) {
+            if (this.state().getPieceAt(coord).isPlayer()) {
                 return this.cancelMove(RulesFailure.MUST_CLICK_ON_EMPTY_SQUARE());
             } else if (this.droppedCoords.some((c: Coord) => c.equals(coord))) {
                 return this.cancelMove();
@@ -121,7 +123,7 @@ export class HexodiaComponent extends HexagonalGameComponent<HexodiaRules,
     }
 
     public getSquareClassesAt(coord: Coord): string[] {
-        const owner: PlayerOrNone = this.getState().getPieceAt(coord).getPlayer();
+        const owner: PlayerOrNone = this.state().getPieceAt(coord).getPlayer();
         const classes: string[] = [];
         classes.push(this.getPlayerClass(owner));
         if (this.victoryCoords.some((c: Coord) => c.equals(coord))) {

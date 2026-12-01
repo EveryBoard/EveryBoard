@@ -1,15 +1,15 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
+import { Coord } from '@everyboard/games';
+import { RulesFailure } from '@everyboard/games';
+import { DiaballikMove, DiaballikBallPass, DiaballikTranslation } from '@everyboard/games/diaballik';
+import { DiaballikRules } from '@everyboard/games/diaballik';
+import { DiaballikPiece, DiaballikState } from '@everyboard/games/diaballik';
+import { DiaballikFailure } from '@everyboard/games/diaballik';
 import { MGPOptional } from '@everyboard/lib';
 
-import { Coord } from '../../../jscaip/Coord';
-import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { DiaballikFailure } from '../DiaballikFailure';
-import { DiaballikMove, DiaballikBallPass, DiaballikTranslation } from '../DiaballikMove';
-import { DiaballikRules } from '../DiaballikRules';
-import { DiaballikPiece, DiaballikState } from '../DiaballikState';
 import { DiaballikComponent } from '../diaballik.component';
 
 describe('DiaballikComponent', () => {
@@ -37,9 +37,11 @@ describe('DiaballikComponent', () => {
 
         // When clicking on the 'done' button
         const move: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.empty(),
-                              MGPOptional.empty());
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.empty(),
+                MGPOptional.empty(),
+            );
 
         // Then the move should succeed
         await testUtils.expectMoveSuccess('#done', move);
@@ -54,9 +56,11 @@ describe('DiaballikComponent', () => {
 
         // When clicking on 'done'
         const move: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
-                              MGPOptional.empty());
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
+                MGPOptional.empty(),
+            );
 
         // Then the move should succeed
         await testUtils.expectMoveSuccess('#done', move);
@@ -72,9 +76,11 @@ describe('DiaballikComponent', () => {
 
         // When clicking on the last target for the move
         const move: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
-                              MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()));
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
+                MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
+            );
 
         // Then it should do the move
         await testUtils.expectMoveSuccess('#click-4-6', move);
@@ -231,9 +237,11 @@ describe('DiaballikComponent', () => {
             [_, _, O, O, Ȯ, O, O],
         ], 0);
         const previousMove: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
-                              MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()));
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
+                MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
+            );
         const previousState: DiaballikState = DiaballikRules.get().getInitialState();
 
         // When displaying it
@@ -267,9 +275,11 @@ describe('DiaballikComponent', () => {
             [_, _, O, O, Ȯ, O, O],
         ], 1);
         const previousMove: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
-                              MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()));
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
+                MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
+            );
         const previousState: DiaballikState = DiaballikRules.get().getInitialState();
         await testUtils.setupState(state, { previousState, previousMove });
 
@@ -302,9 +312,11 @@ describe('DiaballikComponent', () => {
             [_, _, O, O, Ȯ, O, O],
         ], 1);
         const previousMove: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
-                              MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()));
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.of(DiaballikTranslation.from(new Coord(1, 6), new Coord(1, 5)).get()),
+                MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
+            );
         const previousState: DiaballikState = DiaballikRules.get().getInitialState();
         await testUtils.setupState(state, { previousState, previousMove });
         await testUtils.expectClickSuccess('#click-0-0');
@@ -435,7 +447,7 @@ describe('DiaballikComponent', () => {
         // Given a non-interactive component
         testUtils.expectElementToExist('#translationCount');
         testUtils.expectElementToExist('#passCount');
-        testUtils.getGameComponent().setInteractive(false);
+        testUtils.getGameComponent().interactive.set(false);
 
         // When displaying it
         // Then there should be no translation or pass count
