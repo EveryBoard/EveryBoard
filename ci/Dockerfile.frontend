@@ -1,4 +1,4 @@
-FROM node:24-trixie-slim AS frontend
+FROM node:25-trixie-slim AS frontend
 
 ENV NG_CLI_ANALYTICS=false
 
@@ -62,7 +62,7 @@ RUN apt-get update \
 
 COPY --from=e2e-backend-build /workspace/backend/backend ./backend/backend
 
-FROM alpine:3.22 AS images-ci
+FROM alpine:3.24 AS images-ci
 
 WORKDIR /workspace
 
