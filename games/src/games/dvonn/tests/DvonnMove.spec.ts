@@ -13,11 +13,11 @@ describe('DvonnMove', () => {
 
     it('should encode and decode coord to coord moves bijectively', () => {
         const move: DvonnMove = DvonnMove.from(new Coord(3, 2), new Coord(3, 3)).get();
-        EncoderTestUtils.expectToBeBijective(DvonnMove.encoder, move);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DvonnMove.encoder, move);
     });
 
     it('should encode and decode PASS bijectively', () => {
-        EncoderTestUtils.expectToBeBijective(DvonnMove.encoder, DvonnMove.PASS);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DvonnMove.encoder, DvonnMove.PASS);
     });
 
     it('should force move to start and end inside the board', () => {

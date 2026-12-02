@@ -120,7 +120,7 @@ describe('ConspirateursMove', () => {
             ConspirateursMoveJump.from([new Coord(7, 7), new Coord(7, 9)]).get(),
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(ConspirateursMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(ConspirateursMove.encoder, move);
         }
     });
 

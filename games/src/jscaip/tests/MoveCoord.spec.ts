@@ -15,7 +15,7 @@ describe('MoveCoord', () => {
         it('should be bijective', () => {
             const encoder: Encoder<MyMoveCoord> =
                 MoveCoord.getFallibleEncoder((coord: Coord) => MGPFallible.success(new MyMoveCoord(coord.x, coord.y)));
-            EncoderTestUtils.expectToBeBijective(encoder, new MyMoveCoord(2, 2));
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, new MyMoveCoord(2, 2));
         });
     });
 

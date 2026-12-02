@@ -32,7 +32,7 @@ describe('SiamMove', () => {
         const moveGenerator: SiamMoveGenerator = new SiamMoveGenerator();
         const moves: SiamMove[] = moveGenerator.getListMoves(node, defaultConfig);
         for (const firstMove of moves) {
-            EncoderTestUtils.expectToBeBijective(SiamMove.encoder, firstMove);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(SiamMove.encoder, firstMove);
         }
     });
 

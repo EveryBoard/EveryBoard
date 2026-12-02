@@ -86,7 +86,7 @@ describe('HexodiaMove', () => {
                 HexodiaMove.of([new Coord(0, 0), new Coord(1, 1)]),
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(HexodiaMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(HexodiaMove.encoder, move);
             }
 
         });
