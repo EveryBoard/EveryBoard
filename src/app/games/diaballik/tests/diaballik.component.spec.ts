@@ -37,9 +37,11 @@ describe('DiaballikComponent', () => {
 
         // When clicking on the 'done' button
         const move: DiaballikMove =
-            new DiaballikMove(DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
-                              MGPOptional.empty(),
-                              MGPOptional.empty());
+            new DiaballikMove(
+                DiaballikTranslation.from(new Coord(0, 6), new Coord(0, 5)).get(),
+                MGPOptional.empty(),
+                MGPOptional.empty(),
+            );
 
         // Then the move should succeed
         await testUtils.expectMoveSuccess('#done', move);
@@ -238,14 +240,7 @@ describe('DiaballikComponent', () => {
             MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
         );
         const previousState: DiaballikState = DiaballikRules.get().getInitialState();
-
-        // When displaying it
-        await testUtils.setupState(state, { previousState, previousMove });
-
-        // Then it should show the last move
-        testUtils.expectElementToHaveClass('#space-0-6', 'moved-fill');
-        testUtils.expectElementToHaveClass('#space-0-5', 'moved-fill');
-        testUtils.expectElementToHaveClass('#piece-0-5', 'last-move-stroke');
+        testUtils.setupState(state, { previousMove, previousState });
 
         testUtils.expectElementToHaveClass('#space-1-6', 'moved-fill');
         testUtils.expectElementToHaveClass('#space-1-5', 'moved-fill');

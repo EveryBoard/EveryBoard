@@ -17,5 +17,4 @@ export class Line implements ComparableObject {
             this.y2 === other.y2;
     }
 
-
 }

@@ -1,11 +1,12 @@
 package ws
 
 import (
-	"net/http"
+	"fmt"
+	"strconv"
 	"testing"
 	"time"
 
-	"github.com/EveryBoard/EveryBoard/internal/everyboard/apperror"
+	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
 	"github.com/stretchr/testify/require"
 )
@@ -15,31 +16,30 @@ func TestConnectionMessageQueueHandlesBurst(t *testing.T) {
 	defer stopServer()
 
 	c := EstablishWebSocketConnection(t, "victim")
-	defer func() { _ = c.Close() }()
-
-	for range 1000 {
-		config.Connections.SendMessage(c, protocol.ErrorMessage{Reason: apperror.ErrorUnknownMessage.Msg})
+	defer func() { _ = c.CloseNow() }()
+	clients := config.Connections.AllUserConnections(model.MinimalUser{ID: "victim", Name: "victim"})
+	require.Len(t, clients, 1)
+	for client := range clients {
+		for i := range 100 {
+			config.Connections.SendMessage(client, protocol.ErrorMessage{Reason: strconv.Itoa(i)})
+		}
+	}
+	for i := range 100 {
+		expectMessage(t, c, fmt.Sprintf(`["Error",{"reason":"%d"}]`, i))
 	}
 }
 
-func TestSendMessageToClosedConnection(t *testing.T) {
+func TestConnectionRemovedAfterClientCloses(t *testing.T) {
 	stopServer, _, config := PrepareServer(t)
 	defer stopServer()
 
-	// Given a closed connection
-	headers := http.Header{}
-	headers.Set("Sec-WebSocket-Protocol", tokenForUser("user1"))
-	c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
-	require.NoError(t, err, "Dial failed")
-	defer func() { _ = c.Close() }()
-	time.Sleep(100 * time.Millisecond) // Give it time to register
+	c := EstablishWebSocketConnection(t, "user1")
+	defer func() { _ = c.CloseNow() }()
+	user := model.MinimalUser{ID: "user1", Name: "user1"}
+	require.Len(t, config.Connections.AllUserConnections(user), 1)
 
-	user, _ := config.Connections.GetUserOfClient(c)
-	config.Connections.RemoveConnection(user, c)
-
-	// When sending it a message
-	config.Connections.SendMessage(c, protocol.ErrorMessage{Reason: "test"})
-
-	// Then it should not panic, and should be skipped in push loop
-	time.Sleep(100 * time.Millisecond)
+	require.NoError(t, c.CloseNow())
+	require.Eventually(t, func() bool {
+		return len(config.Connections.AllUserConnections(user)) == 0
+	}, time.Second, 10*time.Millisecond)
 }
