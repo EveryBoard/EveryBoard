@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 func TestUnsubscribeEdgeCases(t *testing.T) {
-	stopServer, fakeStore, _ := PrepareServer(t)
+	stopServer, fakeStore, config := PrepareServer(t)
 	defer stopServer()
 
 	// Helper to create a connection
@@ -26,7 +26,7 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 		token := fmt.Sprintf("Authorization, yJhbGciOiJub25lIiwidHlwIjoiSldUIn0.%s.", encodedPayload)
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", token)
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		// Skip the initial message
 		readWithTimeout(t, c)
@@ -35,24 +35,30 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 
 	t.Run("NotSubscribed", func(t *testing.T) {
 		c := dial("user_not_sub")
-		defer func() { _ = c.Close() }()
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		defer func() { _ = c.CloseNow() }()
+		err := writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 	})
 
 	t.Run("Lobby", func(t *testing.T) {
 		c := dial("user_lobby")
-		defer func() { _ = c.Close() }()
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["SubscribeLobby"]`))
+		defer func() { _ = c.CloseNow() }()
+		err := writeText(t, c, []byte(`["SubscribeLobby"]`))
 		require.NoError(t, err, "WriteMessage failed")
-		readWithTimeout(t, c) // skip lobby update
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		// An empty lobby sends no initial update.
+		require.Eventually(t, func() bool {
+			return config.Subscriptions.IsSubscribed("user_lobby")
+		}, time.Second, 10*time.Millisecond)
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
+		require.Eventually(t, func() bool {
+			return !config.Subscriptions.IsSubscribed("user_lobby")
+		}, time.Second, 10*time.Millisecond)
 	})
 
 	t.Run("GameObserver", func(t *testing.T) {
 		c := dial("user_observer")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 		gameID := model.GameID(42)
 		encodedGameID, _ := model.EncodeID(gameID)
 		fakeStore.SetGameForTest(gameID, &model.Game{
@@ -66,17 +72,17 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 			Creator: model.PlayerInfo{User: model.MinimalUser{ID: "other1", Name: "Other 1"}},
 			Status:  model.StatusStarted,
 		})
-		err := c.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedGameID)))
+		err := writeText(t, c, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedGameID)))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c) // skip subscription messages
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 	})
 
 	t.Run("ConfigRoomCreator", func(t *testing.T) {
 		uid := "user_creator"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 		configRoomID := model.GameID(100)
 		encodedConfigRoomID, _ := model.EncodeID(configRoomID)
 		fakeStore.SetConfigRoomForTest(configRoomID, &model.ConfigRoom{
@@ -84,10 +90,10 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 			Creator: model.PlayerInfo{User: model.MinimalUser{ID: uid, Name: uid}},
 			Status:  model.StatusCreated,
 		})
-		err := c.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf(`["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID)))
+		err := writeText(t, c, []byte(fmt.Sprintf(`["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID)))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c) // skip subscription messages
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		for range 5 {
 			msg := readWithTimeout(t, c)
@@ -102,7 +108,7 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 	t.Run("ConfigRoomCandidate", func(t *testing.T) {
 		uid := "user_candidate"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 		configRoomID := model.GameID(101)
 		encodedConfigRoomID, _ := model.EncodeID(configRoomID)
 		fakeStore.SetConfigRoomForTest(configRoomID, &model.ConfigRoom{
@@ -112,11 +118,11 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 			GameName: "test",
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf(`["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID)))
+		err := writeText(t, c, []byte(fmt.Sprintf(`["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID)))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c)
 
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		for range 5 {
 			msg := readWithTimeout(t, c)
@@ -133,7 +139,7 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 	t.Run("ConfigRoomChosenOpponent", func(t *testing.T) {
 		uid := "user_opponent"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 		configRoomID := model.GameID(102)
 		encodedConfigRoomID, _ := model.EncodeID(configRoomID)
 		fakeStore.SetConfigRoomForTest(configRoomID, &model.ConfigRoom{
@@ -143,11 +149,11 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 			Status:         model.StatusCreated,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c)
 
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		for range 5 {
 			msg := readWithTimeout(t, c)
@@ -164,7 +170,7 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 		// Given a config room proposed to a chosen opponent
 		uid := "user_proposed_opponent"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 		configRoomID := model.GameID(103)
 		encodedConfigRoomID, _ := model.EncodeID(configRoomID)
 		fakeStore.SetConfigRoomForTest(configRoomID, &model.ConfigRoom{
@@ -174,12 +180,12 @@ func TestUnsubscribeEdgeCases(t *testing.T) {
 			Status:         model.StatusConfigProposed,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedConfigRoomID))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c)
 
 		// When the chosen opponent unsubscribes
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err = writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		for range 5 {
 			msg := readWithTimeout(t, c)
@@ -201,7 +207,7 @@ func TestUnsubscribeMissingConfigRoom(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -210,7 +216,7 @@ func TestUnsubscribeMissingConfigRoom(t *testing.T) {
 	t.Run("ConfigRoomGone", func(t *testing.T) {
 		uid := "user_gone"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(2000)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -220,15 +226,14 @@ func TestUnsubscribeMissingConfigRoom(t *testing.T) {
 			Status:  model.StatusCreated,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID),
 		))
 		readWithTimeout(t, c)
 
 		fakeStore.DeleteConfigRoomForTest(configRoomID)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err := writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 	})
@@ -236,7 +241,7 @@ func TestUnsubscribeMissingConfigRoom(t *testing.T) {
 	t.Run("StatusNotUnstarted", func(t *testing.T) {
 		uid := "user_status_not_unstarted"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(2001)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -246,13 +251,12 @@ func TestUnsubscribeMissingConfigRoom(t *testing.T) {
 			Status:  model.StatusFinished,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID),
 		))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err := writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 	})
@@ -265,7 +269,7 @@ func TestUnsubscribeAsPlayer(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -274,7 +278,7 @@ func TestUnsubscribeAsPlayer(t *testing.T) {
 	t.Run("PlayerLeavesGame", func(t *testing.T) {
 		uid := "player_test"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(4000)
 		encodedID, _ := model.EncodeID(gameID)
@@ -293,8 +297,7 @@ func TestUnsubscribeAsPlayer(t *testing.T) {
 			Role:   model.UserRoleCreator,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID),
 		))
 
@@ -308,7 +311,7 @@ func TestUnsubscribeAsPlayer(t *testing.T) {
 		}
 		require.True(t, found, "expected config room deletion message")
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Unsubscribe"]`))
+		err := writeText(t, c, []byte(`["Unsubscribe"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(200 * time.Millisecond)
 		assert.NotNil(t, fakeStore.CurrentGameForTest(uid), "player should remain in current game")
