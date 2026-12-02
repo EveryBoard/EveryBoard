@@ -67,7 +67,11 @@ export abstract class GameComponent<
         mcts: [],
     };
 
-    public canPass: boolean = false;
+    public readonly canPass: Signal<boolean> = computed(() => {
+        const node: GameNode<M, S> = this.node();
+        const config: C = this.config();
+        return this.rules.canPass(node, config);
+    });
 
     public scores: MGPOptional<PlayerNumberMap> = MGPOptional.empty();
 

@@ -84,7 +84,6 @@ export class DvonnComponent extends HexagonalGameComponent<DvonnRules, DvonnMove
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.canPass = this.rules.canOnlyPass(this.state());
         this.scores = MGPOptional.of(DvonnRules.getScores(this.state()));
     }
 
@@ -115,7 +114,7 @@ export class DvonnComponent extends HexagonalGameComponent<DvonnRules, DvonnMove
     }
 
     public override async pass(): Promise<MGPValidation> {
-        Utils.assert(this.canPass, 'DvonnComponent: pass() can only be called if canPass is true');
+        Utils.assert(this.canPass(), 'DvonnComponent: pass() can only be called if canPass() is true');
         return await this.chooseMove(DvonnMove.PASS);
     }
 

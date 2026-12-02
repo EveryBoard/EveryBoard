@@ -65,7 +65,6 @@ export class HexagonalGoComponent extends HexagonalGameComponent<
             }],
         };
         this.encoder = GoMove.encoder;
-        this.canPass = true;
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
         this.setHexaLayout();
     }
@@ -112,13 +111,11 @@ export class HexagonalGoComponent extends HexagonalGameComponent<
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
         const state: GoState = this.state();
-        const phase: GoPhase = state.phase;
 
         this.hexaBoard = state.getCopiedBoard();
         this.updateScores();
 
         this.ko = state.koCoord;
-        this.canPass = phase.allowsPass();
     }
 
     private updateScores(): void {

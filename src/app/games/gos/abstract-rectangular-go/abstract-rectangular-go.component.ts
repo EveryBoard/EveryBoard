@@ -49,7 +49,6 @@ export abstract class AbstractRectangularGoComponent extends GobanGameComponent<
     public constructor(urlName: string) {
         super(urlName);
         this.encoder = GoMove.encoder;
-        this.canPass = true;
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
         this.aiConfig = {
             minimax: [{
@@ -66,7 +65,6 @@ export abstract class AbstractRectangularGoComponent extends GobanGameComponent<
             }],
         };
         this.encoder = GoMove.encoder;
-        this.canPass = true;
         this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
     }
 
@@ -112,7 +110,6 @@ export abstract class AbstractRectangularGoComponent extends GobanGameComponent<
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
         const state: GoState = this.state();
-        const phase: GoPhase = state.phase;
 
         this.board = state.getCopiedBoard();
         const subBoards: ReadonlyArray<Table<Table<GoPiece>>> = GoSubBoardHelper.splitInSubBoards(
@@ -132,7 +129,6 @@ export abstract class AbstractRectangularGoComponent extends GobanGameComponent<
         this.updateScores();
 
         this.ko.set(state.koCoord);
-        this.canPass = phase.allowsPass();
         this.createHoshis();
         this.cdr.detectChanges();
     }

@@ -262,4 +262,8 @@ export abstract class AbstractReversiRules extends ConfigurableRules<
         }
     }
 
+    public override canPass(node: ReversiNode, config: ReversiConfig): boolean {
+        return this.playerCanOnlyPass(node.gameState, config);
+    }
+
 }

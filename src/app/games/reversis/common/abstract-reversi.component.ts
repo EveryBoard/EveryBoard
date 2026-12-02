@@ -55,7 +55,6 @@ export abstract class AbstractReversiComponent<R extends AbstractReversiRules> e
         this.board = state.getCopiedBoard();
 
         this.scores = MGPOptional.of(state.countScore());
-        this.canPass = this.rules.playerCanOnlyPass(state, this.config());
     }
 
     protected override async showLastMove(move: ReversiMove): Promise<void> {
@@ -85,7 +84,7 @@ export abstract class AbstractReversiComponent<R extends AbstractReversiRules> e
     }
 
     public override async pass(): Promise<MGPValidation> {
-        Utils.assert(this.canPass, 'ReversiComponent: pass() can only be called if canPass is true');
+        Utils.assert(this.canPass(), 'ReversiComponent: pass() can only be called if canPass() is true');
         return this.onClick(ReversiMove.PASS.coord.x, ReversiMove.PASS.coord.y);
     }
 
