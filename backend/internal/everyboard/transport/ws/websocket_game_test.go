@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
@@ -11,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 func TestHandleSubscribeGameDoesNotExist(t *testing.T) {
@@ -21,17 +22,17 @@ func TestHandleSubscribeGameDoesNotExist(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
 	}
 
 	c := dial("user_game_not_exists")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	encodedID, _ := model.EncodeID(model.GameID(9999))
-	err := c.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
+	err := writeText(t, c, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 	require.NoError(t, err, "WriteMessage failed")
 	msg := readWithTimeout(t, c)
 	assert.Equal(t, `["Error",{"reason":"game-does-not-exist"}]`, string(msg), "expected game-does-not-exist error")
@@ -43,7 +44,7 @@ func TestSubscribeGameRollback(t *testing.T) {
 
 	uid := "rollback-user"
 	c := EstablishWebSocketConnection(t, uid)
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	// Encode a game ID that decodes successfully but does not exist in the store.
 	missingID, err := model.EncodeID(model.GameID(999999))
@@ -63,7 +64,7 @@ func TestHandleAcceptEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -72,7 +73,7 @@ func TestHandleAcceptEdgeCases(t *testing.T) {
 	t.Run("TakeBack", func(t *testing.T) {
 		uid := "player0"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(700)
 		encodedID, _ := model.EncodeID(gameID)
@@ -87,13 +88,12 @@ func TestHandleAcceptEdgeCases(t *testing.T) {
 			Status:  model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID),
 		))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Accept",{"proposition":"TakeBack"}]`))
+		err := writeText(t, c, []byte(`["Accept",{"proposition":"TakeBack"}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 	})
@@ -101,7 +101,7 @@ func TestHandleAcceptEdgeCases(t *testing.T) {
 	t.Run("Draw", func(t *testing.T) {
 		uid := "player_draw"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(800)
 		encodedID, _ := model.EncodeID(gameID)
@@ -118,13 +118,12 @@ func TestHandleAcceptEdgeCases(t *testing.T) {
 			Status:         model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID),
 		))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Accept",{"proposition":"Draw"}]`))
+		err := writeText(t, c, []byte(`["Accept",{"proposition":"Draw"}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 		game := fakeStore.GameForTest(gameID)
@@ -139,7 +138,7 @@ func TestHandleGameEnd(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -148,7 +147,7 @@ func TestHandleGameEnd(t *testing.T) {
 	t.Run("WinnerZero", func(t *testing.T) {
 		uid := "player_w0"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(900)
 		encodedID, _ := model.EncodeID(gameID)
@@ -165,10 +164,10 @@ func TestHandleGameEnd(t *testing.T) {
 			Status:         model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
+		require.NoError(t, writeText(t, c, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["EndGame",{"winner":0}]`))
+		err := writeText(t, c, []byte(`["EndGame",{"winner":0}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 		game := fakeStore.GameForTest(gameID)
@@ -178,7 +177,7 @@ func TestHandleGameEnd(t *testing.T) {
 	t.Run("WinnerOne", func(t *testing.T) {
 		uid := "player_w1"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(901)
 		encodedID, _ := model.EncodeID(gameID)
@@ -195,10 +194,10 @@ func TestHandleGameEnd(t *testing.T) {
 			Status:         model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
+		require.NoError(t, writeText(t, c, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["EndGame",{"winner":1}]`))
+		err := writeText(t, c, []byte(`["EndGame",{"winner":1}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 		game := fakeStore.GameForTest(gameID)
@@ -208,7 +207,7 @@ func TestHandleGameEnd(t *testing.T) {
 	t.Run("WinnerNone", func(t *testing.T) {
 		uid := "player_wnone"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(902)
 		encodedID, _ := model.EncodeID(gameID)
@@ -225,10 +224,10 @@ func TestHandleGameEnd(t *testing.T) {
 			Status:         model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
+		require.NoError(t, writeText(t, c, fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["EndGame",{"winner":2}]`))
+		err := writeText(t, c, []byte(`["EndGame",{"winner":2}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		time.Sleep(100 * time.Millisecond)
 		game := fakeStore.GameForTest(gameID)
@@ -243,7 +242,7 @@ func TestHandleAcceptRematchEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -251,9 +250,9 @@ func TestHandleAcceptRematchEdgeCases(t *testing.T) {
 
 	t.Run("NotSubscribed", func(t *testing.T) {
 		c := dial("user_not_sub")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Accept",{"proposition":"Rematch"}]`))
+		err := writeText(t, c, []byte(`["Accept",{"proposition":"Rematch"}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"not-subscribed"}]`, string(msg), "expected not-subscribed error")
@@ -262,7 +261,7 @@ func TestHandleAcceptRematchEdgeCases(t *testing.T) {
 	t.Run("GameNotFinished", func(t *testing.T) {
 		uid := "user_not_finished"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(300)
 		encodedID, _ := model.EncodeID(gameID)
@@ -272,13 +271,12 @@ func TestHandleAcceptRematchEdgeCases(t *testing.T) {
 			Status:  model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID),
 		))
 		readWithTimeout(t, c)
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Accept",{"proposition":"Rematch"}]`))
+		err := writeText(t, c, []byte(`["Accept",{"proposition":"Rematch"}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"not-allowed"}]`, string(msg), "expected not-allowed error")
@@ -292,7 +290,7 @@ func TestHandleNotifyTimeoutEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -302,7 +300,7 @@ func TestHandleNotifyTimeoutEdgeCases(t *testing.T) {
 		uid := "player_timeout_test"
 		opponent := "opponent_timeout_test"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		gameID := model.GameID(7000)
 		encodedID, _ := model.EncodeID(gameID)
@@ -321,8 +319,7 @@ func TestHandleNotifyTimeoutEdgeCases(t *testing.T) {
 			GameName:       "test-game",
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeGame",{"gameId":"%s"}]`, encodedID),
 		))
 		foundGameUpdate := false
@@ -342,12 +339,13 @@ func TestHandleNotifyTimeoutEdgeCases(t *testing.T) {
 		require.True(t, foundGameUpdate, "expected GameUpdate message")
 		require.True(t, foundSyncEvent, "expected SyncEvent message")
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["NotifyTimeout",{"timeoutedPlayer":1}]`))
+		err := writeText(t, c, []byte(`["NotifyTimeout",{"timeoutedPlayer":1}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		game := fakeStore.GameForTest(gameID)
 		assert.Equal(t, model.ResultTimeoutOfOne, game.Result, "expected TimeoutOfOne")
-		require.NoError(t, c.SetReadDeadline(time.Now().Add(200*time.Millisecond)), "SetReadDeadline failed")
-		_, _, err = c.ReadMessage()
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		defer cancel()
+		_, _, err = c.Read(ctx)
 		require.Error(t, err, "failed to read message")
 	})
 }
@@ -437,12 +435,12 @@ func TestSendMoveFromConfigRoomCreatorWhoIsNotGamePlayer(t *testing.T) {
 
 	headers := http.Header{}
 	headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-	c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+	c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 	require.NoError(t, err, "Dial failed")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 	readWithTimeout(t, c)
 
-	err = c.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
+	err = writeText(t, c, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 	require.NoError(t, err, "WriteMessage failed")
 	readWithTimeout(t, c)
 	readWithTimeout(t, c)
