@@ -12,7 +12,7 @@ import { PylosMove, PylosMoveFailure } from '@everyboard/games/pylos';
 import { PylosMoveGenerator } from '@everyboard/games/pylos';
 import { PylosRules } from '@everyboard/games/pylos';
 import { PylosState } from '@everyboard/games/pylos';
-import { MGPOptional, MGPValidation, Set, Utils } from '@everyboard/lib';
+import { MGPOptional, MGPValidation, Set } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
@@ -296,7 +296,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             if (moveAttempt.constructedState.isSupporting(coord)) {
                 return this.cancelMove(PylosFailure.CANNOT_MOVE_SUPPORTING_PIECE());
             }
-            return this.onCaptureClick(coord);
+            return this.onCaptureClick(coord, moveAttempt);
         } else {
             if (this.state().isSupporting(coord)) {
                 return this.cancelMove(PylosFailure.CANNOT_MOVE_SUPPORTING_PIECE());
@@ -315,9 +315,9 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
         return MGPValidation.SUCCESS;
     }
 
-    private async onCaptureClick(clickedCoord: PylosCoord): Promise<MGPValidation> {
-        const moveAttempt: PylosMoveAttempt = this.moveAttempt();
-        Utils.assert(moveAttempt.phase === 'capturing', 'PylosComponent: capture click outside capture phase');
+    private async onCaptureClick(clickedCoord: PylosCoord,
+                                 moveAttempt: PylosCapturingMoveAttempt): Promise<MGPValidation>
+    {
         const captureIndex: number = moveAttempt.captures.findIndex(
             (capture: PylosCoord) => capture.equals(clickedCoord),
         );
@@ -356,9 +356,11 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             const move: PylosMove = PylosMove.ofDrop(moveAttempt.landingCoord, [...moveAttempt.captures]);
             return this.chooseMove(move);
         } else {
-            const move: PylosMove = PylosMove.ofClimb(moveAttempt.startingCoord.get(),
-                                                      moveAttempt.landingCoord,
-                                                      [...moveAttempt.captures]);
+            const move: PylosMove = PylosMove.ofClimb(
+                moveAttempt.startingCoord.get(),
+                moveAttempt.landingCoord,
+                [...moveAttempt.captures],
+            );
             return this.chooseMove(move);
         }
     }
@@ -429,10 +431,11 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
         return localPieceCenter + levelOffset + (y * this.SPACE_SIZE);
     }
 
-    private createRenderedSpace(coord: PylosCoord,
-                                kind: 'piece' | 'landing',
-                                classes: ReadonlyArray<string>)
-    : PylosRenderedSpace {
+    private createRenderedSpace(
+        coord: PylosCoord,
+        kind: 'piece' | 'landing',
+        classes: ReadonlyArray<string>,
+    ): PylosRenderedSpace {
         return {
             kind,
             coord,
