@@ -114,6 +114,10 @@ export class Set<T extends Comparable> implements ComparableObject {
         return this.provideInstance<T>(this.toList().filter(f));
     }
 
+    public some(f: (element: T) => boolean): boolean {
+        return this.toList().some(f);
+    }
+
     public removeElement(element: T): this {
         return this.filter((e: T) => comparableEquals(e, element) === false);
     }
