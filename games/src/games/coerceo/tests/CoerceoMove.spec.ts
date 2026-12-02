@@ -68,7 +68,7 @@ describe('CoerceoMove', () => {
 
             it('should be bijective with tiles exchanges', () => {
                 const move: CoerceoMove = CoerceoTileExchangeMove.of(new Coord(5, 7));
-                EncoderTestUtils.expectToBeBijective(CoerceoMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(CoerceoMove.encoder, move);
             });
 
         });

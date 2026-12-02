@@ -30,7 +30,7 @@ describe('QuixoMove', () => {
         const moveGenerator: QuixoMoveGenerator = new QuixoMoveGenerator();
         const moves: QuixoMove[] = moveGenerator.getListMoves(node, defaultConfig);
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(QuixoMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(QuixoMove.encoder, move);
         }
     });
 

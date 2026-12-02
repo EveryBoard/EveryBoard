@@ -19,7 +19,7 @@ describe('ReversiMove', () => {
         it(`should have a bijective encoder for ${ rule.constructor.name }`, () => {
             const moveGenerator: ReversiMoveGenerator = new ReversiMoveGenerator(rule);
             MoveTestUtils.testFirstTurnMovesBijectivity(rule, moveGenerator, ReversiMove.encoder);
-            EncoderTestUtils.expectToBeBijective(ReversiMove.encoder, ReversiMove.PASS);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(ReversiMove.encoder, ReversiMove.PASS);
         });
 
     }

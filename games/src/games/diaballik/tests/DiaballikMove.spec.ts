@@ -153,7 +153,7 @@ describe('DiaballikMove', () => {
                 moveWithoutPass,
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(DiaballikMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DiaballikMove.encoder, move);
             }
         });
 

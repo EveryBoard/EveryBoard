@@ -16,7 +16,7 @@ describe('DvonnPieceStack', () => {
 
         it('should be bijective', () => {
             for (const stack of [stack1, stack2, stack4, stack8, bigStack]) {
-                EncoderTestUtils.expectToBeBijective(DvonnPieceStack.encoder, stack);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DvonnPieceStack.encoder, stack);
             }
         });
 

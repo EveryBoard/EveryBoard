@@ -47,7 +47,7 @@ describe('DodecaHexaDirection', () => {
 
     it('should have a bijective encoder', () => {
         for (const dir of DodecaHexaDirection.factory.all) {
-            EncoderTestUtils.expectToBeBijective(DodecaHexaDirection.encoder, dir);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DodecaHexaDirection.encoder, dir);
         }
     });
 

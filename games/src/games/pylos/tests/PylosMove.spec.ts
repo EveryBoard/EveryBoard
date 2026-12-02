@@ -53,7 +53,7 @@ describe('PylosMove', () => {
             PylosMove.ofDrop(coord, [highCoord]),
         ];
         for (const move of initialMoves) {
-            EncoderTestUtils.expectToBeBijective(PylosMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(PylosMove.encoder, move);
         }
     });
 

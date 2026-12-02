@@ -6,9 +6,9 @@ import { DiamPiece } from '../DiamPiece';
 describe('DiamPiece', () => {
 
     it('should have a bijective encoder', () => {
-        EncoderTestUtils.expectToBeBijective(DiamPiece.encoder, DiamPiece.EMPTY);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DiamPiece.encoder, DiamPiece.EMPTY);
         for (const piece of DiamPiece.PLAYER_PIECES) {
-            EncoderTestUtils.expectToBeBijective(DiamPiece.encoder, piece);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DiamPiece.encoder, piece);
         }
     });
 

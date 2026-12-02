@@ -634,7 +634,7 @@ export function DoCheckersTests<
             for (const move of firstTurnMoves) {
                 // When checking if they are bijective
                 // Then they should be
-                EncoderTestUtils.expectToBeBijective(encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, move);
             }
         });
 
