@@ -1,6 +1,8 @@
 package ws
 
 import (
+	"context"
+
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/apperror"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/handler"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/logger"
@@ -9,7 +11,7 @@ import (
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/store"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 type clientSession struct {
@@ -39,17 +41,17 @@ func newClientSession(
 	}
 }
 
-func (c clientSession) start() error {
+func (c clientSession) start(ctx context.Context) error {
 	c.connection.SetReadLimit(32768)
 
-	c.connections.AddConnection(c.user, c.connection)
+	c.connections.AddConnection(ctx, c.user, c.connection)
 	defer c.connections.RemoveConnection(c.user, c.connection)
 
 	if err := c.sendInitialState(); err != nil {
 		return err
 	}
 
-	c.readMessages()
+	c.readMessages(ctx)
 	return nil
 }
 
@@ -64,9 +66,9 @@ func (c clientSession) sendInitialState() error {
 	return nil
 }
 
-func (c clientSession) readMessages() {
+func (c clientSession) readMessages(ctx context.Context) {
 	for {
-		_, msg, err := c.connection.ReadMessage()
+		_, msg, err := c.connection.Read(ctx)
 		if err != nil {
 			c.disconnect()
 			return
