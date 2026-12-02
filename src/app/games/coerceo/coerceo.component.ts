@@ -31,7 +31,6 @@ export class CoerceoComponent extends TriangularGameComponent<
     CoerceoRules,
     CoerceoMove,
     CoerceoState,
-    FourStatePiece,
     CoerceoConfig
 > {
 
@@ -73,7 +72,7 @@ export class CoerceoComponent extends TriangularGameComponent<
             }],
         };
         this.encoder = CoerceoMove.encoder;
-        this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
+        this.scores.set(MGPOptional.of(PlayerNumberMap.of(0, 0)));
     }
 
     protected override getScoreName(): ScoreName {
@@ -81,8 +80,7 @@ export class CoerceoComponent extends TriangularGameComponent<
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        this.board = this.state().board;
-        this.scores = MGPOptional.of(this.state().captures);
+        this.scores.set(MGPOptional.of(this.state().captures));
         this.tiles.set(this.state().tiles);
     }
 

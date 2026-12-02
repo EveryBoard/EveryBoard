@@ -20,6 +20,7 @@ export class MancalaState extends GameStateWithTable<number> {
         public readonly scores: PlayerNumberMap,
     ) {
         super(b, turn);
+        this.scores.makeImmutable();
     }
 
     public setPieceAt(coord: Coord, value: number): MancalaState {
