@@ -36,11 +36,11 @@ describe('SixHeuristic', () => {
             ];
             const state: SixState = SixState.ofRepresentation(board, 9);
             const move: SixMove = SixMove.ofDrop(new Coord(2, 3));
-            const board: Table<PlayerOrNone> = [
+            const previousBoard: Table<PlayerOrNone> = [
                 [_, _, X, _, _, X],
                 [_, _, O, _, O, _],
                 [_, _, O, O, _, _],
-                [_, _, O, _, _, O],
+                [_, _, _, _, _, O],
                 [_, O, O, _, O, X],
                 [O, _, O, O, X, X],
             ];
