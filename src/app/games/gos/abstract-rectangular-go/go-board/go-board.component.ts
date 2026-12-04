@@ -1,7 +1,6 @@
 import { NgClass } from '@angular/common';
 import { Component, computed, input, InputSignal, output, OutputEmitterRef, Signal } from '@angular/core';
 
-
 import { Coord } from '@everyboard/games';
 import { GoPiece } from '@everyboard/games/families/go';
 import { GoState } from '@everyboard/games/families/go';

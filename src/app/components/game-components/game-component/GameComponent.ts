@@ -29,7 +29,6 @@ import { BaseGameComponent } from '../base-game-component/BaseGameComponent';
 
 import { AnyFunction, CLICK_HANDLERS, ClickNamer, MoveInterceptor } from './ClickHandler';
 
-
 /**
  * All method are to be implemented by the "final" GameComponent classes
  * Except chooseMove which must be set by the GameWrapper
@@ -173,8 +172,8 @@ export abstract class GameComponent<
     public async cancelMove(reason?: string): Promise<MGPValidation> {
         this.cancelMoveAttempt();
         this.cancelMoveOnWrapper(reason);
-        if (this.node().previousMove.isPresent()) {
-            await this.showLastMove(this.node().previousMove.get());
+        if (this.node().hasParent()) {
+            await this.showLastMove(this.node().getPreviousMove());
         }
         if (reason == null) {
             return MGPValidation.SUCCESS;
@@ -200,7 +199,7 @@ export abstract class GameComponent<
     }
 
     public async showLastMoveAndRedraw(): Promise<void> {
-        const move: M = this.node().previousMove.get();
+        const move: M = this.node().getPreviousMove();
         await this.showLastMove(move);
         this.refreshViewBox();
         this.cdr.detectChanges();
@@ -231,8 +230,8 @@ export abstract class GameComponent<
     }
 
     public getPreviousState(): S {
-        Utils.assert(this.node().parent.isPresent(), 'getPreviousState called with no previous state');
-        return this.node().parent.get().gameState;
+        Utils.assert(this.node().hasParent(), 'getPreviousState called with no previous state');
+        return this.node().getPreviousState();
     }
 
     protected abstract showLastMove(move: M): Promise<void>;

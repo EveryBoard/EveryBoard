@@ -9,7 +9,6 @@ import { MGPOptional, Utils } from '@everyboard/lib';
 import { BaseComponent } from '../BaseComponent';
 import { GameInfo } from '../normal-component/pick-game/GameInfo';
 
-
 export abstract class BaseWrapperComponent extends BaseComponent {
 
     protected readonly activatedRoute: ActivatedRoute = inject(ActivatedRoute);

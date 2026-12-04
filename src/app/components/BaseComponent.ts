@@ -1,7 +1,6 @@
 import { Player, PlayerOrNone } from '@everyboard/games';
 import { ArrayUtils, MGPOptional, Utils } from '@everyboard/lib';
 
-
 export abstract class BaseComponent {
 
     // Make some utilities available in all components

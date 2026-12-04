@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { Player } from '@everyboard/games';
 import { LodestoneMove } from '@everyboard/games/lodestone';

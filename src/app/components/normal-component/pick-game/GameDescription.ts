@@ -1,6 +1,5 @@
 import { Localized } from '@everyboard/games';
 
-
 export class GameDescription {
 
     public static readonly ABALONE: Localized = () => $localize`Use simple mechanics to push 6 of the opponent's pieces out of the board!`;

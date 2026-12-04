@@ -438,4 +438,3 @@ export abstract class AbstractGoRules<C extends AbstractGoConfig>
     }
 
 }
-
