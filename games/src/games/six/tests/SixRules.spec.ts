@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { Coord } from '../../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';
 import { RulesFailure } from '../../../jscaip/RulesFailure';

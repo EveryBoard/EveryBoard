@@ -36,17 +36,18 @@ describe('SixHeuristic', () => {
             ];
             const state: SixState = SixState.ofRepresentation(board, 9);
             const move: SixMove = SixMove.ofDrop(new Coord(2, 3));
-            const previousBoard: Table<PlayerOrNone> = [
-                [_, _, O, _, _],
-                [_, _, O, _, _],
-                [_, _, O, _, _],
-                [X, X, _, X, X],
-                [_, _, O, _, _],
+            const board: Table<PlayerOrNone> = [
+                [_, _, X, _, _, X],
+                [_, _, O, _, O, _],
+                [_, _, O, O, _, _],
+                [_, _, O, _, _, O],
+                [_, O, O, _, O, X],
+                [O, _, O, O, X, X],
             ];
             const previousState: SixState = SixState.ofRepresentation(previousBoard, 8);
             const node: SixNode = SixNode.child(state, SixNode.root(previousState), move);
 
-            // When evaluation its value
+            // When evaluating its value
             const boardValue: BoardValue = heuristic.getBoardValue(node, defaultConfig);
 
             // Then that value should be a pre-victory

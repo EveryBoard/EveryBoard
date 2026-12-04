@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { Player, PlayerOrNone } from '../../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../../jscaip/PlayerMap';
 import { RulesFailure } from '../../../../jscaip/RulesFailure';

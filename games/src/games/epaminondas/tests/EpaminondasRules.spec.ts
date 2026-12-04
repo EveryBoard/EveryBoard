@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { Coord, CoordFailure } from '../../../jscaip/Coord';
 import { Ordinal } from '../../../jscaip/Ordinal';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';

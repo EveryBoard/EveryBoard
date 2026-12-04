@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { Player } from '../../../jscaip/Player';
 import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { Table } from '../../../jscaip/TableUtils';

@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { BoardValue } from '../../../../jscaip/AI/BoardValue';
 import { GameNode } from '../../../../jscaip/AI/GameNode';
 import { HeuristicBounds } from '../../../../jscaip/AI/Heuristic';

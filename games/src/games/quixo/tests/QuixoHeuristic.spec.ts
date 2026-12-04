@@ -1,5 +1,4 @@
 /* eslint-disable max-lines-per-function */
-
 import { PlayerOrNone } from '../../../jscaip/Player';
 import { Table } from '../../../jscaip/TableUtils';
 import { QuixoHeuristic } from '../QuixoHeuristic';
