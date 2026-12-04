@@ -8,7 +8,7 @@ import (
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/handler"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -19,7 +19,7 @@ func TestSubscribeToLobbyShouldSubscribe(t *testing.T) {
 
 	// Given an established connection
 	c := EstablishWebSocketConnection(t, "foo")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	// When subscribing to lobby
 	sendRawMessage(t, c, `["SubscribeLobby"]`)
@@ -62,7 +62,7 @@ func TestSubscribeToLobbyWithMessagesAndConfigRooms(t *testing.T) {
 
 	// Given an established connection to a server with a config room and a lobby message
 	c := EstablishWebSocketConnection(t, "bar")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	// When subscribing to the lobby
 	sendRawMessage(t, c, `["SubscribeLobby"]`)
@@ -80,7 +80,7 @@ func TestHandleCreateGameEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -89,14 +89,14 @@ func TestHandleCreateGameEdgeCases(t *testing.T) {
 	t.Run("AlreadyInGame", func(t *testing.T) {
 		uid := "user_already_in_game"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		fakeStore.SetCurrentGameForTest(uid, &model.CurrentGame{
 			GameID: model.GameID(1000),
 			Role:   model.UserRoleCreator,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["Create",{"gameName":"test"}]`))
+		err := writeText(t, c, []byte(`["Create",{"gameName":"test"}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"already-subscribed"}]`, string(msg), "expected already-subscribed error")
@@ -109,7 +109,7 @@ func TestLobbyUserCannotSendMove(t *testing.T) {
 	defer stopServer()
 
 	c := EstablishWebSocketConnection(t, "malicious")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	sendRawMessage(t, c, `["SubscribeLobby"]`)
 	// When they send a move
