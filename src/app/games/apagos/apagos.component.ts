@@ -1,8 +1,7 @@
 import { NgClass } from '@angular/common';
-import { Component, computed, signal, Signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal, Signal, WritableSignal } from '@angular/core';
 
-import { Player, PlayerOrNone } from '@everyboard/games';
-import { PlayerMap } from '@everyboard/games';
+import { Player, PlayerMap } from '@everyboard/games';
 import { ApagosFailure } from '@everyboard/games/apagos';
 import { ApagosFullBoardHeuristic } from '@everyboard/games/apagos';
 import { ApagosMove } from '@everyboard/games/apagos';
@@ -23,7 +22,7 @@ interface PieceInfo {
 }
 
 interface SquareInfo {
-    square: ApagosSquare;
+    capacity: number;
     blockTransform: string;
     canDisplayArrow: PlayerMap<boolean>;
     arrowClasses: PlayerMap<string[]>;
@@ -89,7 +88,7 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
     protected readonly viewInfos: Signal<ReadonlyArray<SquareInfo>> = computed(() => {
         return this.board().map((square: ApagosSquare, index: number) => {
             return {
-                square,
+                capacity: square.getCapacity(),
                 blockTransform: this.getBlockTransform(index),
                 canDisplayArrow: PlayerMap.ofValues(
                     this.canDisplayArrow(index, Player.ZERO),
@@ -99,7 +98,7 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
                     this.getArrowClasses(Player.ZERO),
                     this.getArrowClasses(Player.ONE),
                 ),
-                pieceInfos: ArrayUtils.range(square.count(PlayerOrNone.NONE)).map((i: number) => {
+                pieceInfos: ArrayUtils.range(square.getCapacity()).map((i: number) => {
                     return {
                         transform: this.getCircleTransform(i, square),
                         classes: this.getPieceClasses(index, i, square),
@@ -217,7 +216,7 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
         if (player === Player.ZERO) {
             return nbPiecePlayer - 1;
         } else {
-            const totalPieces: number = square.count(PlayerOrNone.NONE);
+            const totalPieces: number = square.getCapacity();
             return totalPieces - nbPiecePlayer;
         }
     }
@@ -261,10 +260,10 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
     private getCircleTransform(i: number, square: ApagosSquare): string {
         const x: number = this.SPACE_SIZE / 2;
         const y: number = this.SPACE_SIZE / 2;
-        if (square.count(PlayerOrNone.NONE) === 1) {
+        if (square.getCapacity() === 1) {
             return this.getSVGTranslation(x, y);
         }
-        const nbCircle: number = square.count(PlayerOrNone.NONE);
+        const nbCircle: number = square.getCapacity();
         const angle: number = (i * 2 * Math.PI / nbCircle) - (Math.PI / 2);
         const radius: number = this.SPACE_SIZE * 0.30;
         const deltaX: number = radius * Math.cos(angle);
@@ -328,7 +327,7 @@ export class ApagosComponent extends GameComponent<ApagosRules, ApagosMove, Apag
                 else one++;
             }
         }
-        const neutral: number = square.count(PlayerOrNone.NONE) - (one + zero);
+        const neutral: number = square.getCapacity() - (one + zero);
         const pieceColor: string = this.getPieceColor(i, zero, neutral);
         if (pieceColor !== '') {
             classes.push(pieceColor);
