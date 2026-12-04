@@ -217,11 +217,12 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
                 coord,
                 id: `capturable-${ coord.x }-${ coord.y }-${ coord.z }`,
                 radius,
-                transform: this.getSVGTranslation(this.getPieceCx(coord.x, coord.z),
-                                                  this.getPieceCy(coord.y, coord.z)),
+                transform: this.getSVGTranslation(
+                    this.getPieceCx(coord.x, coord.z),
+                    this.getPieceCy(coord.y, coord.z),
+                ),
             };
-        }),
-    );
+        }));
 
     public constructor() {
         super('Pylos');
@@ -315,9 +316,10 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
         return MGPValidation.SUCCESS;
     }
 
-    private async onCaptureClick(clickedCoord: PylosCoord,
-                                 moveAttempt: PylosCapturingMoveAttempt): Promise<MGPValidation>
-    {
+    private async onCaptureClick(
+        clickedCoord: PylosCoord,
+        moveAttempt: PylosCapturingMoveAttempt,
+    ): Promise<MGPValidation> {
         const captureIndex: number = moveAttempt.captures.findIndex(
             (capture: PylosCoord) => capture.equals(clickedCoord),
         );
