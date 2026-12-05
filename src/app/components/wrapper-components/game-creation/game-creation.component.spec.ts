@@ -310,7 +310,7 @@ describe('GameCreationComponent', () => {
         });
 
         describe('Chosing Opponent', () => {
-            it('should keep the bot account name as the selection key and show its display name', fakeAsync(async() => {
+            it('should select the bot account and show the bot display name', fakeAsync(async() => {
                 // Given a creator and a bot candidate with a different display name
                 await awaitComponentInitialization();
                 const botCandidate: MinimalUser = { ...candidate, isBot: true };
@@ -319,16 +319,17 @@ describe('GameCreationComponent', () => {
                     parameters: { version: 1 },
                 };
                 configRoomService.mockCandidateJoined(botCandidate, 0, botIdentifier);
+                spyOn(configRoomService, 'selectOpponent');
 
-                // When the creator selects the bot
+                // When the creator selects the bot and the server confirms the selection
                 await clickElement('#presenceOf_' + botCandidate.name);
                 await receiveConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitial(defaultConfig),
                     chosenOpponent: { user: botCandidate, elo: 0, botIdentifier },
                 });
 
-                // Then the account name remains the selection key and the bot display name is presented
-                expect(component.configFormGroup.get('chosenOpponent')?.value).toBe(botCandidate.name);
+                // Then the selection request identifies the bot account and the UI shows the bot display name
+                expect(configRoomService.selectOpponent).toHaveBeenCalledOnceWith(botCandidate);
                 expectElementToExist('#selected_' + botCandidate.name);
                 const firstPlayerButton: HTMLElement = findElement('#firstPlayerOpponent').nativeElement;
                 expect(firstPlayerButton.textContent).toEqual(`${ botIdentifier.displayName } starts`);
