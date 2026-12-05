@@ -9,10 +9,11 @@ import { GoMove } from '@everyboard/games/families/go';
 import { GoPhase } from '@everyboard/games/families/go';
 import { GoPiece } from '@everyboard/games/families/go';
 import { GoState } from '@everyboard/games/families/go';
-import { RectangularGoConfig, AbstractRectangularGoRules } from '@everyboard/games/families/go';
+import { RectangularGoConfig } from '@everyboard/games/families/go';
+import { AbstractRectangularGoRules } from '@everyboard/games/families/go';
 import { GoHeuristic } from '@everyboard/games/go';
 import { GoMoveGenerator } from '@everyboard/games/go';
-import { MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
+import { MGPOptional, MGPValidation, Set, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../../components/game-components/game-component/ClickHandler';
@@ -21,20 +22,20 @@ import { GobanGameComponent } from '../../../components/game-components/goban-ga
 import { GoSubBoardHelper } from './GoSubBoardHelper';
 
 
-export abstract class AbstractRectangularGoComponent
-    extends GobanGameComponent<AbstractRectangularGoRules,
-                               GoMove,
-                               GoState,
-                               GoPiece,
-                               RectangularGoConfig,
-                               GoLegalityInformation>
-{
+export abstract class AbstractRectangularGoComponent extends GobanGameComponent<
+    AbstractRectangularGoRules,
+    GoMove,
+    GoState,
+    GoPiece,
+    RectangularGoConfig,
+    GoLegalityInformation
+> {
 
     protected ko: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
 
     public last: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
 
-    public captures: WritableSignal<Coord[]> = signal([]);
+    public captures: WritableSignal<Set<Coord>> = signal(new Set());
 
     public displayedZooms: WritableSignal<number> = signal(1);
 
@@ -100,7 +101,7 @@ export abstract class AbstractRectangularGoComponent
     }
 
     public override hideLastMove(): void {
-        this.captures.set([]);
+        this.captures.set(new Set());
         this.last.set(MGPOptional.empty());
     }
 
@@ -159,7 +160,7 @@ export abstract class AbstractRectangularGoComponent
                 }
             }
         }
-        this.captures.set(captures);
+        this.captures.set(new Set(captures));
     }
 
     public override async pass(): Promise<MGPValidation> {
@@ -167,8 +168,10 @@ export abstract class AbstractRectangularGoComponent
         if (phase.isPlaying() || phase.isPassed()) {
             return this.onClick(GoMove.PASS.coord);
         }
-        Utils.assert(phase.isCounting() || phase.isAccept(),
-                     'GoComponent: pass() must be called only in playing, passed, counting, or accept phases');
+        Utils.assert(
+            phase.isCounting() || phase.isAccept(),
+            'GoComponent: pass() must be called only in playing, passed, counting, or accept phases',
+        );
         return this.onClick(GoMove.ACCEPT.coord);
     }
 

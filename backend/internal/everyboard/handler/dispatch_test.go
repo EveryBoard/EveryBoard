@@ -13,7 +13,7 @@ import (
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/store"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"gorm.io/driver/sqlite"
 )
 

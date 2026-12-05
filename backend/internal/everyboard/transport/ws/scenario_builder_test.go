@@ -1,11 +1,13 @@
 package ws
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -14,7 +16,7 @@ import (
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/handler"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 func encodeID(t *testing.T, id model.GameID) string {
@@ -30,103 +32,96 @@ func tokenForUser(uid string) string {
 	return fmt.Sprintf("Authorization, %s.%s.", b64("{}"), b64(fmt.Sprintf(`{"sub":"%s"}`, uid)))
 }
 
-func dialWebSocket(url string, headers http.Header) (*websocket.Conn, int, error) {
-	connection, response, err := websocket.DefaultDialer.Dial(url, headers)
-	statusCode := 0
-	if response != nil {
-		statusCode = response.StatusCode
-		if response.Body != nil {
-			_ = response.Body.Close()
+func dialWebSocket(t *testing.T, url string, headers http.Header) (*websocket.Conn, int, error) {
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	var subprotocols []string
+	if protocols := headers.Get("Sec-WebSocket-Protocol"); protocols != "" {
+		for protocol := range strings.SplitSeq(protocols, ",") {
+			subprotocols = append(subprotocols, strings.TrimSpace(protocol))
 		}
 	}
-	return connection, statusCode, err
+	connection, response, err := websocket.Dial(ctx, url, &websocket.DialOptions{
+		HTTPHeader:   headers,
+		Subprotocols: subprotocols,
+	})
+	if response == nil {
+		return connection, 0, err
+	}
+	if response.Body != nil {
+		_ = response.Body.Close()
+	}
+	return connection, response.StatusCode, err
+}
+
+func writeText(t *testing.T, c *websocket.Conn, data []byte) error {
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	return c.Write(ctx, websocket.MessageText, data)
 }
 
 func EstablishWebSocketConnection(t *testing.T, uid string) *websocket.Conn {
 	headers := http.Header{}
 	headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-	c, statusCode, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+	c, statusCode, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 	require.NoError(t, err, "Dial failed")
 
 	require.Equal(t, http.StatusSwitchingProtocols, statusCode, "expected websocket upgrade")
 
 	// We should always receive a first message (about our current game)
-	_, _, err = c.ReadMessage()
-	require.NoError(t, err, "failed to read message")
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	_, _, err = c.Read(ctx)
+	require.NoError(t, err, "failed to read initial state")
 
 	return c
 }
 
 func sendRawMessage(t *testing.T, c *websocket.Conn, message string) {
-	err := c.WriteMessage(websocket.TextMessage, []byte(message))
+	err := writeText(t, c, []byte(message))
 	require.NoError(t, err, "WriteMessage failed")
 	// Wait a bit to make sure the message was correctly sent and processed
 	time.Sleep(100 * time.Millisecond)
 }
 
 func readMessage[T any](t *testing.T, c *websocket.Conn, tag string, name string) T {
-	done := make(chan struct{})
-	var msgType int
-	var msg []byte
-	var err error
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	msgType, msg, err := c.Read(ctx)
+	require.NoError(t, err, "failed to read message with tag %s", tag)
+	require.Equal(t, websocket.MessageText, msgType, "invalid message type")
 
-	go func() {
-		msgType, msg, err = c.ReadMessage()
-		close(done)
-	}()
-	select {
-	case <-time.After(1 * time.Second):
-		require.FailNowf(t, "timeout", "no message received within 1 second while waiting for message with tag %s", tag)
-	case <-done:
-		require.NoError(t, err, "failed to read message with tag %s", tag)
+	var data []any
+	err = json.Unmarshal(msg, &data)
+	require.NoError(t, err, "failed to unmarshal")
 
-		require.NotEqual(t, -1, msgType, "invalid message type")
+	require.GreaterOrEqual(t, len(data), 2, "message should include tag and payload")
 
-		var data []any
-		err = json.Unmarshal(msg, &data)
-		require.NoError(t, err, "failed to unmarshal")
+	gotTag, ok := data[0].(string)
+	require.True(t, ok, "message tag should be a string")
+	require.Equal(t, tag, gotTag, "invalid message tag")
 
-		require.GreaterOrEqual(t, len(data), 2, "message should include tag and payload")
+	obj, ok := data[1].(map[string]any)
+	require.True(t, ok, "message payload should be an object")
 
-		gotTag, ok := data[0].(string)
-		require.True(t, ok, "message tag should be a string")
-		require.Equal(t, tag, gotTag, "invalid message tag")
+	val, ok := obj[name].(T)
+	require.True(t, ok, "message payload should contain %s", name)
 
-		obj, ok := data[1].(map[string]any)
-		require.True(t, ok, "message payload should be an object")
-
-		val, ok := obj[name].(T)
-		require.True(t, ok, "message payload should contain %s", name)
-
-		return val
-	}
-	var zero T
-	return zero
+	return val
 }
 
 // Wait one second for a message, fail the test if nothing is received
 func expectMessage(t *testing.T, c *websocket.Conn, expected string) {
 	t.Helper()
 	log.Printf("EXPECTED: %s", expected)
-	done := make(chan struct{})
-	var msgType int
-	var msg []byte
-	var err error
-
-	go func() {
-		msgType, msg, err = c.ReadMessage()
-		close(done)
-	}()
-
-	select {
-	case <-time.After(1 * time.Second):
-		require.FailNowf(t, "timeout", "no message received within 1 second while waiting for %s", expected)
-	case <-done:
-		require.NoError(t, err, "failed to read expected message %s", expected)
-		require.Equal(t, expected, string(msg), "invalid message")
-		require.NotEqual(t, -1, msgType, "invalid message type")
-		log.Printf("GOT:      %s", expected)
-	}
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	msgType, msg, err := c.Read(ctx)
+	require.NoError(t, err, "failed to read expected message %s", expected)
+	require.Equal(t, expected, string(msg), "invalid message")
+	require.Equal(t, websocket.MessageText, msgType, "invalid message type")
+	log.Printf("GOT:      %s", expected)
 }
 
 func toJSON(t *testing.T, v any) string {
@@ -178,7 +173,7 @@ func NewScenarioBuilder(t *testing.T) ScenarioBuilder {
 func (sb ScenarioBuilder) Cleanup() {
 	sb.cleanupOnce.Do(func() {
 		for _, conn := range sb.connections {
-			_ = conn.Close()
+			_ = conn.CloseNow()
 		}
 		for _, f := range sb.cleanupFunctions {
 			f()
@@ -632,8 +627,10 @@ func (sb ScenarioBuilder) AcceptRematch(userId string) model.GameID {
 }
 
 func readWithTimeout(t *testing.T, c *websocket.Conn) []byte {
-	require.NoError(t, c.SetReadDeadline(time.Now().Add(2*time.Second)))
-	_, msg, err := c.ReadMessage()
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	_, msg, err := c.Read(ctx)
 	if err != nil {
 		t.Logf("ReadMessage failed (might be expected): %v", err)
 		return nil
