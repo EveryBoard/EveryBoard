@@ -1,4 +1,4 @@
-import { JSONPrimitive, MGPValidation, Set, Utils } from '@everyboard/lib';
+import { JSONPrimitive, MGPOptional, MGPValidation, Set, Utils } from '@everyboard/lib';
 
 import { ConfigLine } from './ConfigLine';
 import { DefaultConfigDescription, EmptyRulesConfig, NamedRulesConfig, RulesConfig } from './RulesConfig';
@@ -77,6 +77,19 @@ export class RulesConfigDescription<R extends RulesConfig = EmptyRulesConfig> {
 
     public isValid(field: string, value: JSONPrimitive): boolean {
         return this.getFieldValidity(field, value).isSuccess();
+    }
+
+    public mustDisplay(field: string, config: MGPOptional<RulesConfig>): boolean {
+        if (config.isAbsent()) {
+            return true; // TODO: or what should it do though ?
+        }
+        const configLine: ConfigLine | null = this.defaultConfigDescription.config[field];
+        if (configLine == null) {
+            // this does not match an element from the config, it is invalid
+            return true; // BUT WHAT LA BASE THOUGH ?
+        } else {
+            return configLine.mustDisplay(config.get());
+        }
     }
 
     public getValidityError(field: string, value: JSONPrimitive): string {

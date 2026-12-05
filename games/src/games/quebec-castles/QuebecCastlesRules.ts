@@ -55,7 +55,7 @@ export class QuebecCastlesFailure {
 
 }
 
-export type DropMode = 'AUTO' | 'PIECE_BY_PIECE' | 'BY_BATCH'
+export type DropMode = 'AUTO' | 'PIECE_BY_PIECE' | 'BY_BATCH';
 
 export const DropModes: Record<DropMode, Localized> = {
     'AUTO': () => $localize`Automatic`,
