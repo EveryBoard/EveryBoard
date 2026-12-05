@@ -36,7 +36,7 @@ func TestSetCurrentGame(t *testing.T) {
 		GameID:   42,
 		GameName: gameName,
 		User:     user,
-		Creator:  user,
+		Creator:  model.PlayerInfo{User: user},
 		Opponent: nil,
 		Role:     role,
 	}
@@ -47,7 +47,7 @@ func TestSetCurrentGame(t *testing.T) {
 	require.NoError(t, err, "error when getting current game")
 	require.NotNil(t, currentGame, "invalid current game in db")
 	assert.Equal(t, user, currentGame.User, "invalid current-game user in db")
-	assert.Equal(t, user, currentGame.Creator, "invalid current-game creator in db")
+	assert.Equal(t, user, currentGame.Creator.User, "invalid current-game creator in db")
 	assert.Equal(t, model.GameID(42), currentGame.GameID, "invalid current game in db")
 	assert.Equal(t, gameName, currentGame.GameName, "invalid current game in db")
 	assert.Nil(t, currentGame.Opponent, "invalid current game in db")
@@ -66,7 +66,7 @@ func TestUpdateCurrentGame(t *testing.T) {
 		GameID:   42,
 		User:     user,
 		GameName: gameName,
-		Creator:  user,
+		Creator:  model.PlayerInfo{User: user},
 		Opponent: nil,
 		Role:     role,
 	}
@@ -75,7 +75,7 @@ func TestUpdateCurrentGame(t *testing.T) {
 
 	// When updating the current game
 	opponent := model.MinimalUser{ID: "bar", Name: "bar", IsBot: false}
-	currentGame.Opponent = &opponent
+	currentGame.Opponent = &model.PlayerInfo{User: opponent}
 	err = store.UpdateCurrentGame(user, currentGame)
 	require.NoError(t, err, "error when updating current game")
 
@@ -86,7 +86,7 @@ func TestUpdateCurrentGame(t *testing.T) {
 	assert.Equal(t, model.GameID(42), currentGame.GameID, "invalid current game in db")
 	assert.Equal(t, gameName, currentGame.GameName, "invalid current game in db")
 	require.NotNil(t, currentGame.Opponent, "invalid current game in db")
-	assert.Equal(t, opponent, *currentGame.Opponent, "invalid current-game opponent in db")
+	assert.Equal(t, opponent, currentGame.Opponent.User, "invalid current-game opponent in db")
 	assert.Equal(t, role, currentGame.Role, "invalid current game in db")
 }
 
@@ -102,8 +102,8 @@ func TestClearCurrentGameOpponent(t *testing.T) {
 		GameID:   42,
 		User:     user,
 		GameName: gameName,
-		Creator:  user,
-		Opponent: &opponent,
+		Creator:  model.PlayerInfo{User: user},
+		Opponent: &model.PlayerInfo{User: opponent},
 		Role:     role,
 	}
 	err = store.SetCurrentGame(currentGame)
@@ -121,17 +121,109 @@ func TestClearCurrentGameOpponent(t *testing.T) {
 	assert.Nil(t, currentGame.Opponent, "current game opponent should have been cleared")
 }
 
+func TestUpdateCurrentGameBotIdentifiers(t *testing.T) {
+	// Given a current game without bot identifiers
+	store, err := InitDatabase(sqlite.Open(":memory:"))
+	require.NoError(t, err, "cannot initialize db")
+	creator := model.MinimalUser{ID: "creator", Name: "creator", IsBot: true}
+	opponent := model.MinimalUser{ID: "opponent", Name: "opponent", IsBot: true}
+	currentGame := &model.CurrentGame{
+		GameID:   42,
+		User:     creator,
+		GameName: "Go",
+		Creator:  model.PlayerInfo{User: creator},
+		Opponent: nil,
+		Role:     model.UserRoleCreator,
+	}
+	require.NoError(t, store.SetCurrentGame(currentGame), "cannot set current game")
+	creatorBotIdentifier := &model.BotIdentifier{DisplayName: "Creator bot", Parameters: []byte(`{}`)}
+	opponentBotIdentifier := &model.BotIdentifier{DisplayName: "Opponent bot", Parameters: []byte(`{}`)}
+	currentGame.Creator.BotIdentifier = creatorBotIdentifier
+	currentGame.Creator.Elo = 1200
+	currentGame.Opponent = &model.PlayerInfo{User: opponent, Elo: 1300, BotIdentifier: opponentBotIdentifier}
+
+	// When adding bot identifiers to the current game
+	require.NoError(t, store.UpdateCurrentGame(creator, currentGame), "cannot update current game")
+	persistedCurrentGame, err := store.GetCurrentGame(creator)
+	require.NoError(t, err, "cannot retrieve current game")
+	require.NotNil(t, persistedCurrentGame)
+
+	// Then both players' information should be persisted
+	assert.Equal(t, currentGame.Creator, persistedCurrentGame.Creator)
+	assert.Equal(t, currentGame.Opponent, persistedCurrentGame.Opponent)
+}
+
+func TestClearCurrentGameOpponentBotIdentifier(t *testing.T) {
+	// Given a current game with a bot opponent
+	store, err := InitDatabase(sqlite.Open(":memory:"))
+	require.NoError(t, err, "cannot initialize db")
+	creator := model.MinimalUser{ID: "creator", Name: "creator"}
+	opponent := model.MinimalUser{ID: "opponent", Name: "opponent", IsBot: true}
+	currentGame := &model.CurrentGame{
+		GameID:   42,
+		User:     creator,
+		GameName: "Go",
+		Creator:  model.PlayerInfo{User: creator},
+		Opponent: &model.PlayerInfo{User: opponent, BotIdentifier: &model.BotIdentifier{DisplayName: "Opponent bot", Parameters: []byte(`{}`)}},
+		Role:     model.UserRoleCreator,
+	}
+	require.NoError(t, store.SetCurrentGame(currentGame), "cannot set current game")
+
+	// When removing the opponent
+	currentGame.Opponent = nil
+	require.NoError(t, store.UpdateCurrentGame(creator, currentGame), "cannot clear current game opponent")
+	persistedCurrentGame, err := store.GetCurrentGame(creator)
+	require.NoError(t, err, "cannot retrieve updated current game")
+	require.NotNil(t, persistedCurrentGame)
+
+	// Then its identifier should be cleared too
+	assert.Nil(t, persistedCurrentGame.Opponent)
+}
+
+func TestPostgresUpdateCurrentGamePersistsBotIdentifiers(t *testing.T) {
+	// Given a PostgreSQL database with a current game
+	database := postgresTestStore(t)
+	creator := model.MinimalUser{ID: "creator", Name: "creator", IsBot: true}
+	opponent := model.MinimalUser{ID: "opponent", Name: "opponent", IsBot: true}
+	configRoom, err := database.CreateConfigRoom(creator, "Go", nil)
+	require.NoError(t, err, "cannot create config room")
+	currentGame := &model.CurrentGame{
+		User:     creator,
+		GameID:   configRoom.ID,
+		GameName: configRoom.GameName,
+		Creator:  model.PlayerInfo{User: creator},
+		Opponent: nil,
+		Role:     model.UserRoleCreator,
+	}
+	require.NoError(t, database.SetCurrentGame(currentGame), "cannot set current game")
+	creatorBotIdentifier := &model.BotIdentifier{DisplayName: "Creator bot", Parameters: []byte(`{}`)}
+	opponentBotIdentifier := &model.BotIdentifier{DisplayName: "Opponent bot", Parameters: []byte(`{}`)}
+	currentGame.Creator.BotIdentifier = creatorBotIdentifier
+	currentGame.Opponent = &model.PlayerInfo{User: opponent}
+	currentGame.Opponent.BotIdentifier = opponentBotIdentifier
+
+	// When updating the current game with bot identifiers
+	require.NoError(t, database.UpdateCurrentGame(creator, currentGame), "cannot update current game")
+	persistedCurrentGame, err := database.GetCurrentGame(creator)
+	require.NoError(t, err, "cannot retrieve current game")
+	require.NotNil(t, persistedCurrentGame)
+
+	// Then PostgreSQL should persist and restore both identifiers
+	assert.Equal(t, creatorBotIdentifier, persistedCurrentGame.Creator.BotIdentifier)
+	assert.Equal(t, opponentBotIdentifier, persistedCurrentGame.Opponent.BotIdentifier)
+}
+
 func TestCurrentGameUserWithSameIDButDifferentMetadata(t *testing.T) {
 	// Given a current game for a user
 	store, err := InitDatabase(sqlite.Open(":memory:"))
 	require.NoError(t, err, "cannot initialize db")
 	user := model.MinimalUser{ID: "foo", Name: "foo"}
-	first := &model.CurrentGame{User: user, GameID: 42, Creator: user}
+	first := &model.CurrentGame{User: user, GameID: 42, Creator: model.PlayerInfo{User: user}}
 	require.NoError(t, store.SetCurrentGame(first), "error when setting current game")
 
 	// When setting another current game for the same user with different metadata
 	changedUser := model.MinimalUser{ID: user.ID, Name: "renamed", IsBot: false}
-	second := &model.CurrentGame{User: changedUser, GameID: 43, Creator: changedUser}
+	second := &model.CurrentGame{User: changedUser, GameID: 43, Creator: model.PlayerInfo{User: changedUser}}
 	err = store.SetCurrentGame(second)
 
 	// Then it should fail because the user is already subscribed
@@ -149,7 +241,7 @@ func TestRemoveCurrentGame(t *testing.T) {
 		GameID:   42,
 		User:     user,
 		GameName: gameName,
-		Creator:  user,
+		Creator:  model.PlayerInfo{User: user},
 		Opponent: nil,
 		Role:     role,
 	}
@@ -176,7 +268,7 @@ func TestApplyToObservers(t *testing.T) {
 		GameID:   42,
 		User:     user1,
 		GameName: "Go",
-		Creator:  user1,
+		Creator:  model.PlayerInfo{User: user1},
 		Opponent: nil,
 		Role:     model.UserRoleObserver,
 	}
@@ -187,7 +279,7 @@ func TestApplyToObservers(t *testing.T) {
 		GameID:   42,
 		User:     user2,
 		GameName: "Go",
-		Creator:  user1,
+		Creator:  model.PlayerInfo{User: user1},
 		Opponent: nil,
 		Role:     model.UserRoleObserver,
 	}
@@ -237,7 +329,7 @@ func TestCreateGame_RaceCondition(t *testing.T) {
 				// Small delay to increase overlapping
 				time.Sleep(10 * time.Millisecond)
 
-				cr, err := s.CreateConfigRoom(user, gameName)
+				cr, err := s.CreateConfigRoom(user, gameName, nil)
 				if err != nil {
 					return err
 				}
@@ -246,7 +338,7 @@ func TestCreateGame_RaceCondition(t *testing.T) {
 					User:     user,
 					GameID:   cr.ID,
 					GameName: gameName,
-					Creator:  user,
+					Creator:  model.PlayerInfo{User: user},
 					Role:     model.UserRoleCreator,
 				})
 			})

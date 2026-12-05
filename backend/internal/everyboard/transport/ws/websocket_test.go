@@ -83,6 +83,7 @@ func TestWebSocketRequest(t *testing.T) {
 }
 
 func TestWebSocketOrigin(t *testing.T) {
+	// Given a WebSocket server configured with one allowed origin
 	const allowedOrigin = "https://everyboard.example"
 	subscriptions := session.NewSubscriptionManager[*websocket.Conn]()
 	connections := session.NewConnectionManager[*websocket.Conn]()
@@ -112,10 +113,12 @@ func TestWebSocketOrigin(t *testing.T) {
 			if test.origin != "" {
 				headers.Set("Origin", test.origin)
 			}
+			// When a client attempts to upgrade with this Origin header
 			c, status, err := dialWebSocket(t, server.URL, headers)
 			if c != nil {
 				defer func() { _ = c.CloseNow() }()
 			}
+			// Then the upgrade succeeds only for the allowed origin
 			require.Equal(t, test.status, status)
 			if test.status == http.StatusSwitchingProtocols {
 				require.NoError(t, err)
