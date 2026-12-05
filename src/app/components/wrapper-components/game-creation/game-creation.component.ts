@@ -253,8 +253,10 @@ export class GameCreationComponent extends BaseWrapperComponent implements OnIni
             };
         });
         this.viewInfo.chosenOpponent = configRoom.chosenOpponent?.user.name;
-        this.viewInfo.chosenOpponentDisplayName = configRoom.chosenOpponent == null ? undefined : getUserDisplayName(
-            configRoom.chosenOpponent.user, configRoom.chosenOpponent.botIdentifier);
+        this.viewInfo.chosenOpponentDisplayName =
+            configRoom.chosenOpponent == null ?
+                undefined :
+                getUserDisplayName(configRoom.chosenOpponent.user, configRoom.chosenOpponent.botIdentifier);
         if (this.userIsCreator(configRoom)) {
             this.setDataForCreator(configRoom);
         } else {
