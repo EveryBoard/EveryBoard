@@ -293,9 +293,9 @@ func (s *FakeStore) ApplyToConfigRooms(action func(model.ConfigRoom) error) erro
 	return nil
 }
 
-func (s *FakeStore) AddCandidate(configRoom *model.ConfigRoom, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error {
-	s.Candidates[configRoom.ID] = append(s.Candidates[configRoom.ID], model.Candidate{
-		GameID:     configRoom.ID,
+func (s *FakeStore) AddCandidate(gameID model.GameID, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error {
+	s.Candidates[gameID] = append(s.Candidates[gameID], model.Candidate{
+		GameID:     gameID,
 		PlayerInfo: model.PlayerInfo{User: user, Elo: elo, BotIdentifier: botIdentifier},
 	})
 	return nil

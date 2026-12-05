@@ -10,6 +10,32 @@ import (
 	"gorm.io/gorm"
 )
 
+func TestMigrateCurrentGamePreservesPlayerInfo(t *testing.T) {
+	store, err := InitDatabase(sqlite.Open(":memory:"))
+	require.NoError(t, err)
+	db := store.DB()
+	require.NoError(t, db.Exec("ALTER TABLE current_games DROP COLUMN creator_elo").Error)
+	require.NoError(t, db.Exec("ALTER TABLE current_games DROP COLUMN opponent_elo").Error)
+	require.NoError(t, db.Exec(`INSERT INTO current_games
+		(user_id, user_name, user_is_bot, game_id, game_name, creator_id, creator_name, creator_is_bot,
+		 creator_bot_identifier, opponent_id, opponent_name, opponent_is_bot, role)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		"bot", "Bot", true, 42, "Go", "bot", "Bot", true,
+		`{"displayName":"Go bot","parameters":null}`, "opponent", "Opponent", false, model.UserRolePlayer).Error)
+
+	require.NoError(t, db.AutoMigrate(&model.CurrentGame{}))
+	currentGame, err := store.GetCurrentGame(model.MinimalUser{ID: "bot"})
+	require.NoError(t, err)
+	require.NotNil(t, currentGame)
+	assert.Equal(t, model.PlayerInfo{
+		User:          model.MinimalUser{ID: "bot", Name: "Bot", IsBot: true},
+		BotIdentifier: &model.BotIdentifier{DisplayName: "Go bot", Parameters: []byte("null")},
+	}, currentGame.Creator)
+	assert.Equal(t, &model.PlayerInfo{
+		User: model.MinimalUser{ID: "opponent", Name: "Opponent"},
+	}, currentGame.Opponent)
+}
+
 type legacyCandidate struct {
 	ID       uint64 `gorm:"primaryKey"`
 	GameID   model.GameID
@@ -68,7 +94,7 @@ func testMigrateCandidatesRemovesLegacyColumns(t *testing.T, db *gorm.DB) {
 
 	store := &GORMStore{db: db}
 	err := store.AddCandidate(
-		&model.ConfigRoom{ID: 13},
+		13,
 		model.MinimalUser{ID: "bar", Name: "Bar"},
 		84,
 		nil,

@@ -29,7 +29,7 @@ func TestConfigRoomFlow(t *testing.T) {
 	assert.Equal(t, gameName, configRoom.GameName, "created config room is not as expected")
 
 	// Add a candidate
-	err = store.AddCandidate(configRoom, opponent, 42, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 42, nil)
 	require.NoError(t, err, "cannot add candidate")
 
 	// Select an opponent
@@ -151,7 +151,7 @@ func TestSelectOpponentUsesPersistedCandidateUser(t *testing.T) {
 	candidate := model.MinimalUser{ID: "candidate", Name: "Persisted name", IsBot: true}
 	configRoom, err := store.CreateConfigRoom(creator, "Go", nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, candidate, 42, nil)
+	err = store.AddCandidate(configRoom.ID, candidate, 42, nil)
 	require.NoError(t, err, "cannot add candidate")
 	clientOpponent := model.MinimalUser{ID: candidate.ID, Name: "Forged name", IsBot: false}
 
@@ -178,7 +178,7 @@ func TestRematchForCreator(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -211,7 +211,7 @@ func TestRematchForOpponent(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -271,7 +271,7 @@ func TestRematchPropagatesBotIdentifiers(t *testing.T) {
 			opponent := model.MinimalUser{ID: "opponent", Name: "opponent", IsBot: true}
 			configRoom, err := store.CreateConfigRoom(creator, "Go", creatorBotIdentifier)
 			require.NoError(t, err, "cannot create config room")
-			err = store.AddCandidate(configRoom, opponent, 0, opponentBotIdentifier)
+			err = store.AddCandidate(configRoom.ID, opponent, 0, opponentBotIdentifier)
 			require.NoError(t, err, "cannot add candidate")
 			err = store.SelectOpponent(configRoom, opponent)
 			require.NoError(t, err, "cannot select opponent")
@@ -346,9 +346,9 @@ func TestCandidatesFlow(t *testing.T) {
 	// Then it should work as expected
 	candidate1 := model.MinimalUser{ID: "bar", Name: "bar"}
 	candidate2 := model.MinimalUser{ID: "baz", Name: "baz"}
-	err = store.AddCandidate(configRoom, candidate1, 0, nil)
+	err = store.AddCandidate(configRoom.ID, candidate1, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
-	err = store.AddCandidate(configRoom, candidate2, 0, nil)
+	err = store.AddCandidate(configRoom.ID, candidate2, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 
 	expectCandidates := func(count int) {
@@ -377,7 +377,7 @@ func TestPostgresApplyToCandidatesShouldAllowQueriesInCallback(t *testing.T) {
 	require.NoError(t, err, "cannot create config room")
 	candidateElo, err := database.GetElo(configRoom.GameName, candidate)
 	require.NoError(t, err, "cannot create candidate Elo")
-	err = database.AddCandidate(configRoom, candidate, candidateElo.CurrentElo, nil)
+	err = database.AddCandidate(configRoom.ID, candidate, candidateElo.CurrentElo, nil)
 	require.NoError(t, err, "cannot add candidate")
 
 	// When querying the database from an ApplyToCandidates callback
@@ -406,7 +406,7 @@ func TestPostgresSelectOpponentPersistsBotIdentifier(t *testing.T) {
 	}
 	configRoom, err := database.CreateConfigRoom(creator, "Abalone", nil)
 	require.NoError(t, err, "cannot create config room")
-	err = database.AddCandidate(configRoom, candidate, 42, botIdentifier)
+	err = database.AddCandidate(configRoom.ID, candidate, 42, botIdentifier)
 	require.NoError(t, err, "cannot add candidate")
 
 	// When selecting the bot candidate

@@ -1,7 +1,6 @@
 import { FirestoreDocument } from '../dao/FirestoreDAO';
 
-import { BotIdentifier } from './BotIdentifier';
-import { MinimalUser } from './MinimalUser';
+import { PlayerInfo } from './PlayerInfo';
 
 export type UserRoleInPart = 'Player' | 'Observer' | 'Creator' | 'ChosenOpponent' | 'Candidate';
 
@@ -11,10 +10,8 @@ export type UserRoleInPart = 'Player' | 'Observer' | 'Creator' | 'ChosenOpponent
 export type CurrentGame = {
     id: string;
     gameName: string;
-    creator: MinimalUser;
-    creatorBotIdentifier: BotIdentifier | null;
-    opponent?: MinimalUser | null;
-    opponentBotIdentifier: BotIdentifier | null;
+    creator: PlayerInfo;
+    opponent: PlayerInfo | null;
     role: UserRoleInPart;
 };
 

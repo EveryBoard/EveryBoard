@@ -20,7 +20,7 @@ func TestDBGameFlow(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -89,7 +89,7 @@ func TestManyGameEvents(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -131,7 +131,7 @@ func TestGameCreationWithOpponentStarting(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -192,7 +192,7 @@ func TestGameCreationPropagatesBotIdentifiers(t *testing.T) {
 			opponent := model.MinimalUser{ID: "opponent", Name: "opponent", IsBot: true}
 			configRoom, err := store.CreateConfigRoom(creator, "Go", creatorBotIdentifier)
 			require.NoError(t, err, "cannot create config room")
-			err = store.AddCandidate(configRoom, opponent, 0, opponentBotIdentifier)
+			err = store.AddCandidate(configRoom.ID, opponent, 0, opponentBotIdentifier)
 			require.NoError(t, err, "cannot add candidate")
 			err = store.SelectOpponent(configRoom, opponent)
 			require.NoError(t, err, "cannot select opponent")
@@ -223,7 +223,7 @@ func TestGameCreationWithRandomFalseBoolean(t *testing.T) {
 	opponent := model.MinimalUser{ID: "bar", Name: "bar"}
 	configRoom, err := store.CreateConfigRoom(creator, gameName, nil)
 	require.NoError(t, err, "cannot create config room")
-	err = store.AddCandidate(configRoom, opponent, 0, nil)
+	err = store.AddCandidate(configRoom.ID, opponent, 0, nil)
 	require.NoError(t, err, "cannot add candidate")
 	err = store.SelectOpponent(configRoom, opponent)
 	require.NoError(t, err, "cannot select opponent")
@@ -290,7 +290,7 @@ func TestListGamesNewestFirst(t *testing.T) {
 	for _, beginning := range []int64{10, 20} {
 		configRoom, createErr := store.CreateConfigRoom(players[0], "P4", nil)
 		require.NoError(t, createErr, "cannot create config room")
-		require.NoError(t, store.AddCandidate(configRoom, players[1], 0, nil), "cannot add candidate")
+		require.NoError(t, store.AddCandidate(configRoom.ID, players[1], 0, nil), "cannot add candidate")
 		require.NoError(t, store.SelectOpponent(configRoom, players[1]), "cannot select opponent")
 		_, createErr = store.CreateGame(configRoom, beginning, true)
 		require.NoError(t, createErr, "cannot create game")

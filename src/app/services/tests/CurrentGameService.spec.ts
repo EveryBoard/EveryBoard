@@ -28,9 +28,8 @@ describe('CurrentGameService', () => {
 
     function buildCurrentGame(currentGame: Partial<CurrentGame>): CurrentGame {
         return {
-            creator: UserMocks.CREATOR_MINIMAL_USER,
-            creatorBotIdentifier: null,
-            opponentBotIdentifier: null,
+            creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+            opponent: null,
             id: '1234',
             gameName: 'P4',
             role: 'Player',

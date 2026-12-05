@@ -118,7 +118,7 @@ func TestHandleCreateGamePersistsBotIdentifier(t *testing.T) {
 		Parameters:  json.RawMessage(`{"version":1}`),
 	}
 
-	// When the bot creates a game and resends its identifier when subscribing
+	// When the bot creates a game and subscribes without redeclaring its identifier
 	err := h.handleCreateGame("P4", botIdentifier)
 	require.NoError(t, err, "bot should be allowed to create a game")
 	var persistedRooms []model.ConfigRoom
@@ -128,15 +128,24 @@ func TestHandleCreateGamePersistsBotIdentifier(t *testing.T) {
 	})
 	require.NoError(t, err, "cannot retrieve config rooms")
 	require.Len(t, persistedRooms, 1)
-	err = h.handleSubscribeConfigRoom(persistedRooms[0].ID, botIdentifier)
-	require.NoError(t, err, "bot creator should be allowed to subscribe with its identifier")
+	roomID := persistedRooms[0].ID
+	err = h.handleSubscribeConfigRoom(roomID, nil)
+	require.NoError(t, err, "bot creator should be allowed to subscribe without an identifier")
+
+	// An existing client can still send an identifier when subscribing.
+	h.subscriptions.Unsubscribe(h.connection)
+	err = h.handleSubscribeConfigRoom(roomID, &model.BotIdentifier{DisplayName: "Different bot"})
+	require.NoError(t, err, "bot creator should be allowed to subscribe with a redundant identifier")
 
 	// Then the creator bot identifier should be persisted
-	assert.Equal(t, botIdentifier, persistedRooms[0].Creator.BotIdentifier)
+	room, err := database.GetConfigRoom(roomID)
+	require.NoError(t, err, "cannot retrieve config room")
+	require.NotNil(t, room)
+	assert.Equal(t, botIdentifier, room.Creator.BotIdentifier)
 	currentGame, err := database.GetCurrentGame(bot)
 	require.NoError(t, err, "cannot retrieve bot current game")
 	require.NotNil(t, currentGame)
-	assert.Equal(t, botIdentifier, currentGame.CreatorBotIdentifier)
+	assert.Equal(t, botIdentifier, currentGame.Creator.BotIdentifier)
 }
 
 func TestHandleSubscribeConfigRoomPersistsBotIdentifier(t *testing.T) {
@@ -167,8 +176,7 @@ func TestHandleSubscribeConfigRoomPersistsBotIdentifier(t *testing.T) {
 	currentGame, err := database.GetCurrentGame(bot)
 	require.NoError(t, err, "cannot retrieve bot current game")
 	require.NotNil(t, currentGame)
-	assert.Nil(t, currentGame.CreatorBotIdentifier)
-	assert.Nil(t, currentGame.OpponentBotIdentifier)
+	assert.Nil(t, currentGame.Creator.BotIdentifier)
 }
 
 func TestHandleBotIdentifierValidation(t *testing.T) {
@@ -221,7 +229,9 @@ func TestHandleBotIdentifierValidation(t *testing.T) {
 
 			// When the user tries to create a game or subscribe to a config room
 			createErr := h.handleCreateGame("P4", test.botIdentifier)
-			subscribeErr := h.handleSubscribeConfigRoom(42, test.botIdentifier)
+			room, err := database.CreateConfigRoom(model.MinimalUser{ID: "creator", Name: "creator"}, "P4", nil)
+			require.NoError(t, err, "cannot create room for candidate subscription")
+			subscribeErr := h.handleSubscribeConfigRoom(room.ID, test.botIdentifier)
 
 			// Then the declaration should be rejected
 			assert.Equal(t, apperror.ErrorInvalidData, createErr)
@@ -236,7 +246,7 @@ func TestHandleBotIdentifierValidation(t *testing.T) {
 				return nil
 			})
 			require.NoError(t, err, "cannot retrieve config rooms")
-			assert.Zero(t, rooms)
+			assert.Equal(t, 1, rooms)
 		})
 	}
 }
@@ -264,7 +274,7 @@ func (f failingAddCandidateStore) Transaction(action func(store.Store) error) er
 }
 
 func (f failingAddCandidateStore) AddCandidate(
-	_ *model.ConfigRoom,
+	_ model.GameID,
 	_ model.MinimalUser,
 	_ float64,
 	_ *model.BotIdentifier,

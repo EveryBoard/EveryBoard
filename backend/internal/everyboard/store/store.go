@@ -14,7 +14,7 @@ type ConfigRoomStore interface {
 	FinishConfigRoom(configRoom *model.ConfigRoom) error
 	CreateRematch(configRoom *model.ConfigRoom, creator model.MinimalUser, game *model.Game) (*model.ConfigRoom, error)
 	ApplyToConfigRooms(action func(model.ConfigRoom) error) error
-	AddCandidate(configRoom *model.ConfigRoom, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error
+	AddCandidate(gameID model.GameID, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error
 	DeleteCandidate(configRoom *model.ConfigRoom, uid string) error
 	ApplyToCandidates(gameID model.GameID, action func(model.Candidate) error) error
 }

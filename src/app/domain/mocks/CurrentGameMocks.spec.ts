@@ -6,18 +6,14 @@ export class CurrentGameMocks {
     public static readonly CREATOR_WITHOUT_OPPONENT: CurrentGame = {
         id: 'configRoomId',
         gameName: 'P4',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
         opponent: null,
-        opponentBotIdentifier: null,
         role: 'Creator',
     };
     public static readonly CREATOR_WITH_OPPONENT: CurrentGame = {
         id: 'configRoomId',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
-        opponent: UserMocks.CANDIDATE_MINIMAL_USER,
-        opponentBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+        opponent: { user: UserMocks.CANDIDATE_MINIMAL_USER, elo: 0, botIdentifier: null },
         gameName: 'P4',
         role: 'Creator',
     };
@@ -25,53 +21,41 @@ export class CurrentGameMocks {
         id: 'configRoomId',
         role: 'Player',
         gameName: 'P4',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
-        opponent: UserMocks.OPPONENT_MINIMAL_USER,
-        opponentBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+        opponent: { user: UserMocks.OPPONENT_MINIMAL_USER, elo: 0, botIdentifier: null },
     };
     public static readonly CANDIDATE: CurrentGame = {
         id: 'configRoomId',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
         opponent: null,
-        opponentBotIdentifier: null,
         gameName: 'P4',
         role: 'Candidate',
     };
     public static readonly OTHER_CANDIDATE: CurrentGame = {
         id: 'other-config-room-id',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
         opponent: null,
-        opponentBotIdentifier: null,
         gameName: 'P4',
         role: 'Candidate',
     };
     public static readonly OBSERVER: CurrentGame = {
         id: 'configRoomId',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
-        opponent: UserMocks.CANDIDATE_MINIMAL_USER,
-        opponentBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+        opponent: { user: UserMocks.CANDIDATE_MINIMAL_USER, elo: 0, botIdentifier: null },
         gameName: 'Epaminondas',
         role: 'Observer',
     };
     public static readonly OTHER_OBSERVER: CurrentGame = {
         id: 'other-config-room-id',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
-        opponent: UserMocks.CANDIDATE_MINIMAL_USER,
-        opponentBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+        opponent: { user: UserMocks.CANDIDATE_MINIMAL_USER, elo: 0, botIdentifier: null },
         gameName: 'Epaminondas',
         role: 'Observer',
     };
     public static readonly CHOSEN_OPPONENT: CurrentGame = {
         id: 'configRoomId',
-        creator: UserMocks.CREATOR_MINIMAL_USER,
-        creatorBotIdentifier: null,
-        opponent: UserMocks.CREATOR_MINIMAL_USER,
-        opponentBotIdentifier: null,
+        creator: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
+        opponent: { user: UserMocks.CREATOR_MINIMAL_USER, elo: 0, botIdentifier: null },
         gameName: 'P4',
         role: 'ChosenOpponent',
     };

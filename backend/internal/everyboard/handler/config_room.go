@@ -10,15 +10,8 @@ import (
 
 func (h *Handler) handleSubscribeConfigRoom(gameID model.GameID, botIdentifier *model.BotIdentifier) error {
 	uid := h.user.ID
-	err := h.validateBotIdentifier(botIdentifier)
-	// Note: we require the creator to redeclare its bot identifier. But we
-	// don't actually check if it matches, as we will ignore the bot identifier
-	// declared here. The one that matters is the one declared at creation. The
-	// reasoning is that while we could check it again, there's no point in
-	// doing it; we already have the information. If the creator bot wants to
-	// lie now, it's okay because this lie will never be propagated.
-	if err != nil {
-		return err
+	if !h.user.IsBot && botIdentifier != nil {
+		return apperror.ErrorInvalidData
 	}
 
 	// Subscribe before the transaction so that addBroadcastToConfigRoom below includes this connection.
@@ -28,7 +21,7 @@ func (h *Handler) handleSubscribeConfigRoom(gameID model.GameID, botIdentifier *
 	}
 
 	var buf MsgBuffer
-	err = h.store.Transaction(func(store store.Store) error {
+	err := h.store.Transaction(func(store store.Store) error {
 		configRoom, err := store.GetConfigRoom(gameID)
 		if err != nil {
 			return err
@@ -45,11 +38,14 @@ func (h *Handler) handleSubscribeConfigRoom(gameID model.GameID, botIdentifier *
 			})
 
 			if uid != configRoom.Creator.User.ID {
+				if err := h.validateBotIdentifier(botIdentifier); err != nil {
+					return err
+				}
 				elo, err := store.GetElo(configRoom.GameName, h.user)
 				if err != nil {
 					return err
 				}
-				if err = store.AddCandidate(configRoom, h.user, elo.CurrentElo, botIdentifier); err != nil {
+				if err = store.AddCandidate(gameID, h.user, elo.CurrentElo, botIdentifier); err != nil {
 					return err
 				}
 				currentGame := model.NewCurrentGame(configRoom, model.UserRoleCandidate)

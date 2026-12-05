@@ -182,9 +182,9 @@ func (s *GORMStore) ApplyToConfigRooms(action func(model.ConfigRoom) error) erro
 	return wrapError("ApplyToConfigRooms", applyToQueryResult(s.db, result, action))
 }
 
-func (s *GORMStore) AddCandidate(configRoom *model.ConfigRoom, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error {
+func (s *GORMStore) AddCandidate(gameID model.GameID, user model.MinimalUser, elo float64, botIdentifier *model.BotIdentifier) error {
 	result := s.db.Create(&model.Candidate{
-		GameID:     configRoom.ID,
+		GameID:     gameID,
 		PlayerInfo: model.PlayerInfo{User: user, Elo: elo, BotIdentifier: botIdentifier},
 	})
 	return wrapError("AddCandidate", result.Error)

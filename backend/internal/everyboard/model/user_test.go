@@ -27,15 +27,13 @@ func TestMarshalCurrentGameWithoutOpponent(t *testing.T) {
 		// GameID is not part of the JSON
 		GameID: 42,
 
-		User:                  creator,
-		Creator:               creator,
-		CreatorBotIdentifier:  nil,
-		GameName:              "Go",
-		Opponent:              nil,
-		OpponentBotIdentifier: nil,
-		Role:                  UserRolePlayer,
+		User:     creator,
+		Creator:  PlayerInfo{User: creator},
+		GameName: "Go",
+		Opponent: nil,
+		Role:     UserRolePlayer,
 	}
-	json := `{"id":"JgaEB","gameName":"Go","creator":{"id":"foo","name":"foo"},"creatorBotIdentifier":null,"opponent":null,"opponentBotIdentifier":null,"role":"Player"}`
+	json := `{"id":"JgaEB","gameName":"Go","creator":{"user":{"id":"foo","name":"foo"},"elo":0,"botIdentifier":null},"opponent":null,"role":"Player"}`
 	ExpectMarshallingToWork(t, original, json)
 }
 
@@ -52,15 +50,13 @@ func TestMarshalCurrentGameWithOpponent(t *testing.T) {
 		// GameID is not part of the JSON
 		GameID: 42,
 
-		User:                  creator,
-		Creator:               creator,
-		CreatorBotIdentifier:  nil,
-		Opponent:              &opponent,
-		OpponentBotIdentifier: nil,
-		GameName:              "Go",
-		Role:                  UserRolePlayer,
+		User:     creator,
+		Creator:  PlayerInfo{User: creator},
+		Opponent: &PlayerInfo{User: opponent},
+		GameName: "Go",
+		Role:     UserRolePlayer,
 	}
-	json := `{"id":"JgaEB","gameName":"Go","creator":{"id":"foo","name":"foo"},"creatorBotIdentifier":null,"opponent":{"id":"bar","name":"bar"},"opponentBotIdentifier":null,"role":"Player"}`
+	json := `{"id":"JgaEB","gameName":"Go","creator":{"user":{"id":"foo","name":"foo"},"elo":0,"botIdentifier":null},"opponent":{"user":{"id":"bar","name":"bar"},"elo":0,"botIdentifier":null},"role":"Player"}`
 	ExpectMarshallingToWork(t, original, json)
 }
 
@@ -69,22 +65,16 @@ func TestMarshalCurrentGameWithBotIdentifiers(t *testing.T) {
 	creator := MinimalUser{ID: "foo", Name: "foo", IsBot: true}
 	opponent := MinimalUser{ID: "bar", Name: "bar", IsBot: true}
 	original := CurrentGame{
-		GameID:  42,
-		User:    creator,
-		Creator: creator,
-		CreatorBotIdentifier: &BotIdentifier{
-			DisplayName: "Creator bot",
-		},
-		Opponent: &opponent,
-		OpponentBotIdentifier: &BotIdentifier{
-			DisplayName: "Opponent bot",
-		},
+		GameID:   42,
+		User:     creator,
+		Creator:  PlayerInfo{User: creator, Elo: 1200, BotIdentifier: &BotIdentifier{DisplayName: "Creator bot"}},
+		Opponent: &PlayerInfo{User: opponent, Elo: 1300, BotIdentifier: &BotIdentifier{DisplayName: "Opponent bot"}},
 		GameName: "Go",
 		Role:     UserRolePlayer,
 	}
 
 	// When marshaling the current game
-	json := `{"id":"JgaEB","gameName":"Go","creator":{"id":"foo","name":"foo","isBot":true},"creatorBotIdentifier":{"displayName":"Creator bot","parameters":null},"opponent":{"id":"bar","name":"bar","isBot":true},"opponentBotIdentifier":{"displayName":"Opponent bot","parameters":null},"role":"Player"}`
+	json := `{"id":"JgaEB","gameName":"Go","creator":{"user":{"id":"foo","name":"foo","isBot":true},"elo":1200,"botIdentifier":{"displayName":"Creator bot","parameters":null}},"opponent":{"user":{"id":"bar","name":"bar","isBot":true},"elo":1300,"botIdentifier":{"displayName":"Opponent bot","parameters":null}},"role":"Player"}`
 
 	// Then both bot identifiers should be included
 	ExpectMarshallingToWork(t, original, json)
@@ -112,14 +102,11 @@ func TestNewCurrentGame(t *testing.T) {
 
 	assert.Equal(t, GameID(42), currentGame.GameID)
 	assert.Equal(t, "P4", currentGame.GameName)
-	assert.Equal(t, creator, currentGame.Creator)
-	assert.Equal(t, creatorBotIdentifier, currentGame.CreatorBotIdentifier)
-	assert.Equal(t, &opponent, currentGame.Opponent)
-	assert.Equal(t, opponentBotIdentifier, currentGame.OpponentBotIdentifier)
+	assert.Equal(t, configRoom.Creator, currentGame.Creator)
+	assert.Equal(t, configRoom.ChosenOpponent, currentGame.Opponent)
 	assert.Equal(t, UserRolePlayer, currentGame.Role)
 
 	configRoom.ChosenOpponent = nil
 	currentGame = NewCurrentGame(configRoom, UserRoleCreator)
 	assert.Nil(t, currentGame.Opponent)
-	assert.Nil(t, currentGame.OpponentBotIdentifier)
 }

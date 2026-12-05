@@ -160,7 +160,7 @@ describe('HeaderComponent', () => {
             // Then "<Game> against <Opponent>" should be displayed
             const currentGameLink: DebugElement = testUtils.findElement('#currentGameLink');
             const gameName: string = GameInfo.getByUrlName(currentGame.gameName).get().name;
-            const opponentName: string = Utils.getNonNullable(currentGame.opponent?.name);
+            const opponentName: string = Utils.getNonNullable(currentGame.opponent?.user.name);
             expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' against ' + opponentName);
         }));
 
@@ -180,7 +180,8 @@ describe('HeaderComponent', () => {
             // Then "<Game> against <Creator>" should be displayed
             const currentGameLink: DebugElement = testUtils.findElement('#currentGameLink');
             const gameName: string = GameInfo.getByUrlName(currentGame.gameName).get().name;
-            expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' against ' + currentGame.creator.name);
+            expect(currentGameLink.nativeElement.innerText)
+                .toEqual(gameName + ' against ' + currentGame.creator.user.name);
         }));
 
         it(`should display '<GameName> by <Creator>' when watching as observer`, fakeAsync(async() => {
@@ -199,7 +200,7 @@ describe('HeaderComponent', () => {
             // Then "<GameName> by <Creator>" should be displayed
             const currentGameLink: DebugElement = testUtils.findElement('#currentGameLink');
             const gameName: string = GameInfo.getByUrlName(currentGame.gameName).get().name;
-            expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' by ' + currentGame.creator.name);
+            expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' by ' + currentGame.creator.user.name);
         }));
 
         it(`should display '<GameName> by <Creator>' when watching as candidate without opponent`, fakeAsync(async() => {
@@ -219,7 +220,7 @@ describe('HeaderComponent', () => {
             const currentGameLink: DebugElement = testUtils.findElement('#currentGameLink');
             const gameName: string = GameInfo.getByUrlName(currentGame.gameName).get().name;
             expect(currentGame.opponent).toBeNull();
-            expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' by ' + currentGame.creator.name);
+            expect(currentGameLink.nativeElement.innerText).toEqual(gameName + ' by ' + currentGame.creator.user.name);
         }));
 
         it('should display an opponent bot identifier in the current game label', fakeAsync(async() => {
@@ -227,7 +228,10 @@ describe('HeaderComponent', () => {
             ConnectedUserServiceMock.setUser(UserMocks.CREATOR_AUTH_USER);
             const currentGame: CurrentGame = {
                 ...CurrentGameMocks.CREATOR_WITH_OPPONENT,
-                opponentBotIdentifier: { displayName: 'Perfect P4', parameters: {} },
+                opponent: {
+                    ...Utils.getNonNullable(CurrentGameMocks.CREATOR_WITH_OPPONENT.opponent),
+                    botIdentifier: { displayName: 'Perfect P4', parameters: {} },
+                },
             };
             CurrentGameServiceMock.setCurrentGame(MGPOptional.of(currentGame));
 
@@ -250,7 +254,10 @@ describe('HeaderComponent', () => {
             // When observing a game created by a bot
             const observedGame: CurrentGame = {
                 ...CurrentGameMocks.OBSERVER,
-                creatorBotIdentifier: { displayName: 'MCTS Epaminondas', parameters: {} },
+                creator: {
+                    ...CurrentGameMocks.OBSERVER.creator,
+                    botIdentifier: { displayName: 'MCTS Epaminondas', parameters: {} },
+                },
             };
             CurrentGameServiceMock.setCurrentGame(MGPOptional.of(observedGame));
             testUtils.detectChanges();
