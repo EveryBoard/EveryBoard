@@ -16,10 +16,10 @@ export type DefaultConfigDescription<R extends RulesConfig = EmptyRulesConfig> =
     name: Localized;
     config: Record<keyof R, ConfigLine>;
     validators?: ((config: R) => MGPValidation)[];
-}
+};
 
 export type RulesConfig = {
     [member: string]: ConfigDescriptionType;
-}
+};
 
 export type EmptyRulesConfig = Record<string, never>;

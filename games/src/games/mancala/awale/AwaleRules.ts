@@ -23,7 +23,13 @@ export class AwaleRules extends MancalaRules {
                 feedOriginalHouse: new BooleanConfig(false, MancalaRules.FEED_ORIGINAL_HOUSE),
                 mustFeed: new BooleanConfig(true, MancalaRules.MUST_FEED),
                 passByPlayerStore: new BooleanConfig(false, MancalaRules.PASS_BY_PLAYER_STORE),
-                mustContinueDistributionAfterStore: new BooleanConfig(false, MancalaRules.MULTIPLE_SOW),
+                mustContinueDistributionAfterStore: new BooleanConfig(
+                    false,
+                    MancalaRules.MULTIPLE_SOW,
+                    (config: MancalaConfig) => {
+                        return config.passByPlayerStore;
+                    },
+                ),
                 continueLapUntilCaptureOrEmptyHouse: new BooleanConfig(false, MancalaRules.CYCLICAL_LAP),
                 seedsByHouse: new NumberConfig(4, MancalaRules.SEEDS_BY_HOUSE, MGPValidators.range(1, 99)),
                 width: new NumberConfig(6, RulesConfigDescriptionLocalizable.WIDTH, MGPValidators.range(1, 99)),

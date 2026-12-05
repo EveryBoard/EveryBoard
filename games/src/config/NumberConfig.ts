@@ -4,6 +4,7 @@ import { Localized } from '../utils/LocaleUtils';
 import { MGPValidator } from '../utils/MGPValidator';
 
 import { ConfigLine } from './ConfigLine';
+import { RulesConfig } from './RulesConfig';
 
 
 export class NumberConfig extends ConfigLine {
@@ -12,8 +13,9 @@ export class NumberConfig extends ConfigLine {
         defaultValue: number,
         title: Localized,
         public readonly validator: MGPValidator,
+        mustDisplay: (config: RulesConfig) => boolean = (_: RulesConfig) => true,
     ) {
-        super(defaultValue, title);
+        super(defaultValue, title, mustDisplay);
     }
 
     public checkValidity(value: JSONPrimitive): MGPValidation {

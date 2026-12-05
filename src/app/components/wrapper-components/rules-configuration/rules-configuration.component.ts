@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, InputSignal, OnDestroy, OnInit, effect, input, output, OutputEmitterRef } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, InputSignal, OnDestroy, OnInit, effect, input, output, OutputEmitterRef, Signal, WritableSignal, model, signal } from '@angular/core';
+import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { ConfigDescriptionType, DefaultConfigDescription, NamedRulesConfig, RulesConfig } from '@everyboard/games';
@@ -15,7 +15,7 @@ import { BaseWrapperComponent } from '../BaseWrapperComponent';
 const CUSTOM_CONFIG_NAME: string = '__custom__';
 
 type RulesConfigFormControls = {
-    [member: string]: FormControl<ConfigDescriptionType>;
+    [member: string]: AbstractControl<ConfigDescriptionType>;
 }
 
 @Component({
@@ -46,6 +46,8 @@ export class RulesConfigurationComponent extends BaseWrapperComponent implements
      * so that the parent component knows that the situation is not ok
      */
     public readonly updateCallback: OutputEmitterRef<MGPOptional<RulesConfig>> = output<MGPOptional<RulesConfig>>();
+
+    protected readonly previousLegalConfig: WritableSignal<MGPOptional<RulesConfig>> = signal(MGPOptional.empty());
 
     public readonly selectedConfigControl: FormControl<string> = new FormControl('', { nonNullable: true });
 
@@ -225,6 +227,7 @@ export class RulesConfigurationComponent extends BaseWrapperComponent implements
         if (this.errorMessages.length > 0) {
             this.updateCallback.emit(MGPOptional.empty());
         } else {
+            this.previousLegalConfig.set(MGPOptional.of(rulesConfig));
             this.updateCallback.emit(MGPOptional.of(rulesConfig));
         }
     }
@@ -235,7 +238,15 @@ export class RulesConfigurationComponent extends BaseWrapperComponent implements
     }
 
     public isFieldValid(field: string): boolean {
-        return this.rulesConfigDescription().isValid(field, this.rulesConfigForm.controls[field].value);
+        return this.rulesConfigDescription()
+            .isValid(
+                field,
+                this.rulesConfigForm.controls[field].value,
+            );
+    }
+
+    protected mustDisplayField(field: string, config: MGPOptional<RulesConfig>): boolean {
+        return this.rulesConfigDescription().mustDisplay(field, config);
     }
 
     public getFieldErrorMessage(field: string): string {
@@ -264,6 +275,7 @@ export class RulesConfigurationComponent extends BaseWrapperComponent implements
             const chosenConfig: RulesConfig = this.rulesConfigDescription().getConfig(configName);
             this.buildRulesConfigForm(chosenConfig, false);
             // Emit the config directly because standard config are always legal
+            this.previousLegalConfig.set(MGPOptional.of(chosenConfig));
             this.updateCallback.emit(MGPOptional.of(chosenConfig));
         }
     }

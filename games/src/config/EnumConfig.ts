@@ -4,6 +4,7 @@ import { Localized } from '../utils/LocaleUtils';
 import { MGPValidator } from '../utils/MGPValidator';
 
 import { ConfigLine } from './ConfigLine';
+import { RulesConfig } from './RulesConfig';
 
 
 export class EnumConfig extends ConfigLine {
@@ -13,8 +14,9 @@ export class EnumConfig extends ConfigLine {
         title: Localized,
         public readonly possibleValues: { [key: string]: Localized },
         public readonly validator: MGPValidator = (_: string) => MGPValidation.SUCCESS,
+        mustDisplay: (config: RulesConfig) => boolean = (_: RulesConfig) => true,
     ) {
-        super(value, title);
+        super(value, title, mustDisplay);
     }
 
     public override checkValidity(fieldValue: string): MGPValidation {

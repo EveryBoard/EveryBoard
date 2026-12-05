@@ -3,12 +3,17 @@ import { JSONPrimitive, MGPValidation } from '@everyboard/lib';
 import { Localized } from '../utils/LocaleUtils';
 
 import { ConfigLine } from './ConfigLine';
+import { RulesConfig } from './RulesConfig';
 
 
 export class BooleanConfig extends ConfigLine {
 
-    public constructor(defaultValue: boolean, title: Localized) {
-        super(defaultValue, title);
+    public constructor(
+        defaultValue: boolean,
+        title: Localized,
+        mustDisplay: (config: RulesConfig) => boolean = (_: RulesConfig) => true,
+    ) {
+        super(defaultValue, title, mustDisplay);
     }
 
     public checkValidity(value: JSONPrimitive): MGPValidation {

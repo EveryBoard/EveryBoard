@@ -55,8 +55,14 @@ type GameCreationViewInfo = {
 @Component({
     selector: 'app-game-creation',
     templateUrl: './game-creation.component.html',
-    imports: [ReactiveFormsModule, NgClass, RulesConfigurationComponent, DemoCardWrapperComponent, EloComponent,
-        HumanDurationPipe],
+    imports: [
+        ReactiveFormsModule,
+        NgClass,
+        RulesConfigurationComponent,
+        DemoCardWrapperComponent,
+        EloComponent,
+        HumanDurationPipe,
+    ],
 })
 @Debug.log
 export class GameCreationComponent extends BaseWrapperComponent implements OnInit, OnDestroy {
