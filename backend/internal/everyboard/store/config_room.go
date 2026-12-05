@@ -64,6 +64,8 @@ func (s *GORMStore) SelectOpponent(configRoom *model.ConfigRoom, opponent model.
 	}
 	chosenOpponent := candidate.PlayerInfo
 	result = s.db.Model(&model.ConfigRoom{}).Where("id = ?", configRoom.ID).
+		Select("chosen_opponent_id", "chosen_opponent_name", "chosen_opponent_is_bot",
+			"chosen_opponent_elo", "chosen_opponent_bot_identifier").
 		Updates(model.ConfigRoom{ChosenOpponent: &chosenOpponent})
 	if result.Error != nil {
 		return wrapError("SelectOpponent", result.Error)

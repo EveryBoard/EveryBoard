@@ -173,6 +173,42 @@ func TestSelectOpponentUsesPersistedCandidateUser(t *testing.T) {
 	assert.Equal(t, candidate, persistedConfigRoom.ChosenOpponent.User)
 }
 
+func TestSelectHumanOpponentAfterBot(t *testing.T) {
+	// Given a config room with a bot selected and a human candidate
+	store, err := InitDatabase(sqlite.Open(":memory:"))
+	require.NoError(t, err, "cannot initialize db")
+	creator := model.MinimalUser{ID: "creator", Name: "creator"}
+	bot := model.MinimalUser{ID: "bot", Name: "Bot account", IsBot: true}
+	human := model.MinimalUser{ID: "human", Name: "Human opponent"}
+	botIdentifier := &model.BotIdentifier{DisplayName: "Candidate bot", Parameters: json.RawMessage(`{}`)}
+	configRoom, err := store.CreateConfigRoom(creator, "Go", nil)
+	require.NoError(t, err, "cannot create config room")
+	err = store.AddCandidate(configRoom.ID, bot, 42, botIdentifier)
+	require.NoError(t, err, "cannot add bot candidate")
+	err = store.AddCandidate(configRoom.ID, human, 0, nil)
+	require.NoError(t, err, "cannot add human candidate")
+	err = store.SelectOpponent(configRoom, bot)
+	require.NoError(t, err, "cannot select bot candidate")
+	configRoom, err = store.GetConfigRoom(configRoom.ID)
+	require.NoError(t, err, "cannot reload config room")
+	require.NotNil(t, configRoom.ChosenOpponent)
+	require.Equal(t, &model.PlayerInfo{User: bot, Elo: 42, BotIdentifier: botIdentifier}, configRoom.ChosenOpponent)
+
+	// When the creator selects the human and reloads the room
+	err = store.SelectOpponent(configRoom, human)
+	require.NoError(t, err, "cannot select human candidate")
+	configRoom, err = store.GetConfigRoom(configRoom.ID)
+	require.NoError(t, err, "cannot reload config room")
+
+	// Then the reloaded room and the resulting game use the human's data
+	assert.Equal(t, &model.PlayerInfo{User: human}, configRoom.ChosenOpponent)
+
+	configRoom.FirstPlayer = model.FirstPlayerCreator
+	game, err := store.CreateGame(configRoom, 42, true)
+	require.NoError(t, err, "cannot create game")
+	assert.Equal(t, model.PlayerInfo{User: human}, game.PlayerOne)
+}
+
 func TestRematchForCreator(t *testing.T) {
 	// Given a db with a config room and a game
 	store, err := InitDatabase(sqlite.Open(":memory:"))
