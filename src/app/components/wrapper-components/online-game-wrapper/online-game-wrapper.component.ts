@@ -550,7 +550,7 @@ export class OnlineGameWrapperComponent extends GameWrapper<MinimalUser> impleme
         }
     }
 
-    protected getUserDisplayName(user: MinimalUser): string {
+    protected getParticipantDisplayName(user: MinimalUser): string {
         const game: Game = Utils.getNonNullable(this.game());
         const isPlayerZero: boolean = user.id === game.playerZero.user.id;
         const isPlayerOne: boolean = user.id === game.playerOne.user.id;
