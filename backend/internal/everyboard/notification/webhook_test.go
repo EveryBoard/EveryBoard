@@ -13,6 +13,7 @@ import (
 )
 
 func TestWebhookPublishesGameLifecycle(t *testing.T) {
+	// Given a webhook notifier and a game
 	requests := make(chan *http.Request, 2)
 	payloads := make(chan webhookPayload, 2)
 	client := &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
@@ -35,9 +36,11 @@ func TestWebhookPublishesGameLifecycle(t *testing.T) {
 		PlayerOne:  model.PlayerInfo{User: model.MinimalUser{Name: "Bob"}},
 		Result:     model.ResultResignOfOne,
 	}
+	// When the game starts and finishes
 	notifier.GameStarted(game)
 	notifier.GameFinished(game)
 
+	// Then the notifier posts both lifecycle messages with mentions disabled
 	for _, expected := range []string{
 		"Game started! Alice vs. Bob on P4. [Observe the game](https://everyboard.org/play/P4/JgaEB).",
 		"Game finished! Alice won against Bob on P4.",

@@ -81,6 +81,7 @@ func TestMarshalCurrentGameWithBotIdentifiers(t *testing.T) {
 }
 
 func TestNewCurrentGame(t *testing.T) {
+	// Given a room with bot participants
 	creatorBotIdentifier := &BotIdentifier{DisplayName: "Creator bot", Parameters: []byte(`{}`)}
 	opponentBotIdentifier := &BotIdentifier{DisplayName: "Opponent bot", Parameters: []byte(`{}`)}
 	creator := MinimalUser{ID: "creator", Name: "Creator", IsBot: true}
@@ -98,15 +99,20 @@ func TestNewCurrentGame(t *testing.T) {
 		},
 	}
 
+	// When constructing the current game from the room
 	currentGame := NewCurrentGame(configRoom, UserRolePlayer)
 
+	// Then it carries the room ID, participants, and requested role
 	assert.Equal(t, GameID(42), currentGame.GameID)
 	assert.Equal(t, "P4", currentGame.GameName)
 	assert.Equal(t, configRoom.Creator, currentGame.Creator)
 	assert.Equal(t, configRoom.ChosenOpponent, currentGame.Opponent)
 	assert.Equal(t, UserRolePlayer, currentGame.Role)
 
+	// Given the same room without a chosen opponent
 	configRoom.ChosenOpponent = nil
+	// When constructing the creator’s current game
 	currentGame = NewCurrentGame(configRoom, UserRoleCreator)
+	// Then the current game has no opponent
 	assert.Nil(t, currentGame.Opponent)
 }

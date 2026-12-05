@@ -70,9 +70,11 @@ func TestDBGameFlow(t *testing.T) {
 }
 
 func TestGameHasAllDeclaredColumns(t *testing.T) {
+	// When initializing the schema in an empty SQLite database
 	store, err := InitDatabase(sqlite.Open(":memory:"))
 	require.NoError(t, err, "cannot initialize db")
 
+	// Then the migrated table contains every declared column
 	for _, column := range model.GameRows {
 		assert.True(t, store.db.Migrator().HasColumn(&model.Game{}, column),
 			"missing game column %s", column)

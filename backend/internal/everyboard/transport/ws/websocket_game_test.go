@@ -17,6 +17,7 @@ import (
 )
 
 func TestHandleSubscribeGameDoesNotExist(t *testing.T) {
+	// Given a connected user and a game ID absent from the store
 	stopServer, _, _ := PrepareServer(t)
 	defer stopServer()
 
@@ -33,13 +34,16 @@ func TestHandleSubscribeGameDoesNotExist(t *testing.T) {
 	defer func() { _ = c.CloseNow() }()
 
 	encodedID, _ := model.EncodeID(model.GameID(9999))
+	// When the user subscribes to that game
 	err := writeText(t, c, []byte(fmt.Sprintf(`["SubscribeGame",{"gameId":"%s"}]`, encodedID)))
 	require.NoError(t, err, "WriteMessage failed")
+	// Then the server reports that the game does not exist
 	msg := readWithTimeout(t, c)
 	assert.Equal(t, `["Error",{"reason":"game-does-not-exist"}]`, string(msg), "expected game-does-not-exist error")
 }
 
 func TestSubscribeGameRollback(t *testing.T) {
+	// Given a connected user and a game ID absent from the store
 	stopServer, _, config := PrepareServer(t)
 	defer stopServer()
 
@@ -50,11 +54,13 @@ func TestSubscribeGameRollback(t *testing.T) {
 	// Encode a game ID that decodes successfully but does not exist in the store.
 	missingID, err := model.EncodeID(model.GameID(999999))
 	require.NoError(t, err, "cannot encode id")
+	// When the user attempts to subscribe to that game
 	sendRawMessage(t, c, fmt.Sprintf(`["SubscribeGame", {"gameId":"%s"}]`, missingID))
 
 	// Wait for processing
 	time.Sleep(200 * time.Millisecond)
 
+	// Then the failed request leaves the user unsubscribed
 	assert.False(t, config.Subscriptions.IsSubscribed(uid), "User should not be subscribed after failed SubscribeGame (rollback failed)")
 }
 
@@ -438,18 +444,22 @@ func TestSendMoveFromObserverOnStartedGame(t *testing.T) {
 }
 
 func TestSendMoveFromConfigRoomSubscription(t *testing.T) {
+	// Given a player subscribed to the config room of an ongoing game
 	sb, player, _, gameId := setupTwoPlayersGame(t)
 	defer sb.Cleanup()
 
 	sb.Unsubscribe(player)
 	sb.SubscribeConfigRoom(player, gameId)
 
+	// When the player sends a move through that subscription
 	sendRawMessage(t, sb.getConnection(player), `["Move",{"move":{"lol":true}}]`)
 
+	// Then the server requires a game subscription
 	expectMessage(t, sb.getConnection(player), `["Error",{"reason":"not-subscribed"}]`)
 }
 
 func TestSendMoveFromConfigRoomCreatorWhoIsNotGamePlayer(t *testing.T) {
+	// Given a game observer who created the config room
 	stopServer, fakeStore, _ := PrepareServer(t)
 	defer stopServer()
 
@@ -487,8 +497,10 @@ func TestSendMoveFromConfigRoomCreatorWhoIsNotGamePlayer(t *testing.T) {
 	readWithTimeout(t, c)
 	readWithTimeout(t, c)
 
+	// When the creator sends a move from the game subscription
 	sendRawMessage(t, c, `["Move",{"move":{"lol":true}}]`)
 
+	// Then the move is rejected
 	expectMessage(t, c, `["Error",{"reason":"not-allowed"}]`)
 }
 

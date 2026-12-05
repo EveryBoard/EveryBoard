@@ -11,6 +11,7 @@ import (
 )
 
 func TestMigrateCurrentGamePreservesPlayerInfo(t *testing.T) {
+	// Given a current-game row whose schema predates participant Elo
 	store, err := InitDatabase(sqlite.Open(":memory:"))
 	require.NoError(t, err)
 	db := store.DB()
@@ -23,7 +24,9 @@ func TestMigrateCurrentGamePreservesPlayerInfo(t *testing.T) {
 		"bot", "Bot", true, 42, "Go", "bot", "Bot", true,
 		`{"displayName":"Go bot","parameters":null}`, "opponent", "Opponent", false, model.UserRolePlayer).Error)
 
+	// When migrating to the current schema
 	require.NoError(t, db.AutoMigrate(&model.CurrentGame{}))
+	// Then both participants still load and their missing Elo values read as zero
 	currentGame, err := store.GetCurrentGame(model.MinimalUser{ID: "bot"})
 	require.NoError(t, err)
 	require.NotNil(t, currentGame)

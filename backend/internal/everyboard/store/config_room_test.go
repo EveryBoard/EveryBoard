@@ -105,9 +105,11 @@ func TestConfigRoomFlow(t *testing.T) {
 }
 
 func TestConfigRoomHasAllDeclaredColumns(t *testing.T) {
+	// When initializing the schema in an empty SQLite database
 	store, err := InitDatabase(sqlite.Open(":memory:"))
 	require.NoError(t, err, "cannot initialize db")
 
+	// Then the migrated table contains every declared column
 	for _, column := range model.ConfigRoomRows {
 		assert.True(t, store.db.Migrator().HasColumn(&model.ConfigRoom{}, column),
 			"missing config-room column %s", column)
@@ -115,9 +117,11 @@ func TestConfigRoomHasAllDeclaredColumns(t *testing.T) {
 }
 
 func TestCandidateHasAllDeclaredColumns(t *testing.T) {
+	// When initializing the schema in an empty SQLite database
 	store, err := InitDatabase(sqlite.Open(":memory:"))
 	require.NoError(t, err, "cannot initialize db")
 
+	// Then the migrated table contains every declared column
 	for _, column := range model.CandidateRows {
 		assert.True(t, store.db.Migrator().HasColumn(&model.Candidate{}, column),
 			"missing candidate column %s", column)
