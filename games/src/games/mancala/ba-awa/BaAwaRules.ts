@@ -8,7 +8,6 @@ import { Coord } from '../../../jscaip/Coord';
 import { Player } from '../../../jscaip/Player';
 import { TableUtils } from '../../../jscaip/TableUtils';
 import { MGPValidators } from '../../../utils/MGPValidator';
-import { MancalaConfig } from '../common/MancalaConfig';
 import { MancalaCaptureResult, MancalaDistributionResult, MancalaDropResult, MancalaRules } from '../common/MancalaRules';
 import { MancalaState } from '../common/MancalaState';
 
