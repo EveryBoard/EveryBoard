@@ -17,10 +17,10 @@ export class PlayerNumberTable extends PlayerMap<ReadonlyArray<number>> {
         return PlayerNumberTable.of([playerZero], [playerOne]);
     }
 
-    public add(player: Player, index: number, value: number): readonly number[] {
+    public add(player: Player, index: number, value: number): void {
         const list: number[] = ArrayUtils.copy(this.get(player));
         list[index] += value;
-        return this.put(player, list);
+        this.put(player, list);
     }
 
     public concat(other: PlayerNumberTable): PlayerNumberTable {
