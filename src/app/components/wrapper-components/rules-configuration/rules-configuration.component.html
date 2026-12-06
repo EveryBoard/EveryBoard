@@ -42,60 +42,62 @@
                     </div>
                 }
                 @for (configParameter of configFields; track configParameter) {
-                    <div id="{{ configParameter }}_config"
-                         class="mb-2">
-                        <div class="field is-horizontal columns is-gapless">
-                            <div class="field-label column is-three-quarters">
-                                <label class="label has-text-left">{{ rulesConfigDescription().getFieldLocalizedName(configParameter) }}</label>
-                            </div>
-                            <div class="field-body column has-text-right">
-                                <div class="field is-narrow">
-                                    <div class="control">
-                                        @switch (getFieldType(configParameter)) {
-                                            @case ('boolean') {
-                                                <label class="checkbox">
-                                                    <input id="{{ configParameter }}_boolean_config_input"
+                    @if (mustDisplayField(configParameter, previousLegalConfig())) {
+                        <div id="{{ configParameter }}_config"
+                             class="mb-2">
+                            <div class="field is-horizontal columns is-gapless">
+                                <div class="field-label column is-three-quarters">
+                                    <label class="label has-text-left">{{ rulesConfigDescription().getFieldLocalizedName(configParameter) }}</label>
+                                </div>
+                                <div class="field-body column has-text-right">
+                                    <div class="field is-narrow">
+                                        <div class="control">
+                                            @switch (getFieldType(configParameter)) {
+                                                @case ('boolean') {
+                                                    <label class="checkbox">
+                                                        <input id="{{ configParameter }}_boolean_config_input"
+                                                               [formControlName]="configParameter"
+                                                               type="checkbox"
+                                                               class="checkbox"
+                                                               required/>
+                                                    </label>
+                                                }
+                                                @case ('number') {
+                                                    <input id="{{ configParameter }}_number_config_input"
                                                            [formControlName]="configParameter"
-                                                           type="checkbox"
-                                                           class="checkbox"
-                                                           required/>
-                                                </label>
+                                                           type="number"
+                                                           class="input is-small"
+                                                           [ngClass]="isFieldValid(configParameter) === false ? 'is-danger' : ''"
+                                                           required
+                                                           placeholder="{{ rulesConfigDescription().getFieldLocalizedName(configParameter) }}"/>
+                                                }
+                                                @case ('string') {
+                                                    <label class="checkbox">
+                                                        <div class="select is-primary is-fullwidth">
+                                                            <select id="{{ configParameter }}_enum_config_input"
+                                                                    [formControlName]="configParameter">
+                                                                @for (value of getEnumOptions(configParameter); track value.enumValue) {
+                                                                    <option id="{{ configParameter }}_value_{{ value.enumValue }}"
+                                                                            [value]="value.enumValue">
+                                                                        {{ value.localized() }}
+                                                                    </option>
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                    </label>
+                                                }
                                             }
-                                            @case ('number') {
-                                                <input id="{{ configParameter }}_number_config_input"
-                                                       [formControlName]="configParameter"
-                                                       type="number"
-                                                       class="input is-small"
-                                                       [ngClass]="isFieldValid(configParameter) === false ? 'is-danger' : ''"
-                                                       required
-                                                       placeholder="{{ rulesConfigDescription().getFieldLocalizedName(configParameter) }}"/>
-                                            }
-                                            @case ('string') {
-                                                <label class="checkbox">
-                                                    <div class="select is-primary is-fullwidth">
-                                                        <select id="{{ configParameter }}_enum_config_input"
-                                                                [formControlName]="configParameter">
-                                                            @for (value of getEnumOptions(configParameter); track value.enumValue) {
-                                                                <option id="{{ configParameter }}_value_{{ value.enumValue }}"
-                                                                        [value]="value.enumValue">
-                                                                    {{ value.localized() }}
-                                                                </option>
-                                                            }
-                                                        </select>
-                                                    </div>
-                                                </label>
-                                            }
+                                        </div>
+                                        @if (isFieldValid(configParameter) === false) {
+                                            <div id="{{configParameter}}-error"
+                                                 class="help is-danger"
+                                                 role="alert">{{ getFieldErrorMessage(configParameter) }}</div>
                                         }
                                     </div>
-                                    @if (isFieldValid(configParameter) === false) {
-                                        <div id="{{configParameter}}-error"
-                                             class="help is-danger"
-                                             role="alert">{{ getFieldErrorMessage(configParameter) }}</div>
-                                    }
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    }
                 }
             </fieldset>
         </form>
