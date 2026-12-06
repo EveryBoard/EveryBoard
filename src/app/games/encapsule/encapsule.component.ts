@@ -50,8 +50,8 @@ export class EncapsuleComponent extends RectangularGameComponent<
     protected readonly ringStrokeWidth: WritableSignal<number> = signal(this.STROKE_WIDTH);
     protected readonly chosenCoord: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
     private readonly chosenPiece: WritableSignal<MGPOptional<EncapsulePiece>> = signal(MGPOptional.empty());
-    private readonly remainingPieceCenterCoords: WritableSignal<PlayerMap<Set<Coord>>> =
-        signal(PlayerMap.ofValues(new Set(), new Set()));
+    private readonly remainingPieceCenterCoords: WritableSignal<PlayerMap<ReadonlyArray<Coord>>> =
+        signal(PlayerMap.ofValues([], []));
     protected readonly victoryCoords: WritableSignal<ReadonlyArray<Coord>> = signal([]);
     protected readonly boardPieces: WritableSignal<Table<SquareData>> = signal([]);
     protected readonly pieceSizeToRadius: WritableSignal<MGPMap<EncapsulePiece, number>> = signal(new MGPMap());
@@ -273,12 +273,12 @@ export class EncapsuleComponent extends RectangularGameComponent<
          * 3 . . .
          *   4 5 6
          */
-        const remainingPieceCenterCoords: PlayerMap<Set<Coord>> = PlayerMap.ofValues(new Set(), new Set());
+        const remainingPieceCenterCoords: PlayerMap<ReadonlyArray<Coord>> = PlayerMap.ofValues([], []);
         const height: number = this.height();
         const maxX: number = this.width() - 1;
         const maxY: number = height - 1;
         for (const player of Player.PLAYERS) {
-            let playersRemainingPieceLeftPieceCoords: Set<Coord> = new Set();
+            const playersRemainingPieceLeftPieceCoords: Coord[] = [];
             const remainingPiecesSet: Set<EncapsulePiece> = this.getRemainingPiecesTypeOfPlayer(player);
             let abstractCoord: Coord = new Coord(-1, -1);
             for (let index: number = 0; index < remainingPiecesSet.size(); index++) {
@@ -295,8 +295,7 @@ export class EncapsuleComponent extends RectangularGameComponent<
                 }
                 const realX: number = this.getPieceCenter(rotatedAbstractCoord.x);
                 const realY: number = this.getPieceCenter(rotatedAbstractCoord.y);
-                playersRemainingPieceLeftPieceCoords =
-                    playersRemainingPieceLeftPieceCoords.addElement(new Coord(realX, realY));
+                playersRemainingPieceLeftPieceCoords.push(new Coord(realX, realY));
             }
             remainingPieceCenterCoords.put(player, playersRemainingPieceLeftPieceCoords);
         }
