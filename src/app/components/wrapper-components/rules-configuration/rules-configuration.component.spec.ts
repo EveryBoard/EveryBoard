@@ -27,8 +27,8 @@ describe('RulesConfigurationComponent', () => {
         tick(1);
     }
 
-    async function selectOption(dropDownName: string, childName: string): Promise<void> {
-        await testUtils.selectChildElementOfDropDown(
+    function selectOption(dropDownName: string, childName: string): void {
+        testUtils.selectChildElementOfDropDown(
             '#' + dropDownName + '_enum_config_input',
             dropDownName + '_value_' + childName,
         );
@@ -162,7 +162,7 @@ describe('RulesConfigurationComponent', () => {
             spyOn(component.updateCallback, 'emit').and.callThrough();
 
             // When changing the chosen config
-            await testUtils.chooseConfig('the_other_config_name');
+            testUtils.chooseConfig('the_other_config_name');
             expect(component.updateCallback.emit).toHaveBeenCalledOnceWith(MGPOptional.of(secondConfig));
             expectConfigToBeSelected('the_other_config_name');
         }));
@@ -170,12 +170,12 @@ describe('RulesConfigurationComponent', () => {
         it('should not emit from controls that belonged to a previously selected config', fakeAsync(async() => {
             // Given a custom config that has been selected
             setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-            await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+            testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
             const previousControl: AbstractControl = component.rulesConfigForm.controls.nombre;
             spyOn(component.updateCallback, 'emit').and.callThrough();
 
             // When changing to the standard config, then modifying the stale control
-            await testUtils.chooseConfig('the_other_config_name');
+            testUtils.chooseConfig('the_other_config_name');
             previousControl.setValue(80);
             tick(1);
 
@@ -220,7 +220,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should propose a number input when given a config of type number', fakeAsync(async() => {
                     // Given a chosen customizable config
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
                     // When rendering component
                     testUtils.detectChanges();
@@ -233,7 +233,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit new config when changing value', fakeAsync(async() => {
                     // Given a chosen customizable config
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
 
                     // When modifying config
@@ -250,7 +250,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit default value of the non modified fields when modifying another field', fakeAsync(async() => {
                     // Given a chosen customizable config
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
 
                     // When modifying another config
@@ -267,7 +267,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit an empty optional when applying invalid change', fakeAsync(async() => {
                     // Given a chosen customizable config
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
 
                     // When modifying config to zero or negative
@@ -284,7 +284,7 @@ describe('RulesConfigurationComponent', () => {
                     it('should display custom validation error when making the value too small', fakeAsync(async() => {
                         // Given a chosen customizable config
                         setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                        await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                        testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                         testUtils.detectChanges();
 
                         // When modifying config to below the validator lower bound
@@ -301,7 +301,7 @@ describe('RulesConfigurationComponent', () => {
                     it('should display custom validation error when making the value too big', fakeAsync(async() => {
                         // Given a chosen customizable config
                         setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                        await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                        testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                         testUtils.detectChanges();
 
                         // When modifying config to above the validator upper bound
@@ -318,7 +318,7 @@ describe('RulesConfigurationComponent', () => {
                     it('should display custom validation error when erasing value', fakeAsync(async() => {
                         // Given a chosen customizable config
                         setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
-                        await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                        testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                         testUtils.detectChanges();
 
                         // When erasing value
@@ -341,7 +341,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should propose a boolean input when given a config of type boolean', fakeAsync(async() => {
                     // Given an editable component with a boolean config option
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithBooleans);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
                     // When rendering component
                     testUtils.detectChanges();
@@ -354,7 +354,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit new value when changing value', fakeAsync(async() => {
                     // Given an editable component with a boolean config option
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithBooleans);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
                     // When modifying config
                     spyOn(component.updateCallback, 'emit').and.callThrough();
@@ -369,7 +369,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit default value of the non modified fields when modifying another field', fakeAsync(async() => {
                     // Given an editable component with a boolean config option
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithBooleans);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
                     // When modifying another config
                     spyOn(component.updateCallback, 'emit').and.callThrough();
@@ -388,7 +388,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should propose a drop down input when given a config of type enum', fakeAsync(async() => {
                     // Given an editable component with a enum config option
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithEnums);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
                     // When rendering component
                     testUtils.detectChanges();
@@ -401,12 +401,12 @@ describe('RulesConfigurationComponent', () => {
                 it('should emit new value when changing value', fakeAsync(async() => {
                     // Given an editable component with a boolean config option
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithEnums);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
 
                     // When modifying config
                     spyOn(component.updateCallback, 'emit').and.callThrough();
-                    await selectOption('harderDifficulty', 'HARD');
+                    selectOption('harderDifficulty', 'HARD');
 
                     // Then the resulting value should be updated
                     const expectedValue: MGPOptional<RulesConfig> = MGPOptional.of({ difficulty: 'EASY', harderDifficulty: 'HARD' });
@@ -453,7 +453,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should not emit when a multiple field validator fails', fakeAsync(async() => {
                     // Given a rules config description with two number fields whose sum must be <= 100
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithMultiFieldValidation);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
                     spyOn(component.updateCallback, 'emit').and.callThrough();
 
@@ -468,7 +468,7 @@ describe('RulesConfigurationComponent', () => {
                 it('should display multi-field failure reason', fakeAsync(async() => {
                     // Given a rules config description with two number fields whose sum must be <= 100
                     setRulesConfigDescriptionInput(rulesConfigDescriptionWithMultiFieldValidation);
-                    await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+                    testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
                     testUtils.detectChanges();
                     spyOn(component.updateCallback, 'emit').and.callThrough();
 
@@ -644,7 +644,7 @@ describe('RulesConfigurationComponent', () => {
         setEditableInput(true);
         setRulesConfigDescriptionInput(rulesConfigDescriptionWithNumber);
         setRulesConfigToDisplayInput(rulesConfigDescriptionWithNumber.getDefaultConfig().config);
-        await testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
+        testUtils.chooseConfig(component.CUSTOM_CONFIG_NAME);
 
         // When switching to non-editable
         setEditableInput(false);

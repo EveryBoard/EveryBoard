@@ -26,9 +26,7 @@ export class KalahRules extends MancalaRules {
                 mustContinueDistributionAfterStore: new BooleanConfig(
                     true,
                     MancalaRules.MULTIPLE_SOW,
-                    (config: MancalaConfig) => {
-                        return config.passByPlayerStore;
-                    },
+                    MancalaRules.displayMustContinueDistributionAfterStore,
                 ),
                 continueLapUntilCaptureOrEmptyHouse: new BooleanConfig(false, MancalaRules.CYCLICAL_LAP),
                 seedsByHouse: new NumberConfig(4, MancalaRules.SEEDS_BY_HOUSE, MGPValidators.range(1, 99)),

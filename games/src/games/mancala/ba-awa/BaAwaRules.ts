@@ -28,9 +28,7 @@ export class BaAwaRules extends MancalaRules<BaAwaConfig> {
                 mustContinueDistributionAfterStore: new BooleanConfig(
                     false,
                     MancalaRules.MULTIPLE_SOW,
-                    (config: MancalaConfig) => {
-                        return config.passByPlayerStore;
-                    },
+                    MancalaRules.displayMustContinueDistributionAfterStore,
                 ),
                 continueLapUntilCaptureOrEmptyHouse: new BooleanConfig(true, MancalaRules.CYCLICAL_LAP),
                 seedsByHouse: new NumberConfig(4, MancalaRules.SEEDS_BY_HOUSE, MGPValidators.range(1, 99)),

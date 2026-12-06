@@ -104,6 +104,10 @@ export abstract class MancalaRules<C extends MancalaConfig = MancalaConfig>
         return new MancalaState(board, 0, PlayerNumberMap.of(0, 0));
     }
 
+    public static displayMustContinueDistributionAfterStore(config: MancalaConfig): boolean {
+        return config.passByPlayerStore;
+    }
+
     protected constructor(protected readonly capturableValues: number[]) {
         super();
     }

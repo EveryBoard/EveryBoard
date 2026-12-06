@@ -1,6 +1,18 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, InputSignal, OnDestroy, OnInit, effect, input, output, OutputEmitterRef, Signal, WritableSignal, model, signal } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    InputSignal,
+    OnDestroy,
+    OnInit,
+    effect,
+    input,
+    output,
+    OutputEmitterRef,
+    WritableSignal,
+    signal,
+} from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { ConfigDescriptionType, DefaultConfigDescription, NamedRulesConfig, RulesConfig } from '@everyboard/games';
