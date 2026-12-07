@@ -36,13 +36,13 @@ import { AnyFunction, CLICK_HANDLERS, ClickNamer, MoveInterceptor } from './Clic
  * (since OnlineGameWrapper and LocalGameWrapper will not give the same action to do when a move is done)
  */
 @Debug.log
-export abstract class GameComponent<R extends SuperRules<M, S, C, L>,
-                                    M extends Move,
-                                    S extends GameState,
-                                    C extends RulesConfig = EmptyRulesConfig,
-                                    L = void>
-    extends BaseGameComponent
-{
+export abstract class GameComponent<
+    R extends SuperRules<M, S, C, L>,
+    M extends Move,
+    S extends GameState,
+    C extends RulesConfig = EmptyRulesConfig,
+    L = void
+> extends BaseGameComponent {
 
     private readonly messageDisplayer: MessageDisplayer = inject(MessageDisplayer);
 
@@ -76,7 +76,18 @@ export abstract class GameComponent<R extends SuperRules<M, S, C, L>,
     public hasAsymmetricBoard: boolean = false;
 
     // Will contain, once the wrapper change the userRole, the valid orientation (180° when you play Player.ONE)
-    public rotation: string = '';
+    protected readonly rotationAngle: Signal<number> = computed(() => {
+        if (this.hasAsymmetricBoard) {
+            return this.pointOfView().getValue() * 180;
+        } else {
+            return 0;
+        }
+    });
+    protected readonly rotation: Signal<string> = computed(() => `rotate(${ this.rotationAngle() })`);
+
+    protected getRotationAround(centerX: number, centerY: number, angle: number = this.rotationAngle()): string {
+        return `rotate(${ angle } ${ centerX } ${ centerY })`;
+    }
 
     public tutorial: TutorialStep[];
 
@@ -89,7 +100,7 @@ export abstract class GameComponent<R extends SuperRules<M, S, C, L>,
     public cancelMoveOnWrapper: (reason?: string) => void;
 
     // This is where the player is seeing the board from.
-    private pointOfView: Player = Player.ZERO;
+    protected readonly pointOfView: WritableSignal<Player> = signal(Player.ZERO);
 
     // This is true when the view is interactive, e.g., to display clickable pieces
     public readonly interactive: WritableSignal<boolean> = signal(false);
@@ -153,16 +164,8 @@ export abstract class GameComponent<R extends SuperRules<M, S, C, L>,
         return this.getScoreName().getString(this.getScore(player));
     }
 
-    public getPointOfView(): Player {
-        return this.pointOfView;
-    }
-
     public setPointOfView(pointOfView: Player): void {
-        this.pointOfView = pointOfView;
-        if (this.hasAsymmetricBoard) {
-            this.rotation = 'rotate(' + (pointOfView.getValue() * 180) + ')';
-        }
-        this.cdr.markForCheck();
+        this.pointOfView.set(pointOfView);
     }
 
     /**

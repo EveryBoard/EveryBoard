@@ -51,7 +51,7 @@ describe('GameCreationComponent', () => {
     async function awaitComponentInitialization(): Promise<void> {
         testUtils.detectChanges();
         await receiveConfigRoomUpdate(ConfigRoomMocks.getInitial(defaultConfig));
-        tick(0);
+        await testUtils.waitForStability();
     }
 
     async function proposeConfig(): Promise<void> {
@@ -124,7 +124,8 @@ describe('GameCreationComponent', () => {
             async() => {
                 await receiveError('already-subscribed');
                 await expectValidRouting(router, ['/'], WelcomeComponent);
-            });
+            },
+        );
     }));
 
     it('should go to /notFound if it receives unknown-game from the server', fakeAsync(async() => {
@@ -165,7 +166,8 @@ describe('GameCreationComponent', () => {
             async() => {
                 await receiveError('unknown-message');
                 await expectValidRouting(router, ['/'], WelcomeComponent);
-            });
+            },
+        );
 
     }));
 
@@ -426,9 +428,9 @@ describe('GameCreationComponent', () => {
                 await chooseOpponent();
                 testUtils.chooseConfig('__custom__');
                 testUtils.fillInput('#width_number_config_input', '8');
-                tick(1);
+                await testUtils.waitForStability();
                 testUtils.fillInput('#width_number_config_input', defaultConfig.width.toString());
-                tick(1);
+                await testUtils.waitForStability();
 
                 // The config should still be named custom while it is being edited
                 testUtils.expectDropdownOptionToBeSelected('#ruleSelect', '__custom__');
@@ -441,7 +443,7 @@ describe('GameCreationComponent', () => {
                     status: Status.CONFIG_PROPOSED,
                 });
                 testUtils.detectChanges();
-                tick(0);
+                await testUtils.waitForStability();
 
                 // Then the creator should see the standard config name
                 const standardConfigName: string = P4Rules.RULES_CONFIG_DESCRIPTION.getDefaultConfig().name();
@@ -560,7 +562,8 @@ describe('GameCreationComponent', () => {
                 // Given a game creation where the config has been proposed
                 await awaitComponentInitialization();
                 configRoomService.mockConfigRoomUpdate(
-                    ConfigRoomMocks.withProposedConfig(defaultConfig));
+                    ConfigRoomMocks.withProposedConfig(defaultConfig),
+                );
 
                 // When the config is reviewed
                 spyOn(configRoomService, 'reviewConfig');
@@ -637,7 +640,8 @@ describe('GameCreationComponent', () => {
                 async() => {
                     await receiveCancellation();
                     await expectValidRouting(router, ['/'], WelcomeComponent);
-                });
+                },
+            );
         }));
 
         it('should update the view accordingly when receiving blitz update', fakeAsync(async() => {

@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -26,6 +26,7 @@ type WithId<T> = T & {
 @Component({
     selector: 'app-lobby',
     templateUrl: './lobby.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, OnlineGameSelectionComponent, ChatComponent, EloComponent],
 })
 @Debug.log
@@ -50,14 +51,16 @@ export class LobbyComponent implements OnInit, OnDestroy {
         this.activeConfigRoomsSubscription = this.activeConfigRoomsService.subscribe(
             (rooms: MGPMap<string, ConfigRoom>) => {
                 this.activeConfigRooms = rooms;
-            });
+            },
+        );
         this.currentGameSubscription = this.currentGameService.subscribeToCurrentGame(
             (observed: MGPOptional<CurrentGame>) => {
                 this.createTabClasses = [];
                 if (observed.isPresent()) {
                     this.createTabClasses = ['disabled-tab'];
                 }
-            });
+            },
+        );
 
         this.lobbySubscription = await this.backendService.subscribeToLobby();
         this.errorSubscription = this.backendService.setCallback('Error', async(message: BackendMessage): Promise<void> => {

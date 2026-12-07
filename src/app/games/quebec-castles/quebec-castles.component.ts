@@ -23,12 +23,13 @@ import { RectangularGameComponent } from '../../components/game-components/recta
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass],
 })
-export class QuebecCastlesComponent extends RectangularGameComponent<QuebecCastlesRules,
-                                                                     QuebecCastlesMove,
-                                                                     QuebecCastlesState,
-                                                                     PlayerOrNone,
-                                                                     QuebecCastlesConfig>
-{
+export class QuebecCastlesComponent extends RectangularGameComponent<
+    QuebecCastlesRules,
+    QuebecCastlesMove,
+    QuebecCastlesState,
+    PlayerOrNone,
+    QuebecCastlesConfig
+> {
 
     // Last Move
     private leftSquare: MGPOptional<Coord> = MGPOptional.empty();
@@ -311,7 +312,7 @@ export class QuebecCastlesComponent extends RectangularGameComponent<QuebecCastl
         const state: QuebecCastlesState = this.constructedState;
         const cx: number = (state.getWidth() / 2) * this.SPACE_SIZE;
         const cy: number = (state.getHeight() / 2) * this.SPACE_SIZE;
-        let angle: number = this.getPointOfView().getValue() * 180;
+        let angle: number = this.rotationAngle();
         if (this.config().isRhombic) {
             angle += 45;
         }
