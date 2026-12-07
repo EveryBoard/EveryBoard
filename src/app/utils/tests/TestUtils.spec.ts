@@ -1,5 +1,6 @@
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withXhr } from '@angular/common/http';
 import {
+    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     DebugElement,
@@ -51,6 +52,7 @@ import { ErrorLoggerServiceMock } from '../../services/tests/ErrorLoggerServiceM
 import { GameServiceMock } from '../../services/tests/GameServiceMock.spec';
 
 @Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: '',
 })
 export class BlankComponent {}
@@ -192,18 +194,29 @@ export class SimpleComponentTestUtils<T> {
         return result;
     }
 
-    public async clickElement(elementName: string, waitInMs?: number): Promise<void> {
+    public async clickElement(elementName: string): Promise<void> {
         const element: DebugElement = this.findElement(elementName);
         element.triggerEventHandler('click', null);
-        tick(0);
-        if (waitInMs !== undefined) {
-            tick(waitInMs);
+        await this.fixture.whenStable();
+        this.detectChanges();
+    }
+
+    public clickElementAndAdvanceTime(elementName: string, elapsedMs: number = 0): void {
+        const element: DebugElement = this.findElement(elementName);
+        element.triggerEventHandler('click', null);
+        if (elapsedMs > 0) {
+            tick(elapsedMs);
         }
         this.detectChanges();
     }
 
     public forceChangeDetection(): void {
         this.fixture.debugElement.injector.get<ChangeDetectorRef>(ChangeDetectorRef).markForCheck();
+        this.detectChanges();
+    }
+
+    public async waitForStability(): Promise<void> {
+        await this.fixture.whenStable();
         this.detectChanges();
     }
 
@@ -357,6 +370,10 @@ export class SimpleComponentTestUtils<T> {
     public setInput(input: string, value: unknown): void {
         this.fixture.componentRef.setInput(input, value);
     }
+
+    public getTransform(element: string): string {
+        return Utils.getNonNullable(this.findElement(element).attributes.transform);
+    }
 }
 
 export class ComponentTestUtils<C extends AbstractGameComponent, P extends Comparable = string>
@@ -474,7 +491,6 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
             );
             await wrapper.setConfigFromParams();
             this.gameComponent.config.set(config);
-            tick(0);
         }
         const node: AbstractNode = new GameNode(
             state,
@@ -536,11 +552,21 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         return this.expectClickSuccessWithAsymmetricNaming(elementName, elementName, context);
     }
 
-    public async expectInterfaceClickSuccess(elementName: string, context?: string, waitInMs?: number): Promise<void> {
+    public expectClickSuccessAfter(elementName: string, action: () => void, context?: string): void {
+        const actualContext: string = context ?? 'expectClickSuccessAfter(' + elementName + ')';
+        action();
+        expect(this.cancelMoveSpy).withContext(actualContext).not.toHaveBeenCalledWith();
+        expect(this.chooseMoveSpy).withContext(actualContext).not.toHaveBeenCalledWith();
+        expect(this.onLegalUserMoveSpy).withContext(actualContext).not.toHaveBeenCalledWith();
+        expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(elementName);
+        this.canUserPlaySpy.calls.reset();
+    }
+
+    public async expectInterfaceClickSuccess(elementName: string, context?: string): Promise<void> {
         if (context == null) {
             context = 'expectInterfaceClickSuccess(' + elementName + ')';
         }
-        await this.clickElement(elementName, waitInMs);
+        await this.clickElement(elementName);
 
         expect(this.cancelMoveSpy).withContext(context).not.toHaveBeenCalledWith();
         expect(this.chooseMoveSpy).withContext(context).not.toHaveBeenCalledWith();
@@ -607,6 +633,20 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         return this.expectMoveSuccessWithAsymmetricNaming(elementName, elementName, move, clickAnimationDuration);
     }
 
+    public expectMoveSuccessAndAdvanceTime(elementName: string, move: Move, elapsedMs: number): void {
+        this.clickElementAndAdvanceTime(elementName, elapsedMs);
+        this.expectMoveToHaveSucceeded(elementName, move);
+    }
+
+    private expectMoveToHaveSucceeded(elementName: string, move: Move): void {
+        expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(elementName);
+        this.canUserPlaySpy.calls.reset();
+        expect(this.chooseMoveSpy).toHaveBeenCalledOnceWith(move);
+        this.chooseMoveSpy.calls.reset();
+        expect(this.onLegalUserMoveSpy).toHaveBeenCalledOnceWith(move);
+        this.onLegalUserMoveSpy.calls.reset();
+    }
+
     public async expectMoveSuccessWithAsymmetricNaming(
         nameInHtml: string,
         nameInFunction: string,
@@ -614,17 +654,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         clickAnimationDuration?: number,
     ): Promise<void> {
         await this.clickElement(nameInHtml);
-        if (clickAnimationDuration === undefined) {
-            tick(0);
-        } else {
-            tick(clickAnimationDuration);
-        }
-        expect(this.canUserPlaySpy).toHaveBeenCalledOnceWith(nameInFunction);
-        this.canUserPlaySpy.calls.reset();
-        expect(this.chooseMoveSpy).toHaveBeenCalledOnceWith(move);
-        this.chooseMoveSpy.calls.reset();
-        expect(this.onLegalUserMoveSpy).toHaveBeenCalledOnceWith(move);
-        this.onLegalUserMoveSpy.calls.reset();
+        this.expectMoveToHaveSucceeded(nameInFunction, move);
     }
 
     public async expectMoveFailure(elementName: string, reason: string, move: Move): Promise<void> {
@@ -645,7 +675,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
     }
 
     public async expectPassSuccess(move: Move): Promise<void> {
-        await this.clickElement('#pass-button', 0);
+        await this.clickElement('#pass-button');
         expect(this.chooseMoveSpy).toHaveBeenCalledOnceWith(move);
         this.chooseMoveSpy.calls.reset();
         expect(this.onLegalUserMoveSpy).toHaveBeenCalledOnceWith(move);
@@ -662,29 +692,36 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         element.triggerEventHandler('mouseleave', new MouseEvent('mouseleave'));
     }
 
-    public choose(player: Player, aiOrHuman: 'AI' | 'human'): void {
-        const dropDownName: string = player === Player.ZERO ? '#player-select-0' : '#player-select-1';
-        const selectAI: HTMLSelectElement = this.findElement(dropDownName).nativeElement;
-        selectAI.value = aiOrHuman === 'AI' ? selectAI.options[1].value : selectAI.options[0].value;
-        selectAI.dispatchEvent(new Event('change'));
+    public selectAIPlayer(player: Player, strategy: 'minimax' | 'iterative-deepening' | 'mcts' = 'minimax'): void {
+        const playerIndex: number = player.getValue();
+
+        this.selectValue(`#player-select-${playerIndex}`, strategy);
+        this.selectFirstOptionIfPresent(`#ai-profile-select-${playerIndex}`);
+        this.selectFirstOption(`#ai-option-select-${playerIndex}`);
+    }
+
+    private selectFirstOptionIfPresent(selector: string): void {
+        if (this.findElements(selector).length > 0) {
+            this.selectFirstOption(selector);
+        }
+    }
+
+    private selectFirstOption(selector: string): void {
+        const select: HTMLSelectElement = this.findElement(selector).nativeElement;
+        this.selectValue(selector, select.options[1].value);
+    }
+
+    private selectValue(selector: string, value: string): void {
+        const select: HTMLSelectElement = this.findElement(selector).nativeElement;
+        select.value = value;
+        select.dispatchEvent(new Event('change'));
         this.detectChanges();
         tick(0);
     }
 
-    public async choosingAILevel(player: Player): Promise<void> {
-        const profileDropDownName: string = player === Player.ZERO ? '#ai-profile-select-0' : '#ai-profile-select-1';
-        const profileSelect: HTMLSelectElement = this.findElement(profileDropDownName).nativeElement;
-        profileSelect.value = profileSelect.options[1].value;
-        profileSelect.dispatchEvent(new Event('change'));
-        this.detectChanges();
-        tick(0);
-        const boundDropDownName: string = player === Player.ZERO ? '#ai-option-select-0' : '#ai-option-select-1';
-        const selectDepth: HTMLSelectElement = this.findElement(boundDropDownName).nativeElement;
-        selectDepth.value = selectDepth.options[1].value;
-        selectDepth.dispatchEvent(new Event('change'));
-        const aiDepth: string = selectDepth.options[selectDepth.selectedIndex].label;
-        expect(aiDepth).toBe('Level 1');
-        this.detectChanges();
+    public selectHumanPlayer(player: Player): void {
+        const playerIndex: number = player.getValue();
+        this.selectChildElementOfDropDown(`#player-select-${playerIndex}`, `player-${playerIndex}-human`);
     }
 
 }
@@ -743,7 +780,7 @@ export async function setupEmulators(): Promise<unknown> {
     await FireAuth.setPersistence(FireAuth.getAuth(), FireAuth.inMemoryPersistence);
     await TestBed.configureTestingModule({
         providers: [
-            provideHttpClient(),
+            provideHttpClient(withXhr()),
             ConnectedUserService,
         ],
     }).compileComponents();
