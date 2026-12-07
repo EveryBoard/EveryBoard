@@ -2,8 +2,9 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "baseUrl": ".",
-        "module": "commonjs",
-        "moduleResolution": "node",
+        "ignoreDeprecations": "6.0",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
         "rootDir": "..",
         "paths": {
             "@everyboard/games": ["src/index.ts"],

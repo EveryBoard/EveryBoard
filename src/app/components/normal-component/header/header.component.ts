@@ -1,5 +1,7 @@
 import { NgClass } from '@angular/common';
-import { Component, OnInit, OnDestroy, Signal, WritableSignal, computed, inject, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy, Component, OnInit, OnDestroy, Signal, WritableSignal, computed, inject, signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCog, faSpinner, IconDefinition } from '@fortawesome/free-solid-svg-icons';
@@ -16,6 +18,7 @@ import { SettingsComponent } from '../settings/settings.component';
 @Component({
     selector: 'app-header',
     templateUrl: './header.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, FaIconComponent, SettingsComponent],
 })
 export class HeaderComponent implements OnInit, OnDestroy {

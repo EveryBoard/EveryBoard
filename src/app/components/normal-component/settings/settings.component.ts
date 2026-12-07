@@ -1,4 +1,6 @@
-import { Component, OutputEmitterRef, Signal, WritableSignal, inject, output, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy, Component, OutputEmitterRef, Signal, WritableSignal, inject, output, signal,
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { ArrayUtils, MGPOptional } from '@everyboard/lib';
@@ -11,6 +13,7 @@ type SettingOption<T> = { value: T; name: string }
 @Component({
     selector: 'app-settings',
     templateUrl: './settings.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule],
 })
 export class SettingsComponent {
