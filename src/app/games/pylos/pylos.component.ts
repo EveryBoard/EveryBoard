@@ -249,7 +249,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
     }
 
     private getBoardRotation(pointOfView: Player): string {
-        return `rotate(${ pointOfView.getValue() * 180 } ${ this.boardWidth / 2 } ${ this.boardHeight / 2 })`;
+        return this.getRotationAround(this.boardWidth / 2, this.boardHeight / 2, pointOfView.getValue() * 180);
     }
 
     private getPiecesCyForPlayer(player: Player): number {
