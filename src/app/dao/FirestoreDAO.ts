@@ -17,7 +17,7 @@ export interface FirestoreDocument<T> {
     data: T;
 }
 
-export type FirestoreCondition = [string, Firestore.WhereFilterOp, unknown]
+export type FirestoreCondition = [string, Firestore.WhereFilterOp, unknown];
 
 export interface IFirestoreDAO<T extends FirestoreJSONObject> {
 

@@ -4,7 +4,7 @@ export type FirebaseConfig = {
     projectId: string;
     storageBucket: string;
     messagingSenderId: string;
-}
+};
 
 export type Environment = {
     production: boolean;
@@ -13,4 +13,4 @@ export type Environment = {
     firebaseConfig: FirebaseConfig;
     useEmulators: boolean;
     backendURL: string;
-}
+};

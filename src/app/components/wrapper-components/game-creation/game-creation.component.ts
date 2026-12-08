@@ -51,7 +51,7 @@ type GameCreationViewInfo = {
     candidates: { name: string; isBot: boolean; elo: number }[];
     chosenOpponent?: string;
     candidateClasses: { [key: string]: string[] };
-}
+};
 @Component({
     selector: 'app-game-creation',
     templateUrl: './game-creation.component.html',

@@ -9,7 +9,7 @@ import { GameState } from './GameState';
 type Scale = {
     width: number;
     height: number;
-}
+};
 
 export abstract class OpenHexagonalGameState<T extends NonNullable<unknown>> extends GameState {
 

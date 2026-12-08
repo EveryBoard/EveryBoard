@@ -8,7 +8,7 @@ import { GameNode } from './GameNode';
 export type HeuristicBounds<B> = {
     player0Best: B;
     player1Best: B;
-}
+};
 
 /**
  * A heuristic assigns a specific value for a node.

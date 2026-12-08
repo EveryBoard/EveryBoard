@@ -19,19 +19,19 @@ export type MinimaxConfig<
     readonly prune?: boolean;
     readonly useTranspositionTables?: boolean;
     readonly hash?: (state: S) => string;
-}
+};
 
 export type MCTSConfig<M extends Move, S extends GameState, C extends RulesConfig> = {
     readonly id: string;
     readonly name: string;
     readonly moveGenerator: () => MoveGenerator<M, S, C>;
     readonly heuristic?: () => HeuristicWithBounds<M, S, BoardValue, C>;
-}
+};
 
 export type AIConfig<M extends Move, S extends GameState, C extends RulesConfig> = {
     readonly minimax: MinimaxConfig<M, S, C>[];
     readonly mcts: MCTSConfig<M, S, C>[];
-}
+};
 
 export const NoAIConfig: AIConfig<Move, GameState, RulesConfig> = {
     minimax: [],

@@ -24,7 +24,7 @@ export type LodestoneInfos = {
     board: LodestonePiece[][];
     captures: Coord[];
     moved: Coord[];
-}
+};
 
 export interface PressurePlateViewPosition {
     start: (plateIndex: number, plateWidth: number) => Coord;

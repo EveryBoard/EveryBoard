@@ -133,7 +133,7 @@ describe(`RulesConfigDescriptions`, () => {
 
 export type ConfigMock = {
     width: number;
-}
+};
 
 describe('RulesConfigDescription', () => {
 

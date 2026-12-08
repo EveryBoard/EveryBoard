@@ -245,7 +245,7 @@ export type MancalaTestEntries<C extends MancalaComponent<R>, R extends MancalaR
     capture: MancalaActionAndResult;
     fillThenCapture: MancalaActionAndResult;
     receivedMultiDistributionAnimation?: ReceivedMultiDistributionAnimationTestEntry;
-}
+};
 export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends MancalaRules>(
     entries: MancalaTestEntries<C, R>,
 ): void {

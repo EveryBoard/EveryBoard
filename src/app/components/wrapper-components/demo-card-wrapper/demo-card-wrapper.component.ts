@@ -15,7 +15,7 @@ export type DemoNodeInfo = {
     node: AbstractNode; // The demo node
     click: MGPOptional<string>; // An element to click
     config: RulesConfig;
-}
+};
 
 @Component({
     selector: 'app-demo-card',
