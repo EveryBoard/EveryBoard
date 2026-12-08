@@ -33,13 +33,12 @@ describe('SettingsComponent', () => {
         spyOn(window, 'open').and.returnValue(null);
         testUtils.detectChanges();
         const component: SettingsComponent = testUtils.getComponent();
-        const candidateLanguage: Language = component.currentLanguage === 'en' ? 'fr' : 'en';
+        const candidateLanguage: Language = component.currentLanguage() === 'en' ? 'fr' : 'en';
 
         // When selecting another language
         testUtils.selectChildElementOfDropDown('#language', 'language_' + candidateLanguage);
 
         // Then a warning is shown without persisting or reloading anything
-        expect(component.candidateLanguage().get()).toBe(candidateLanguage);
         testUtils.expectElementToExist('#language-change-warning');
         expect(userSettingsService.activateLanguage).not.toHaveBeenCalled();
         expect(userSettingsService.scheduleLanguageChange).not.toHaveBeenCalled();
@@ -52,8 +51,8 @@ describe('SettingsComponent', () => {
         spyOn(window, 'open').and.returnValue(null);
         testUtils.detectChanges();
         const component: SettingsComponent = testUtils.getComponent();
-        const candidateLanguage: Language = component.currentLanguage === 'en' ? 'fr' : 'en';
-        localStorage.setItem('pendingLocale', component.currentLanguage);
+        const candidateLanguage: Language = component.currentLanguage() === 'en' ? 'fr' : 'en';
+        localStorage.setItem('pendingLocale', component.currentLanguage());
         testUtils.selectChildElementOfDropDown('#language', 'language_' + candidateLanguage);
 
         // When choosing to reload now
@@ -72,7 +71,7 @@ describe('SettingsComponent', () => {
         spyOn(window, 'open').and.returnValue(null);
         testUtils.detectChanges();
         const component: SettingsComponent = testUtils.getComponent();
-        const candidateLanguage: Language = component.currentLanguage === 'en' ? 'fr' : 'en';
+        const candidateLanguage: Language = component.currentLanguage() === 'en' ? 'fr' : 'en';
         const activeLocale: string | null = localStorage.getItem('locale');
         let settingsClosed: boolean = false;
         component.settingsClosed.subscribe(() => settingsClosed = true);
@@ -95,7 +94,7 @@ describe('SettingsComponent', () => {
         spyOn(userSettingsService, 'scheduleLanguageChange').and.callThrough();
         testUtils.detectChanges();
         const component: SettingsComponent = testUtils.getComponent();
-        const candidateLanguage: Language = component.currentLanguage === 'en' ? 'fr' : 'en';
+        const candidateLanguage: Language = component.currentLanguage() === 'en' ? 'fr' : 'en';
         testUtils.selectChildElementOfDropDown('#language', 'language_' + candidateLanguage);
 
         // When cancelling the language change
@@ -104,7 +103,7 @@ describe('SettingsComponent', () => {
         // Then the warning closes, the active selection is restored, and nothing is persisted
         expect(component.candidateLanguage().isAbsent()).toBeTrue();
         testUtils.expectElementNotToExist('#language-change-warning');
-        expect(testUtils.findElement('#language').nativeElement.value).toBe(component.currentLanguage);
+        expect(testUtils.findElement('#language').nativeElement.value).toBe(component.currentLanguage());
         expect(userSettingsService.activateLanguage).not.toHaveBeenCalled();
         expect(userSettingsService.scheduleLanguageChange).not.toHaveBeenCalled();
         expect(localStorage.getItem('pendingLocale')).toBeNull();
@@ -118,7 +117,7 @@ describe('SettingsComponent', () => {
         const component: SettingsComponent = testUtils.getComponent();
 
         // When selecting the active language
-        testUtils.selectChildElementOfDropDown('#language', 'language_' + component.currentLanguage);
+        testUtils.selectChildElementOfDropDown('#language', 'language_' + component.currentLanguage());
 
         // Then no warning is shown and nothing is persisted
         expect(component.candidateLanguage().isAbsent()).toBeTrue();

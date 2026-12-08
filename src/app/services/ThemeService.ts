@@ -15,7 +15,7 @@ export class ThemeService {
     private readonly userSettingsService: UserSettingsService = inject(UserSettingsService);
 
     private readonly themeState: WritableSignal<Theme> = signal('dark');
-    private readonly availableThemes: Theme[] = ['dark', 'light'];
+    private readonly availableThemes: readonly Theme[] = ['dark', 'light'];
 
     public readonly theme: Signal<Theme> = this.themeState.asReadonly();
 

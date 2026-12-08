@@ -187,11 +187,10 @@ export class ArrayUtils {
     */
     public static find<T>(list: ReadonlyArray<T>, predicate: (element: T) => boolean): MGPOptional<T> {
         const element: T | undefined = list.find(predicate);
-        if (element != null) {
-            return MGPOptional.of(element);
-        } else {
+        if (element == null) {
             return MGPOptional.empty();
         }
+        return MGPOptional.of(element);
     }
 
 }

@@ -27,12 +27,12 @@
         <div class="control">
             <div class="select">
                 <select id="language"
-                        [value]="candidateLanguage().getOrElse(currentLanguage)"
+                        [value]="candidateLanguage().getOrElse(currentLanguage())"
                         (change)="changeLanguage($event)">
                     @for (language of availableLanguages; track language) {
                         <option [value]="language.value"
                                 id="language_{{ language.value }}"
-                                [selected]="language.value === currentLanguage">
+                                [selected]="language.value === currentLanguage()">
                             {{ language.name }}
                         </option>
                     }

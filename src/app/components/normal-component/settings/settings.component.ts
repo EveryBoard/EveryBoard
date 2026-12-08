@@ -30,20 +30,17 @@ export class SettingsComponent {
         { value: 'dark', name: $localize`Dark` },
     ];
     public readonly currentTheme: Signal<Theme> = this.themeService.theme;
-    public readonly currentLanguage: Language;
+    public readonly currentLanguage: Signal<Language> = signal(this.userSettingsService.getLanguage()).asReadonly();
     public readonly candidateLanguage: WritableSignal<MGPOptional<Language>> = signal(MGPOptional.empty());
     public readonly settingsClosed: OutputEmitterRef<void> = output();
 
-    public constructor() {
-        this.currentLanguage = this.userSettingsService.getLanguage();
-    }
     public changeLanguage(event: Event): void {
         const target: HTMLSelectElement = event.target as HTMLSelectElement;
         const selectedLanguage: MGPOptional<SettingOption<Language>> = ArrayUtils.find(
             this.availableLanguages,
             (language: SettingOption<Language>): boolean => language.value === target.value,
         );
-        if (selectedLanguage.isPresent() && selectedLanguage.get().value !== this.currentLanguage) {
+        if (selectedLanguage.isPresent() && selectedLanguage.get().value !== this.currentLanguage()) {
             this.candidateLanguage.set(MGPOptional.of(selectedLanguage.get().value));
         } else {
             this.candidateLanguage.set(MGPOptional.empty());

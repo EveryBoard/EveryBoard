@@ -31,8 +31,7 @@ describe('HeaderComponent', () => {
         await userDAO.set(UserMocks.CONNECTED_AUTH_USER.id, UserMocks.CONNECTED);
     }));
     afterEach(() => {
-        localStorage.removeItem('locale');
-        localStorage.removeItem('pendingLocale');
+        localStorage.clear();
     });
 
     it('should create', fakeAsync(() => {

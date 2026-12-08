@@ -19,10 +19,6 @@ export class LocaleUtils {
         const locale: string = foundLocale.slice(0, 2).toLowerCase(); // from en-US or fr-BE, we only want en or fr
         const validLocale: Locale | undefined =
             validLocales.find((candidate: Locale): boolean => candidate === locale);
-        if (validLocale != null) {
-            return validLocale;
-        } else {
-            return defaultLocale;
-        }
+        return validLocale ?? defaultLocale;
     }
 }
