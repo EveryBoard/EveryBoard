@@ -6,7 +6,11 @@ services:
       context: .
       dockerfile: ci/Dockerfile.frontend
       target: frontend
-    command: npm run build
+    command: >-
+      sh -c "npm run dependencies:build &&
+      npm exec -- ng build --configuration=production &&
+      npm exec -- ng build --configuration=dev &&
+      npm exec -- ng build --configuration=test,debug"
 
   frontend-tests:
     build:
