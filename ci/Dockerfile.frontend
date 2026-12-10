@@ -12,7 +12,6 @@ RUN npm ci \
     && npm --prefix games ci
 
 COPY . .
-RUN cp src/app/firebaseConfig.ts.dummy src/app/firebaseConfig.ts
 
 FROM frontend AS python-ci
 

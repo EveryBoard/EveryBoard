@@ -4,6 +4,8 @@ export type FirebaseConfig = {
     projectId: string;
     storageBucket: string;
     messagingSenderId: string;
+    databaseURL?: string;
+    appId?: string;
 };
 
 export type Environment = {
