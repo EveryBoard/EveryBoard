@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { P4Config, P4Rules } from '@everyboard/games/p4';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
+import { BotIdentifier } from '../../../domain/BotIdentifier';
 import { FirstPlayer, Status, GameType, ConfigRoom, GameDuration } from '../../../domain/ConfigRoom';
 import { ConfigRoomMocks } from '../../../domain/ConfigRoomMocks.spec';
 import { MinimalUser } from '../../../domain/MinimalUser';
@@ -61,7 +62,7 @@ describe('GameCreationComponent', () => {
         await clickElement('#presenceOf_' + candidate.name);
         configRoomService.mockConfigRoomUpdate({
             ...ConfigRoomMocks.getInitial(defaultConfig),
-            chosenOpponent: { user: candidate, elo: 0 },
+            chosenOpponent: { user: candidate, elo: 0, botIdentifier: null },
         });
     }
     async function clickElement(elementName: string): Promise<void> {
@@ -245,6 +246,24 @@ describe('GameCreationComponent', () => {
                 const eloComponent: EloComponent = testUtils.findElementByDirective(EloComponent).componentInstance;
                 expect(eloComponent.elo()).toBe(42.1);
             }));
+
+            it('should display a bot candidate using its bot display name', fakeAsync(async() => {
+                // Given a component that is loaded and a bot candidate identifier
+                await awaitComponentInitialization();
+                const botCandidate: MinimalUser = { ...candidate, isBot: true };
+                const botIdentifier: BotIdentifier = {
+                    displayName: 'Perfect P4',
+                    parameters: { version: 1 },
+                };
+
+                // When the bot candidate arrives
+                configRoomService.mockCandidateJoined(botCandidate, 42.1, botIdentifier);
+
+                // Then its bot display name is shown instead of its account name
+                const candidateElement: HTMLElement = findElement('#candidate_' + candidate.name).nativeElement;
+                expect(candidateElement.innerText).toContain(botIdentifier.displayName);
+                expect(candidateElement.innerText).not.toContain(candidate.name);
+            }));
         });
 
         describe('Candidate/chosenOpponent clean departure', () => {
@@ -291,6 +310,31 @@ describe('GameCreationComponent', () => {
         });
 
         describe('Chosing Opponent', () => {
+            it('should select the bot account and show the bot display name', fakeAsync(async() => {
+                // Given a creator and a bot candidate with a different display name
+                await awaitComponentInitialization();
+                const botCandidate: MinimalUser = { ...candidate, isBot: true };
+                const botIdentifier: BotIdentifier = {
+                    displayName: 'Perfect P4',
+                    parameters: { version: 1 },
+                };
+                configRoomService.mockCandidateJoined(botCandidate, 0, botIdentifier);
+                spyOn(configRoomService, 'selectOpponent');
+
+                // When the creator selects the bot and the server confirms the selection
+                await clickElement('#presenceOf_' + botCandidate.name);
+                await receiveConfigRoomUpdate({
+                    ...ConfigRoomMocks.getInitial(defaultConfig),
+                    chosenOpponent: { user: botCandidate, elo: 0, botIdentifier },
+                });
+
+                // Then the selection request identifies the bot account and the UI shows the bot display name
+                expect(configRoomService.selectOpponent).toHaveBeenCalledOnceWith(botCandidate);
+                expectElementToExist('#selected_' + botCandidate.name);
+                const firstPlayerButton: HTMLElement = findElement('#firstPlayerOpponent').nativeElement;
+                expect(firstPlayerButton.textContent).toEqual(`${ botIdentifier.displayName } starts`);
+            }));
+
             it('should modify config room, make proposal possible, and select opponent when choosing opponent', fakeAsync(async() => {
                 // Given a component with candidate present but not selected
                 await awaitComponentInitialization();
@@ -375,14 +419,14 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: { user: candidate, elo: 0 },
+                    chosenOpponent: { user: candidate, elo: 0, botIdentifier: null },
                     status: Status.CONFIG_PROPOSED,
                 });
 
                 // Then currentConfigRoom should be updated with the proposed config
                 const proposedConfig: ConfigRoom = {
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: { user: candidate, elo: 0 },
+                    chosenOpponent: { user: candidate, elo: 0, botIdentifier: null },
                     status: Status.CONFIG_PROPOSED,
                 };
                 expect(component.currentConfigRoom).toEqual(proposedConfig);
@@ -405,7 +449,7 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: { user: candidate, elo: 0 },
+                    chosenOpponent: { user: candidate, elo: 0, botIdentifier: null },
                     rulesConfig: proposedRulesConfig,
                     status: Status.CONFIG_PROPOSED,
                 });
@@ -439,7 +483,7 @@ describe('GameCreationComponent', () => {
                 await proposeConfig();
                 configRoomService.mockConfigRoomUpdate({
                     ...ConfigRoomMocks.getInitialRandom(defaultConfig),
-                    chosenOpponent: { user: candidate, elo: 0 },
+                    chosenOpponent: { user: candidate, elo: 0, botIdentifier: null },
                     status: Status.CONFIG_PROPOSED,
                 });
                 testUtils.detectChanges();

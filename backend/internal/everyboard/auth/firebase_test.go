@@ -9,29 +9,38 @@ import (
 
 func TestFirebaseInitializeFailures(t *testing.T) {
 	t.Run("EmulatorMissingProjectID", func(t *testing.T) {
+		// Given Firebase emulator mode with no project ID
 		f := &Firebase{
 			UseEmulator: true,
 			ProjectID:   "",
 		}
+		// When initializing Firebase
 		err := f.Initialize()
+		// Then initialization fails
 		require.Error(t, err, "expected Firebase initialization to fail without project id in emulator mode")
 	})
 
 	t.Run("NoEmulatorMissingServiceAccount", func(t *testing.T) {
+		// Given production mode (no emulator) with no service account path
 		f := &Firebase{
 			UseEmulator:        false,
 			ServiceAccountFile: "",
 		}
+		// When initializing Firebase
 		err := f.Initialize()
+		// Then initialization fails
 		require.Error(t, err, "expected Firebase initialization to fail without service account file")
 	})
 
 	t.Run("NoEmulatorInvalidServiceAccount", func(t *testing.T) {
+		// Given production mode with a nonexistent service account file
 		f := &Firebase{
 			UseEmulator:        false,
 			ServiceAccountFile: "non-existent-file.json",
 		}
+		// When initializing Firebase
 		err := f.Initialize()
+		// Then initialization fails
 		require.Error(t, err, "expected Firebase initialization to fail with missing service account file")
 	})
 }
@@ -67,20 +76,26 @@ func TestVerifyTokenEdgeCases(t *testing.T) {
 
 func TestFetchUserDocumentEdgeCases(t *testing.T) {
 	t.Run("MissingUsername", func(t *testing.T) {
+		// Given a Firebase user document without a username
 		InitializeFirebaseForTest(t, &FirebaseMock{
 			documentToFetch: map[string]any{},
 		})
+		// When fetching the document
 		_, err := FetchUserDocument(t.Context(), "user1")
+		// Then the document is rejected
 		require.Error(t, err, "expected user document without username to fail")
 	})
 
 	t.Run("InvalidUsernameType", func(t *testing.T) {
+		// Given a Firebase user document with a numeric username
 		InitializeFirebaseForTest(t, &FirebaseMock{
 			documentToFetch: map[string]any{
 				"username": 123,
 			},
 		})
+		// When fetching the document
 		_, err := FetchUserDocument(context.Background(), "user1")
+		// Then the document is rejected
 		require.Error(t, err, "expected user document with non-string username to fail")
 	})
 }
