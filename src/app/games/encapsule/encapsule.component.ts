@@ -22,13 +22,13 @@ import { RingComponent } from '../common/ring/ring.component';
 type SquareData = {
     readonly coordClasses: ReadonlyArray<string> | string;
     readonly piecesData: ReadonlyArray<PieceData>;
-}
+};
 
 type PieceData = {
     readonly radius: number;
     readonly classes: ReadonlyArray<string>;
     readonly translate: string;
-}
+};
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

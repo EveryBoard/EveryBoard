@@ -37,7 +37,7 @@ export type MancalaDistributionResult = {
     resultingState: MancalaState;
 
     endsUpInStore: boolean;
-}
+};
 
 export type MancalaDropResult = {
 
@@ -46,7 +46,7 @@ export type MancalaDropResult = {
     capturedSum: number;
 
     resultingState: MancalaState;
-}
+};
 
 export class MancalaNode extends GameNode<MancalaMove, MancalaState> {}
 
