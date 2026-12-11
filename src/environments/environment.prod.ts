@@ -1,4 +1,4 @@
-import { firebaseConfig } from '../app/firebaseConfig';
+import { firebaseConfig } from '../app/firebaseConfig.prod';
 
 import { Environment } from './environment-type';
 
