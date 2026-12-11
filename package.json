@@ -65,7 +65,7 @@
     "@angular/compiler-cli": "^22.3.2",
     "@angular/localize": "^22.3.2",
     "@eslint/js": "^9.39.5",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/jasmine": "^6.0.0",
     "@types/node": "^24.13.3",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
