@@ -9,8 +9,11 @@ import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 export class CheckersPiece {
 
     public static readonly ZERO: CheckersPiece = new CheckersPiece(Player.ZERO, false);
+
     public static readonly ONE: CheckersPiece = new CheckersPiece(Player.ONE, false);
+
     public static readonly ZERO_PROMOTED: CheckersPiece = new CheckersPiece(Player.ZERO, true);
+
     public static readonly ONE_PROMOTED: CheckersPiece = new CheckersPiece(Player.ONE, true);
 
     private constructor(public readonly player: Player, public readonly isPromoted: boolean) {}
@@ -113,11 +116,10 @@ export class CheckersStack {
         }
         return result;
     }
+
 }
 
 export class CheckersState extends GameStateWithTable<CheckersStack> {
-
-    public static readonly SIZE: number = 7;
 
     protected constructor(board: Table<CheckersStack>, turn: number) {
         // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
