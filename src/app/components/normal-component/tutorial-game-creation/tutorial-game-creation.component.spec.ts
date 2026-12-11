@@ -12,6 +12,7 @@ describe('TutorialGameCreationComponent', () => {
 
     beforeEach(async() => {
         testUtils = await SimpleComponentTestUtils.create(TutorialGameCreationComponent);
+        testUtils.detectChanges();
     });
 
     it('should create and redirect to chosen game', fakeAsync(async() => {
@@ -20,9 +21,9 @@ describe('TutorialGameCreationComponent', () => {
         spyOn(router, 'navigate').and.resolveTo(true);
 
         // When picking a game
-        await testUtils.getComponent().pickGame('whateverGame');
+        await testUtils.clickElement('#image-Awale');
 
         // Then the user is redirected to its tutorial
-        expect(router.navigate).toHaveBeenCalledOnceWith(['/tutorial/', 'whateverGame']);
+        expect(router.navigate).toHaveBeenCalledOnceWith(['/tutorial/', 'Awale']);
     }));
 });
