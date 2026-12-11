@@ -240,7 +240,7 @@ describe('DiaballikComponent', () => {
             MGPOptional.of(DiaballikBallPass.from(new Coord(3, 6), new Coord(4, 6)).get()),
         );
         const previousState: DiaballikState = DiaballikRules.get().getInitialState();
-        testUtils.setupState(state, { previousMove, previousState });
+        await testUtils.setupState(state, { previousMove, previousState });
 
         testUtils.expectElementToHaveClass('#space-1-6', 'moved-fill');
         testUtils.expectElementToHaveClass('#space-1-5', 'moved-fill');
