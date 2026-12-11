@@ -58,7 +58,7 @@ interface PylosIdleMoveAttempt {
 interface PylosClimbingMoveAttempt {
     readonly phase: 'climbing';
     readonly constructedState: PylosState;
-    readonly startingCoord: PylosCoord;
+    readonly climbingCoord: PylosCoord;
 }
 
 interface PylosCapturingMoveAttempt {
@@ -88,8 +88,8 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
     protected readonly boardTranslation: string =
         this.getSVGTranslation(this.STROKE_WIDTH / 2, (this.STROKE_WIDTH / 2) + this.pieceRowHeight);
     protected readonly captureValidationTranslation: string = this.getTranslationAtXY(4, 4);
-    private readonly writableBoardRotation: WritableSignal<string> = signal(this.getBoardRotation(Player.ZERO));
-    protected readonly boardRotation: Signal<string> = this.writableBoardRotation.asReadonly();
+    protected readonly boardRotation: Signal<string> = computed(() =>
+        this.getRotationAround(this.boardWidth / 2, this.boardHeight / 2));
 
     protected override computeViewBox(): ViewBox {
         return new ViewBox(0, 0, this.boardWidth, this.boardHeight);
@@ -243,15 +243,6 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
         this.hasAsymmetricBoard = true;
     }
 
-    public override setPointOfView(pointOfView: Player): void {
-        super.setPointOfView(pointOfView);
-        this.writableBoardRotation.set(this.getBoardRotation(pointOfView));
-    }
-
-    private getBoardRotation(pointOfView: Player): string {
-        return this.getRotationAround(this.boardWidth / 2, this.boardHeight / 2, pointOfView.getValue() * 180);
-    }
-
     private getPiecesCyForPlayer(player: Player): number {
         if (player === Player.ONE) {
             return this.pieceRowHeight / 2;
@@ -289,7 +280,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             return this.cancelMove(RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
         }
         const moveAttempt: PylosMoveAttempt = this.moveAttempt();
-        if (moveAttempt.phase === 'climbing' && moveAttempt.startingCoord.equals(coord)) {
+        if (moveAttempt.phase === 'climbing' && moveAttempt.climbingCoord.equals(coord)) {
             return this.cancelMove();
         }
         if (moveAttempt.phase === 'capturing') {
@@ -310,7 +301,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
         // Starting to describe a climbing move
         this.moveAttempt.set({
             phase: 'climbing',
-            startingCoord: clickedCoord,
+            climbingCoord: clickedCoord,
             constructedState: this.state().removePieceAt(clickedCoord),
         });
         return MGPValidation.SUCCESS;
@@ -379,7 +370,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             this.moveAttempt.set({
                 phase: 'capturing',
                 startingCoord: moveAttempt.phase === 'climbing' ?
-                    MGPOptional.of(moveAttempt.startingCoord) :
+                    MGPOptional.of(moveAttempt.climbingCoord) :
                     MGPOptional.empty(),
                 landingCoord: coord,
                 constructedState: moveAttempt.constructedState.dropCurrentPlayersPieceAt(coord),
@@ -388,7 +379,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             return MGPValidation.SUCCESS; // now player can click on their captures
         } else {
             if (moveAttempt.phase === 'climbing') {
-                const move: PylosMove = PylosMove.ofClimb(moveAttempt.startingCoord, coord, []);
+                const move: PylosMove = PylosMove.ofClimb(moveAttempt.climbingCoord, coord, []);
                 return this.chooseMove(move);
             }
             return this.chooseMove(PylosMove.ofDrop(coord, []));
@@ -465,7 +456,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             classes.push('last-move-stroke');
         }
         const moveAttempt: PylosMoveAttempt = this.moveAttempt();
-        const startingCoord: boolean = moveAttempt.phase === 'climbing' && moveAttempt.startingCoord.equals(c);
+        const startingCoord: boolean = moveAttempt.phase === 'climbing' && moveAttempt.climbingCoord.equals(c);
         const landingCoord: boolean = moveAttempt.phase === 'capturing' && moveAttempt.landingCoord.equals(c);
         if (startingCoord || landingCoord) {
             classes.push('selected-stroke');
@@ -514,7 +505,7 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
     private mustDisplayLandingCoord(coord: PylosCoord): boolean {
         const moveAttempt: PylosMoveAttempt = this.moveAttempt();
         if (moveAttempt.phase === 'climbing') {
-            return moveAttempt.startingCoord.z < coord.z;
+            return moveAttempt.climbingCoord.z < coord.z;
         } else {
             return true;
         }
