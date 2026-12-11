@@ -12,7 +12,6 @@ RUN npm ci \
     && npm --prefix games ci
 
 COPY . .
-RUN cp src/app/firebaseConfig.ts.dummy src/app/firebaseConfig.ts
 
 FROM frontend AS python-ci
 
@@ -42,7 +41,7 @@ RUN pip install --no-cache-dir --requirement scripts/requirements.txt \
     && rm -rf /var/lib/apt/lists/*
 RUN npx firebase setup:emulators:firestore
 
-FROM golang:1.27.4-trixie AS e2e-backend-build
+FROM golang:1.27.5-trixie AS e2e-backend-build
 
 ENV GOTOOLCHAIN=local
 

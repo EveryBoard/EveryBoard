@@ -2,7 +2,7 @@
      class="board"
      [attr.viewBox]="viewBoxString()"
      preserveAspectRatio="xMidYMid meet">
-    <g [attr.transform]="'rotate(' + getPointOfView().getValue() * 180 + ' ' + (boardWidth() / 2) + ' ' + (boardHeight() / 2) + ')'">
+    <g [attr.transform]="getRotationAround(boardWidth() / 2, boardHeight() / 2)">
         @for (remainingPieceOneCenter of remainingPieceOneCenters(); track $index) {
             <circle [attr.cx]="remainingPieceOneCenter"
                     [attr.cy]="pieceRadius()"
