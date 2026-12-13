@@ -201,7 +201,7 @@ export function DoCheckersTests<
                 }
             }));
 
-            it('should highlight piece that can move this turn (when forced capture)', fakeAsync(async() => {console.clear()
+            it('should highlight piece that can move this turn (when forced capture)', fakeAsync(async() => {
                 // Given a board where current player have 3 "mobile" pieces but one must capture
                 // When displaying the board
                 await testUtils.setupState(entries.forcedCaptureTest.state);

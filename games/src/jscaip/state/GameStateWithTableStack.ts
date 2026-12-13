@@ -12,7 +12,7 @@ export class Stack<T> {
     public constructor(public readonly pieces: ReadonlyArray<T>) {}
 
     public from(pieces: ReadonlyArray<T>): this {
-        return new Stack(pieces) as this; // TODO: not piece ?
+        return new Stack(pieces) as this;
     }
 
     public isEmpty(): boolean {
@@ -56,7 +56,6 @@ export class GameStateWithTableStack<T, S extends Stack<T> = Stack<T>> extends G
     }
 
     public from(board: Table<S>, turn: number): this {
-        console.log('old from')
         return new GameStateWithTableStack(board, turn) as this;
     }
 
@@ -68,14 +67,12 @@ export class GameStateWithTableStack<T, S extends Stack<T> = Stack<T>> extends G
             coord,
             value,
             (oldState: this, newBoard: Table<S>) => {
-                console.log('old state . from should be good')
                 return oldState.from(newBoard, oldState.turn);
             },
         );
     }
 
     public remove(coord: Coord): this {
-        console.log('remove', coord.toString(), 'on', this)
         return this.set(coord, this.getPieceAt(coord).from([]));
     }
 
