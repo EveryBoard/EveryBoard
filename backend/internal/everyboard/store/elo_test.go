@@ -11,18 +11,18 @@ import (
 )
 
 func TestUpdateElosSuccess(t *testing.T) {
+	// Given two users with initialized Elo records
 	store, _ := InitDatabase(sqlite.Open(":memory:"))
 	winner := model.MinimalUser{ID: "w", Name: "winner"}
 	loser := model.MinimalUser{ID: "l", Name: "loser"}
 
-	// Initialize Elos
 	_, _, _ = store.GetElos("test", winner, loser)
 
-	// Update should now work
+	// When updating both ratings
 	err := store.UpdateElos("test", winner, model.Elo{UserID: "w", GameName: "test", CurrentElo: 100}, loser, model.Elo{UserID: "l", GameName: "test", CurrentElo: 50})
 	require.NoError(t, err, "cannot update elos")
 
-	// GetElos should retrieve them
+	// Then subsequent reads return both updated ratings
 	ew, el, err := store.GetElos("test", winner, loser)
 	require.NoError(t, err, "error when getting elo")
 	assert.InDelta(t, 100.0, ew.CurrentElo, 0.000001, "expected 100 and 50")
@@ -30,12 +30,14 @@ func TestUpdateElosSuccess(t *testing.T) {
 }
 
 func TestGetElosMissingUser(t *testing.T) {
+	// Given an empty ratings store
 	store, _ := InitDatabase(sqlite.Open(":memory:"))
 	u1 := model.MinimalUser{ID: "u1", Name: "u1"}
 	u2 := model.MinimalUser{ID: "u2", Name: "u2"}
 
-	// Should work even if users don't exist (returns 0.0 elo)
+	// When looking up two users with no rating records
 	ew, el, err := store.GetElos("test", u1, u2)
+	// Then both ratings default to zero
 	require.NoError(t, err, "error when getting elo")
 	assert.InDelta(t, 0.0, ew.CurrentElo, 0.000001, "expected 0.0 elos")
 	assert.InDelta(t, 0.0, el.CurrentElo, 0.000001, "expected 0.0 elos")

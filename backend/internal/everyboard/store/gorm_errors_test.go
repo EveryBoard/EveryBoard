@@ -26,20 +26,26 @@ func TestInitDatabaseFailure(t *testing.T) {
 }
 
 func TestGetEloDoesNotExist(t *testing.T) {
+	// Given a user with no rating for the game
 	store, _ := InitDatabase(sqlite.Open(":memory:"))
 	user := model.MinimalUser{ID: "non-existent", Name: "non-existent"}
+	// When looking up the user’s Elo
 	elo, err := store.GetElo("some-game", user)
+	// Then the lookup succeeds with a zero rating
 	require.NoError(t, err, "error when getting elo")
 	assert.InDelta(t, 0.0, elo.CurrentElo, 0.000001, "expected 0.0 elo")
 }
 
 func TestUpdateElosTransaction(t *testing.T) {
+	// Given an initialized store
 	store, _ := InitDatabase(sqlite.Open(":memory:"))
 
 	// Transaction that returns an error
+	// When the transaction callback returns an error
 	err := store.Transaction(func(_ Store) error {
 		return errors.New("forced transaction failure")
 	})
+	// Then the store returns the callback error
 	require.Error(t, err, "expected transaction callback error to be returned")
 }
 

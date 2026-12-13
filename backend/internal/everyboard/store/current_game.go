@@ -1,6 +1,7 @@
 package store
 
 import (
+	"encoding/json"
 	"errors"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/apperror"
@@ -14,6 +15,10 @@ func (s *GORMStore) GetCurrentGame(user model.MinimalUser) (*model.CurrentGame, 
 	result := s.db.Model(&model.CurrentGame{}).Where("user_id = ?", user.ID).First(&currentGame)
 	if result.RowsAffected == 0 {
 		return nil, nil // No current game
+	}
+	// GORM can allocate the embedded opponent while scanning NULL columns.
+	if currentGame.Opponent != nil && currentGame.Opponent.User.ID == "" {
+		currentGame.Opponent = nil
 	}
 	return &currentGame, wrapError("GetCurrentGame", result.Error)
 }
@@ -32,25 +37,52 @@ func (s *GORMStore) UpdateCurrentGame(user model.MinimalUser, currentGame *model
 	var opponentID any
 	var opponentName any
 	var opponentIsBot any
+	var opponentElo any
+	var opponentBotIdentifier any
 	if currentGame.Opponent != nil {
-		opponentID = currentGame.Opponent.ID
-		opponentName = currentGame.Opponent.Name
-		opponentIsBot = currentGame.Opponent.IsBot
+		opponentID = currentGame.Opponent.User.ID
+		opponentName = currentGame.Opponent.User.Name
+		opponentIsBot = currentGame.Opponent.User.IsBot
+		opponentElo = currentGame.Opponent.Elo
+		identifier, err := serializeBotIdentifier(currentGame.Opponent.BotIdentifier)
+		if err != nil {
+			return err
+		}
+		opponentBotIdentifier = identifier
+	}
+	creatorBotIdentifier, err := serializeBotIdentifier(currentGame.Creator.BotIdentifier)
+	if err != nil {
+		return err
 	}
 	result := s.db.Model(&model.CurrentGame{}).Where("user_id = ?", user.ID).Updates(map[string]any{
-		"user_name":       currentGame.User.Name,
-		"user_is_bot":     currentGame.User.IsBot,
-		"game_id":         currentGame.GameID,
-		"game_name":       currentGame.GameName,
-		"creator_id":      currentGame.Creator.ID,
-		"creator_name":    currentGame.Creator.Name,
-		"creator_is_bot":  currentGame.Creator.IsBot,
-		"opponent_id":     opponentID,
-		"opponent_name":   opponentName,
-		"opponent_is_bot": opponentIsBot,
-		"role":            currentGame.Role,
+		"user_name":               currentGame.User.Name,
+		"user_is_bot":             currentGame.User.IsBot,
+		"game_id":                 currentGame.GameID,
+		"game_name":               currentGame.GameName,
+		"creator_id":              currentGame.Creator.User.ID,
+		"creator_name":            currentGame.Creator.User.Name,
+		"creator_is_bot":          currentGame.Creator.User.IsBot,
+		"creator_elo":             currentGame.Creator.Elo,
+		"creator_bot_identifier":  creatorBotIdentifier,
+		"opponent_id":             opponentID,
+		"opponent_name":           opponentName,
+		"opponent_is_bot":         opponentIsBot,
+		"opponent_elo":            opponentElo,
+		"opponent_bot_identifier": opponentBotIdentifier,
+		"role":                    currentGame.Role,
 	})
 	return wrapError("UpdateCurrentGame", result.Error)
+}
+
+func serializeBotIdentifier(identifier *model.BotIdentifier) (any, error) {
+	if identifier == nil {
+		return nil, nil
+	}
+	serialized, err := json.Marshal(identifier)
+	if err != nil {
+		return nil, wrapError("serializeBotIdentifier", err)
+	}
+	return string(serialized), nil
 }
 
 func (s *GORMStore) RemoveCurrentGame(user model.MinimalUser) error {
