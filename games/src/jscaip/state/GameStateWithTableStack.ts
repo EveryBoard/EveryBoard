@@ -8,8 +8,6 @@ import { GameStateWithTable } from './GameStateWithTable';
 
 export class Stack<T> {
 
-    // public static EMPTY: Stack<T> = new Stack<T>([]);
-
     // The list of pieces is from top to bottom
     public constructor(public readonly pieces: ReadonlyArray<T>) {}
 
@@ -58,6 +56,7 @@ export class GameStateWithTableStack<T, S extends Stack<T> = Stack<T>> extends G
     }
 
     public from(board: Table<S>, turn: number): this {
+        console.log('old from')
         return new GameStateWithTableStack(board, turn) as this;
     }
 
@@ -68,13 +67,15 @@ export class GameStateWithTableStack<T, S extends Stack<T> = Stack<T>> extends G
             this,
             coord,
             value,
-            (_: this, newBoard: Table<S>) => {
-                return new GameStateWithTableStack(newBoard, this.turn) as this;
+            (oldState: this, newBoard: Table<S>) => {
+                console.log('old state . from should be good')
+                return oldState.from(newBoard, oldState.turn);
             },
         );
     }
 
     public remove(coord: Coord): this {
+        console.log('remove', coord.toString(), 'on', this)
         return this.set(coord, this.getPieceAt(coord).from([]));
     }
 

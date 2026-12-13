@@ -70,10 +70,6 @@ export class CheckersStack extends Stack<CheckersPiece> {
         }
     }
 
-    public override get(index: number): CheckersPiece {
-        return this.pieces[index];
-    }
-
     public override toString(length: number): string {
         let leftFill: number = length - this.getStackSize();
         let result: string = '';
@@ -89,6 +85,10 @@ export class CheckersStack extends Stack<CheckersPiece> {
 }
 
 export class CheckersState extends GameStateWithTableStack<CheckersPiece, CheckersStack> {
+
+    public override from(board: Table<CheckersStack>, turn: number): this {
+        return new CheckersState(board, turn) as this;
+    }
 
     public getStacksOf(player: Player): Coord[] {
         const stackCoords: Coord[] = [];
