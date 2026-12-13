@@ -204,7 +204,7 @@ export class DiaballikComponent extends RectangularGameComponent<
         if (moved.contains(coord)) {
             classes.push('moved-fill');
         }
-        return [];
+        return classes;
     }
 
     public getPieceClasses(x: number, y: number, piece: DiaballikPiece): string[] {
