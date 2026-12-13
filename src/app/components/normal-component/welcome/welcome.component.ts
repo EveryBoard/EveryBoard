@@ -1,4 +1,6 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+    AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, Signal, inject, viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faNetworkWired, faDesktop, faBookOpen, IconDefinition } from '@fortawesome/free-solid-svg-icons';
@@ -14,10 +16,24 @@ import { PickGameComponent } from '../pick-game/pick-game.component';
 @Component({
     selector: 'app-welcome',
     templateUrl: './welcome.component.html',
+    styles: [`
+        dialog {
+            width: auto;
+            max-width: none;
+            height: auto;
+            max-height: none;
+            border: 0;
+            background: transparent;
+        }
+
+        dialog::backdrop {
+            background: transparent;
+        }
+    `],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, PickGameComponent],
 })
-export class WelcomeComponent {
+export class WelcomeComponent implements AfterViewChecked {
 
     public readonly router: Router = inject(Router);
     public readonly messageDisplayer: MessageDisplayer = inject(MessageDisplayer);
@@ -31,6 +47,9 @@ export class WelcomeComponent {
     public readonly iconTutorial: IconDefinition = faBookOpen;
 
     public gameInfoDetails: MGPOptional<GameInfo> = MGPOptional.empty();
+
+    private readonly gameInfoDialog: Signal<ElementRef<HTMLDialogElement> | undefined> =
+        viewChild<ElementRef<HTMLDialogElement>>('gameInfoModal');
 
     public constructor()
     {
@@ -72,7 +91,20 @@ export class WelcomeComponent {
         this.gameInfoDetails = GameInfo.getByUrlName(game);
     }
 
+    public ngAfterViewChecked(): void {
+        const dialog: HTMLDialogElement | undefined = this.gameInfoDialog()?.nativeElement;
+        if (dialog != null && dialog.open === false) {
+            dialog.showModal();
+        }
+    }
+
+    public cancelInfo(event: Event): void {
+        event.preventDefault(); // Let closeInfo() handle Escape instead of the browser.
+        this.closeInfo();
+    }
+
     public closeInfo(): void {
+        this.gameInfoDialog()?.nativeElement.close();
         this.gameInfoDetails = MGPOptional.empty();
     }
 }
