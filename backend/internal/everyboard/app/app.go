@@ -11,7 +11,7 @@ import (
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/store"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/transport/ws"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 type Dependencies struct {

@@ -13,7 +13,7 @@ import { DiaballikMove, DiaballikBallPass, DiaballikSubMove, DiaballikTranslatio
 import { DiaballikMoveGenerator } from '@everyboard/games/diaballik';
 import { DefeatCoords, DiaballikRules, VictoryCoord, VictoryOrDefeatCoords } from '@everyboard/games/diaballik';
 import { DiaballikPiece, DiaballikState } from '@everyboard/games/diaballik';
-import { MGPFallible, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
+import { MGPFallible, MGPOptional, MGPValidation, Set, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
@@ -41,20 +41,20 @@ export class DiaballikComponent extends RectangularGameComponent<
     protected readonly INDICATOR_SIZE: number = 20;
 
     private readonly victoryCoord: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
-    private readonly loserCoords: WritableSignal<Coord[]> = signal([]);
-    protected readonly blockedLines: WritableSignal<Line[]> = signal([]);
+    private readonly loserCoords: WritableSignal<Set<Coord>> = signal(new Set());
+    protected readonly blockedLines: WritableSignal<ReadonlyArray<Line>> = signal([]);
 
-    protected readonly indicators: WritableSignal<Coord[]> = signal([]);
+    protected readonly indicators: WritableSignal<Set<Coord>> = signal(new Set());
 
     private readonly currentSelection: WritableSignal<MGPOptional<Coord>> = signal(MGPOptional.empty());
     protected readonly hasMadePass: WritableSignal<boolean> = signal(false);
     protected readonly translationsMade: WritableSignal<number> = signal(0);
-    private readonly subMoves: WritableSignal<DiaballikSubMove[]> = signal([]);
+    private readonly subMoves: WritableSignal<ReadonlyArray<DiaballikSubMove>> = signal([]);
 
-    private readonly lastMovedBalls: WritableSignal<Coord[]> = signal([]);
-    private readonly lastMovedPieces: WritableSignal<Coord[]> = signal([]);
-    private readonly currentlyMovedBalls: WritableSignal<Coord[]> = signal([]);
-    private readonly currentlyMovedPieces: WritableSignal<Coord[]> = signal([]);
+    private readonly lastMovedBalls: WritableSignal<Set<Coord>> = signal(new Set());
+    private readonly lastMovedPieces: WritableSignal<Set<Coord>> = signal(new Set());
+    private readonly currentlyMovedBalls: WritableSignal<Set<Coord>> = signal(new Set());
+    private readonly currentlyMovedPieces: WritableSignal<Set<Coord>> = signal(new Set());
 
     private readonly moveGenerator: DiaballikMoveGenerator = new DiaballikMoveGenerator(false);
 
@@ -120,14 +120,14 @@ export class DiaballikComponent extends RectangularGameComponent<
         this.stateInConstruction = state;
         const possibleVictory: MGPOptional<VictoryOrDefeatCoords> = this.rules.getVictoryOrDefeatCoords(state);
         this.victoryCoord.set(MGPOptional.empty());
-        this.loserCoords.set([]);
         const blockedLines: Line[] = [];
+        this.loserCoords.set(new Set());
         if (possibleVictory.isPresent()) {
             const victory: VictoryOrDefeatCoords = possibleVictory.get();
             if (victory instanceof VictoryCoord) {
                 this.victoryCoord.set(MGPOptional.of(victory.coord));
             } else if (victory instanceof DefeatCoords) {
-                this.loserCoords.set(victory.allLoserPieces);
+                this.loserCoords.set(new Set(victory.allLoserPieces));
                 // If Player.ZERO won, the line will be placed in front of their piece directly.
                 // If Player.ONE won, we need to shift them by one space size so that they appear in front of the piece
                 const shift: number = victory.winner === Player.ZERO ? 0 : this.SPACE_SIZE;
@@ -143,36 +143,44 @@ export class DiaballikComponent extends RectangularGameComponent<
     }
 
     protected override async showLastMove(move: DiaballikMove): Promise<void> {
-        const lastMovedPieces: Coord[] = this.lastMovedPieces();
+        let lastMovedPieces: Set<Coord> = this.lastMovedPieces();
+        let lastMovedBalls: Set<Coord> = this.lastMovedBalls();
         for (const subMove of move.getSubMoves()) {
             if (subMove instanceof DiaballikTranslation) {
-                lastMovedPieces.push(subMove.getStart(), subMove.getEnd());
+                lastMovedPieces = lastMovedPieces
+                    .addElement(subMove.getStart())
+                    .addElement(subMove.getEnd());
             } else {
                 Utils.assert(subMove instanceof DiaballikBallPass, 'DiaballikMove can only be a translation or a pass');
-                const lastMovedBalls: Coord[] = this.lastMovedBalls();
-                lastMovedBalls.push(subMove.getStart(), subMove.getEnd());
-                this.lastMovedBalls.set(lastMovedBalls);
+                lastMovedBalls = lastMovedBalls
+                    .addElement(subMove.getStart())
+                    .addElement(subMove.getEnd());
             }
         }
         this.lastMovedPieces.set(lastMovedPieces);
+        this.lastMovedBalls.set(lastMovedBalls);
     }
 
     private showSubMove(subMove: DiaballikSubMove): void {
         if (subMove instanceof DiaballikTranslation) {
-            const currentlyMovedPieces: Coord[] = this.currentlyMovedPieces();
-            currentlyMovedPieces.push(subMove.getStart(), subMove.getEnd());
-            this.currentlyMovedPieces.set(currentlyMovedPieces);
+            this.currentlyMovedPieces.set(
+                this.currentlyMovedPieces()
+                    .addElement(subMove.getStart())
+                    .addElement(subMove.getEnd()),
+            );
         } else {
             Utils.assert(subMove instanceof DiaballikBallPass, 'DiaballikMove can only be a translation or a pass');
-            const currentlyMovedBalls: Coord[] = this.currentlyMovedBalls();
-            currentlyMovedBalls.push(subMove.getStart(), subMove.getEnd());
-            this.currentlyMovedBalls.set(currentlyMovedBalls);
+            this.currentlyMovedBalls.set(
+                this.currentlyMovedBalls()
+                    .addElement(subMove.getStart())
+                    .addElement(subMove.getEnd()),
+            );
         }
     }
 
     public override hideLastMove(): void {
-        this.lastMovedPieces.set([]);
-        this.lastMovedBalls.set([]);
+        this.lastMovedPieces.set(new Set());
+        this.lastMovedBalls.set(new Set());
     }
 
     public override cancelMoveAttempt(): void {
@@ -181,18 +189,20 @@ export class DiaballikComponent extends RectangularGameComponent<
         this.hasMadePass.set(false);
         this.translationsMade.set(0);
         this.subMoves.set([]);
-        this.currentlyMovedBalls.set([]);
-        this.currentlyMovedPieces.set([]);
+        this.indicators.set(new Set());
+        this.currentlyMovedBalls.set(new Set());
+        this.currentlyMovedPieces.set(new Set());
     }
 
     public getSpaceClasses(x: number, y: number): string[] {
         const coord: Coord = new Coord(x, y);
-        const moved: Coord[] = this.lastMovedBalls()
-            .concat(this.lastMovedPieces())
-            .concat(this.currentlyMovedBalls())
-            .concat(this.currentlyMovedPieces());
-        if (moved.some((c: Coord) => c.equals(coord))) {
-            return ['moved-fill'];
+        const classes: string[] = [];
+        const moved: Set<Coord> = this.lastMovedBalls()
+            .union(this.lastMovedPieces())
+            .union(this.currentlyMovedBalls())
+            .union(this.currentlyMovedPieces());
+        if (moved.contains(coord)) {
+            classes.push('moved-fill');
         }
         return [];
     }
@@ -209,7 +219,7 @@ export class DiaballikComponent extends RectangularGameComponent<
         if (this.victoryCoord().equalsValue(coord)) {
             classes.push('victory-stroke');
         }
-        if (this.loserCoords().some((c: Coord) => c.equals(coord))) {
+        if (this.loserCoords().contains(coord)) {
             classes.push('defeat-stroke');
         }
         return classes;
@@ -218,8 +228,8 @@ export class DiaballikComponent extends RectangularGameComponent<
     private isPieceMoved(coord: Coord): boolean {
         return this
             .lastMovedPieces()
-            .concat(this.currentlyMovedPieces())
-            .some((c: Coord) => c.equals(coord));
+            .union(this.currentlyMovedPieces())
+            .contains(coord);
     }
 
     public getBallClasses(x: number, y: number, piece: DiaballikPiece): string[] {
@@ -237,16 +247,14 @@ export class DiaballikComponent extends RectangularGameComponent<
     private isBallMoved(coord: Coord): boolean {
         return this
             .lastMovedBalls()
-            .concat(this.currentlyMovedBalls())
-            .some((c: Coord) => c.equals(coord));
+            .union(this.currentlyMovedBalls())
+            .contains(coord);
     }
 
     private async addSubMove(subMove: DiaballikSubMove, stateAfterSubMove: DiaballikState): Promise<MGPValidation> {
         this.currentSelection.set(MGPOptional.empty());
-        this.indicators.set([]);
-        const subMoves: DiaballikSubMove[] = this.subMoves();
-        subMoves.push(subMove);
-        this.subMoves.set(subMoves);
+        this.indicators.set(new Set());
+        this.subMoves.update((subMoves: ReadonlyArray<DiaballikSubMove>) => subMoves.concat(subMove));
         this.stateInConstruction = stateAfterSubMove;
         if (this.subMoves().length === 3) {
             const move: DiaballikMove = new DiaballikMove(
@@ -284,9 +292,13 @@ export class DiaballikComponent extends RectangularGameComponent<
             } else {
                 this.currentSelection.set(MGPOptional.of(clickedCoord));
                 if (clickedPiece.holdsBall) {
-                    this.indicators.set(this.moveGenerator.getPassEnds(this.stateInConstruction, clickedCoord));
+                    this.indicators.set(
+                        this.moveGenerator.getPassEnds(this.stateInConstruction, clickedCoord),
+                    );
                 } else {
-                    this.indicators.set(this.moveGenerator.getTranslationEnds(this.stateInConstruction, clickedCoord));
+                    this.indicators.set(
+                        this.moveGenerator.getTranslationEnds(this.stateInConstruction, clickedCoord),
+                    );
                 }
                 return MGPValidation.SUCCESS;
             }
@@ -302,7 +314,7 @@ export class DiaballikComponent extends RectangularGameComponent<
         if (selection.equals(clickedCoord)) {
             // Just deselects
             this.currentSelection.set(MGPOptional.empty());
-            this.indicators.set([]);
+            this.indicators.set(new Set());
             if (this.subMoves().length === 0) {
                 // No sub moves constructed at all, cancel the move to show the last one
                 return this.cancelMove();
@@ -366,12 +378,11 @@ export class DiaballikComponent extends RectangularGameComponent<
     }
 
     public getBoardRotation(): string {
-        const rotation: number = this.getPointOfView().getValue() * 180;
         const boardWidth: number = this.width() * this.SPACE_SIZE + this.STROKE_WIDTH;
         const boardHeight: number = this.height() * this.SPACE_SIZE + this.STROKE_WIDTH;
         const centerX: number = boardWidth / 2;
         const centerY: number = boardHeight / 2;
-        return `rotate(${rotation} ${centerX} ${centerY})`;
+        return this.getRotationAround(centerX, centerY);
     }
 
     protected override computeViewBox(): ViewBox {

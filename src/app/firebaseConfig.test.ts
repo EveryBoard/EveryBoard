@@ -1,5 +1,6 @@
-// eslint-disable-next-line
-export const firebaseConfig = {
+import type { FirebaseConfig } from '../environments/environment-type';
+
+export const firebaseConfig: FirebaseConfig = {
     apiKey: 'AIzaSyBXvPhpjIS0Ov0uoZLA3YhI5OrFe8lePqs',
     authDomain: 'everyboard-test.firebaseapp.com',
     projectId: 'everyboard-test',

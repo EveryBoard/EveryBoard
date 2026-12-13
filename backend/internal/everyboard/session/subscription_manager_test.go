@@ -1,10 +1,11 @@
 package session
 
 import (
+	"context"
 	"testing"
-	"time"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/require"
 )
 
@@ -12,15 +13,11 @@ type MockConnection struct {
 	ID int
 }
 
-func (m *MockConnection) WriteMessage(_ int, _ []byte) error {
+func (m *MockConnection) Write(_ context.Context, _ websocket.MessageType, _ []byte) error {
 	return nil
 }
 
-func (m *MockConnection) SetWriteDeadline(_ time.Time) error {
-	return nil
-}
-
-func (m *MockConnection) Close() error {
+func (m *MockConnection) CloseNow() error {
 	return nil
 }
 

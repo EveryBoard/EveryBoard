@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/apperror"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/notification"
