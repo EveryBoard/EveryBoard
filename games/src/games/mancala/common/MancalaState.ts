@@ -4,7 +4,7 @@ import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
 import { Table, TableUtils } from '../../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 
-export class MancalaState extends GameStateWithTable<number> {
+export class MancalaState extends GameStateWithTable<number, MancalaState> {
 
     public static of(state: MancalaState, board: Table<number>): MancalaState {
         return new MancalaState(
@@ -20,6 +20,10 @@ export class MancalaState extends GameStateWithTable<number> {
         public readonly scores: PlayerNumberMap,
     ) {
         super(b, turn);
+    }
+
+    public override withBoard(board: Table<number>): MancalaState {
+        return new MancalaState(board, turn);
     }
 
     public setPieceAt(coord: Coord, value: number): MancalaState {

@@ -82,7 +82,7 @@ export class TrexoPieceStack {
     }
 }
 
-export class TrexoState extends GameStateWithTable<TrexoPieceStack> {
+export class TrexoState extends GameStateWithTable<TrexoPieceStack, TrexoState> {
 
     public static readonly SIZE: number = 10;
 

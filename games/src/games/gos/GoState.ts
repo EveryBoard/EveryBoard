@@ -9,7 +9,7 @@ import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 import { GoPhase } from './GoPhase';
 import { GoPiece } from './GoPiece';
 
-export class GoState extends GameStateWithTable<GoPiece> {
+export class GoState extends GameStateWithTable<GoPiece, GoState> {
 
     public static of(oldState: GoState, newBoard: Table<GoPiece>): GoState {
         return oldState.withBoard(newBoard);
@@ -35,6 +35,16 @@ export class GoState extends GameStateWithTable<GoPiece> {
         this.phase = phase;
     }
 
+    public override withBoard(board: Table<GoPiece>): GoState {
+        return new GoState(
+            board,
+            this.captured,
+            this.turn,
+            this.koCoord,
+            this.phase,
+        );
+    }
+
     public getCapturedCopy(): PlayerNumberMap {
         return this.captured.getCopy();
     }
@@ -49,16 +59,6 @@ export class GoState extends GameStateWithTable<GoPiece> {
 
     public isTerritory(coord: Coord): boolean {
         return this.getPieceAt(coord).isTerritory();
-    }
-
-    public withBoard(board: Table<GoPiece>): GoState {
-        return new GoState(
-            board,
-            this.captured,
-            this.turn,
-            this.koCoord,
-            this.phase,
-        );
     }
 
     public incrementTurn(): GoState {

@@ -2,7 +2,7 @@ import { ComparableObject, MGPOptional } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { TableUtils } from '../../jscaip/TableUtils';
+import { Table, TableUtils } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 export class DiaballikPiece implements ComparableObject {
@@ -24,7 +24,11 @@ export class DiaballikPiece implements ComparableObject {
     }
 }
 
-export class DiaballikState extends GameStateWithTable<DiaballikPiece> {
+export class DiaballikState extends GameStateWithTable<DiaballikPiece, DiaballikState> {
+
+    public override withBoard(board: Table<DiaballikPiece>): DiaballikState {
+        return new DiaballikState(board, this.turn);
+    }
 
     public equals(other: DiaballikState): boolean {
         return TableUtils.equals(this.board, other.board);

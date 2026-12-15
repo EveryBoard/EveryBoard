@@ -3,7 +3,7 @@ import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { QuartoPiece } from './QuartoPiece';
 
-export class QuartoState extends GameStateWithTable<QuartoPiece> {
+export class QuartoState extends GameStateWithTable<QuartoPiece, QuartoState> {
 
     public constructor(b: Table<QuartoPiece>, turn: number, public readonly pieceInHand: QuartoPiece) {
         super(b, turn);
@@ -26,6 +26,10 @@ export class QuartoState extends GameStateWithTable<QuartoPiece> {
             }
         }
         return false;
+    }
+
+    public override withBoard(board: Table<CheckersStack>, turn: number): CheckersState {
+        return new CheckersState(board, turn);
     }
 
     public getRemainingPieces(): Array<QuartoPiece> {
