@@ -6,22 +6,25 @@ import { Table, TableUtils } from '../TableUtils';
 
 import { GameState } from './GameState';
 
-export abstract class GameStateWithTable<P extends NonNullable<unknown>> extends GameState {
+export abstract class GameStateWithTable<
+    P extends NonNullable<unknown>,
+    Self extends GameStateWithTable<P, Self>
+> extends GameState {
 
-    public static setPieceAt<Q extends NonNullable<unknown>, T extends GameStateWithTable<Q>>(
-        oldState: T,
+    public setPieceAt(
         coord: Coord,
-        value: Q,
-        stateAdapter: (oldState: T, newBoard: Table<Q>) => T,
-    ): T {
-        const newBoard: Q[][] = oldState.getCopiedBoard();
+        value: P,
+    ): Self {
+        const newBoard: P[][] = this.getCopiedBoard();
         newBoard[coord.y][coord.x] = value;
-        return stateAdapter(oldState, newBoard);
+        return this.withBoard(newBoard);
     }
 
     public constructor(public readonly board: Table<P>, turn: number) {
         super(turn);
     }
+
+    protected abstract withBoard(board: Table<P>): Self;
 
     public getPieceAt(coord: Coord): P {
         Utils.assert(

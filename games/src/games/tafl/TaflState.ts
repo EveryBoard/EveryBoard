@@ -6,8 +6,13 @@ import { RelativePlayer } from '../../jscaip/RelativePlayer';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { TaflPawn } from './TaflPawn';
+import { Table } from '../../jscaip/TableUtils';
 
-export class TaflState extends GameStateWithTable<TaflPawn> {
+export class TaflState extends GameStateWithTable<TaflPawn, TaflState> {
+
+    public override withBoard(board: Table<TaflPawn>, turn: number): TaflState {
+        return new TaflState(board, turn);
+    }
 
     public isCentralThrone(coord: Coord): boolean {
         return coord.equals(this.getCentralThrone());

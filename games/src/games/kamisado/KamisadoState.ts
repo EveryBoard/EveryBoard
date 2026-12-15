@@ -8,7 +8,7 @@ import { KamisadoBoard } from './KamisadoBoard';
 import { KamisadoColor } from './KamisadoColor';
 import { KamisadoPiece } from './KamisadoPiece';
 
-export class KamisadoState extends GameStateWithTable<KamisadoPiece> {
+export class KamisadoState extends GameStateWithTable<KamisadoPiece, KamisadoState> {
 
     public static isOnBoard(coord: Coord): boolean {
         return coord.isInRange(KamisadoBoard.SIZE, KamisadoBoard.SIZE);
@@ -25,6 +25,10 @@ export class KamisadoState extends GameStateWithTable<KamisadoPiece> {
         board: Table<KamisadoPiece>,
     ) {
         super(TableUtils.copy(board), turn);
+    }
+
+    public override withBoard(board: Table<CheckersStack>): KamisadoState {
+        return new KamisadoState(board, turn);
     }
 
     public isEmptyAt(coord: Coord): boolean {

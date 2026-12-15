@@ -115,13 +115,17 @@ export class CheckersStack {
     }
 }
 
-export class CheckersState extends GameStateWithTable<CheckersStack> {
+export class CheckersState extends GameStateWithTable<CheckersStack, CheckersState> {
 
     public static readonly SIZE: number = 7;
 
     protected constructor(board: Table<CheckersStack>, turn: number) {
         // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
         super(board, turn);
+    }
+
+    public override withBoard(board: Table<CheckersStack>): CheckersState {
+        return new CheckersState(board, this.turn);
     }
 
     public getStacksOf(player: Player): Coord[] {
