@@ -25,7 +25,7 @@ import { HexagonalGameComponent } from '../../components/game-components/game-co
 type CoordAndClass = {
     coord: Coord;
     class: string;
-}
+};
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

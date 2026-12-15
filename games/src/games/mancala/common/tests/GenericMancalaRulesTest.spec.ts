@@ -16,7 +16,7 @@ export type MancalaRulesTestEntries = {
     gameName: string; // 'Awale', 'Kalah', etc
     rules: MancalaRules;
     simpleMove: MancalaMove;
-}
+};
 
 export function DoMancalaRulesTests(entries: MancalaRulesTestEntries): void {
 

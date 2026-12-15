@@ -10,7 +10,7 @@ import { FirestoreDocument, FirestoreDAO } from '../FirestoreDAO';
 type Foo = {
     value: string;
     otherValue: number;
-}
+};
 
 @Injectable({
     providedIn: 'root',

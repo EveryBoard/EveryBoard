@@ -21,7 +21,7 @@ import { CheckersComponent } from '../checkers.component';
 type StateAndMove = {
     state: CheckersState;
     move: CheckersMove;
-}
+};
 
 export type CheckersComponentTestEntries<C extends CheckersComponent<R>, R extends AbstractCheckersRules> = {
     component: Type<C>; // InternationalCheckersComponent, LascaComponent, etc
@@ -84,7 +84,7 @@ export type CheckersComponentTestEntries<C extends CheckersComponent<R>, R exten
         start: Coord;
         end: Coord;
     };
-}
+};
 
 export function DoCheckersTests<
     C extends CheckersComponent<R>,
