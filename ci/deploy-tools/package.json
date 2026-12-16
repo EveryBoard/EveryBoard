@@ -5,8 +5,8 @@
   "description": "Pinned tools used only by deployment workflows",
   "dependencies": {
     "@angular-devkit/architect": "0.2203.0",
-    "@angular-devkit/core": "21.2.23",
-    "@angular-devkit/schematics": "21.2.23",
+    "@angular-devkit/core": "22.3.0",
+    "@angular-devkit/schematics": "22.3.0",
     "angular-cli-ghpages": "3.1.2",
     "netlify-cli": "27.20.1"
   }

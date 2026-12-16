@@ -864,7 +864,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
 
             // When clicking "Show Solution"
             spyOn(testUtils.getGameComponent(), 'updateBoard').and.callThrough();
-            await testUtils.clickElement('#showSolutionButton', 0);
+            await testUtils.clickElement('#showSolutionButton');
 
             // Then the first awaited move should have been done
             expect(testUtils.getGameComponent().node().getPreviousMove()).toEqual(awaitedMove);
