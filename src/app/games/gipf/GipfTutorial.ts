@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { GipfCapture } from '@everyboard/games';

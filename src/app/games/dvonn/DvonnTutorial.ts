@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { Player } from '@everyboard/games';
 import { DvonnMove } from '@everyboard/games/dvonn';

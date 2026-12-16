@@ -1,6 +1,5 @@
 import { RulesConfig } from '@everyboard/games';
 
-
 export type ModeConfig = RulesConfig & {
 
     offsetRatio: number;

@@ -1,4 +1,3 @@
-
 import { AIConfig } from '@everyboard/games';
 import { Coord } from '@everyboard/games';
 import { Orthogonal } from '@everyboard/games';

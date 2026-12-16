@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { DiaballikMove, DiaballikBallPass, DiaballikTranslation } from '@everyboard/games/diaballik';
 import { DiaballikRules } from '@everyboard/games/diaballik';

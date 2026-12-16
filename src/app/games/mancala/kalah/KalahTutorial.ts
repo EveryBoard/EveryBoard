@@ -9,7 +9,6 @@ import { Tutorial, TutorialStep } from '../../../components/wrapper-components/t
 import { TutorialStepMessage } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
 import { MancalaTutorial } from '../common/MancalaTutorial';
 
-
 const defaultConfig: MancalaConfig = KalahRules.get().getDefaultRulesConfig();
 
 export class KalahTutorial extends Tutorial {

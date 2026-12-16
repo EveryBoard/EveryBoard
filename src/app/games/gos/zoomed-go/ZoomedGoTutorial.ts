@@ -1,4 +1,3 @@
-
 import { PlayerNumberMap } from '@everyboard/games';
 import { GoMove } from '@everyboard/games/zoomed-go';
 import { GoPhase } from '@everyboard/games/zoomed-go';
@@ -10,7 +9,6 @@ import { MGPOptional } from '@everyboard/lib';
 
 import { Tutorial, TutorialStep } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { TutorialStepMessage } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
-
 
 const X: GoPiece = GoPiece.LIGHT;
 const w: GoPiece = GoPiece.LIGHT_TERRITORY;

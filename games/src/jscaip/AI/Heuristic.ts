@@ -35,4 +35,3 @@ export abstract class HeuristicWithBounds<
 > extends Heuristic<M, S, B, C> {
     public abstract getBounds(config: C): HeuristicBounds<B>;
 }
-

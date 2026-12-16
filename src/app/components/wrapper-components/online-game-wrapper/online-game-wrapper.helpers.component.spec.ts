@@ -23,7 +23,6 @@ import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 import { OGWCTimeManagerService } from './OGWCTimeManagerService';
 import { OnlineGameWrapperComponent } from './online-game-wrapper.component';
 
-
 export type PreparationResult<T extends AbstractGameComponent> = {
     testUtils: ComponentTestUtils<T, MinimalUser>;
     role: PlayerOrNone;
