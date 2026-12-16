@@ -126,7 +126,7 @@ describe('DvonnComponent', () => {
         testUtils.expectElementNotToExist('#chosen-2-0');
     }));
 
-    it(`should select a piece when clicking on it's text`, fakeAsync(async() => {
+    it(`should select a piece when clicking on its text`, fakeAsync(async() => {
         // Given any board with clickable text (size > 1)
         const board: Table<DvonnPieceStack> = [
             [__, __, OO, __, __, __, __, __, __, __, __],
