@@ -68,7 +68,7 @@ export class AbaloneComponent extends HexagonalGameComponent<
             .get()
             .getInitialState()
             .getCoordsAndContents()
-            .flatMap((coordAndContent: { coord: Coord }) => coordAndContent.coord.getOrdinalNeighbors()),
+            .flatMap((coordAndContent: { coord: Coord }) => coordAndContent.coord.getEightDirectionNeighbors()),
     ).toList();
 
     public constructor() {

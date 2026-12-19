@@ -13,7 +13,6 @@ import { ConnectSixMoveGenerator } from '@everyboard/games/connect-six';
 import { ConnectSixConfig } from '@everyboard/games/connect-six';
 import { MGPValidation, Set } from '@everyboard/lib';
 import { ConnectSixRules } from '@everyboard/games/connect-six';
-import { ConnectSixState } from '@everyboard/games/connect-six';
 
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { TopologicGameComponent } from '../../components/game-components/topologic-game-component/TopologicGameComponent';
