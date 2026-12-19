@@ -3,12 +3,12 @@ import { Set } from '@everyboard/lib';
 import { Coord } from '../Coord';
 import { Direction } from '../direction/Direction';
 
-import { TopologyID as TopologyId } from './TopologyMapper';
+import { TopologyID } from './TopologyID';
 
 // A topology describes the neighboring relationship between spaces
 export interface Topology<T extends Direction> {
 
-    getId(): TopologyId;
+    getID(): TopologyID;
 
     // returns the direction that this topology uses (includes opposites)
     getDirections(): Set<T>;

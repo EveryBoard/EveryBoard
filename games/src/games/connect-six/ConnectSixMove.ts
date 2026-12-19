@@ -18,7 +18,7 @@ export class ConnectSixMove extends Move {
         return new ConnectSixMove(new Set(coords));
     }
 
-    public constructor(public readonly coords: Set<Coord>) {
+    private constructor(public readonly coords: Set<Coord>) {
         super();
     }
 

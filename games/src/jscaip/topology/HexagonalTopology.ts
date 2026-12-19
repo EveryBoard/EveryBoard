@@ -4,7 +4,7 @@ import { Coord } from '../Coord';
 import { HexaDirection } from '../direction/HexaDirection';
 
 import { Topology } from './Topology';
-import { TopologyID } from './TopologyMapper';
+import { TopologyID } from './TopologyID';
 
 export class HexagonalTopology implements Topology<HexaDirection> {
 
@@ -17,7 +17,7 @@ export class HexagonalTopology implements Topology<HexaDirection> {
         HexaDirection.UP,
     ]);
 
-    public getId(): TopologyID {
+    public getID(): TopologyID {
         return 'HEXAGONAL';
     }
 
@@ -25,14 +25,14 @@ export class HexagonalTopology implements Topology<HexaDirection> {
         return this.directions;
     }
 
-    public getNextCoord(coord: Coord, direction: HexaDirection, distance: number = 1): Coord {
+    public getNextCoord(coord: Coord, direction: HexaDirection, distance: number): Coord {
         return coord.getNext(direction, distance);
     }
 
     public getNeighbors(coord: Coord): Set<Coord> {
         return new Set([
             ...this.getDirections().map(
-                (direction: HexaDirection) => this.getNextCoord(coord, direction),
+                (direction: HexaDirection) => this.getNextCoord(coord, direction, 1),
             ),
         ]);
     }

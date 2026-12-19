@@ -45,12 +45,12 @@ export class ConnectSixComponent extends TopologicGameComponent<
                 id: 'Alignment',
                 name: $localize`Alignment`,
                 heuristic: (): ConnectSixAlignmentHeuristic => new ConnectSixAlignmentHeuristic(),
-                moveGenerator: (): ConnectSixMoveGenerator => new ConnectSixMoveGenerator(),
+                moveGenerator: (): ConnectSixMoveGenerator => new ConnectSixMoveGenerator(this.rules),
             }],
             mcts: [{
                 id: 'default',
                 name: $localize`MCTS`,
-                moveGenerator: (): ConnectSixMoveGenerator => new ConnectSixMoveGenerator(),
+                moveGenerator: (): ConnectSixMoveGenerator => new ConnectSixMoveGenerator(this.rules),
             }],
         };
         this.encoder = ConnectSixMove.encoder;
@@ -60,7 +60,7 @@ export class ConnectSixComponent extends TopologicGameComponent<
         const state: TopologicGameState<FourStatePiece, Direction> = this.state();
         this.coordsAndContents.set(state.getCoordsAndContents());
         this.victoryCoords.set(new Set(
-            ConnectSixRules.getVictoriousCoords(state, this.config()),
+            ConnectSixRules.getHelper(this.config()).getVictoriousCoord(state),
         ));
     }
 
@@ -75,7 +75,7 @@ export class ConnectSixComponent extends TopologicGameComponent<
     @ClickHandler((coord: Coord) => '#click-' + coord.x + '-' + coord.y)
     public async onClick(coord: Coord): Promise<MGPValidation> {
         const config: ConnectSixConfig = this.config();
-        const awaitedClicks: number = this.state().turn === 0 ? 1 : config.dropAfterFirstTurn;
+        const awaitedClicks: number = this.rules.getAwaitedDrops(this.state(), config);
         if (this.state().getPieceAt(coord).isPlayer()) {
             return this.cancelMove(RulesFailure.MUST_CLICK_ON_EMPTY_SQUARE());
         }
@@ -84,9 +84,11 @@ export class ConnectSixComponent extends TopologicGameComponent<
         }
         this.droppedCoords.set(this.droppedCoords().addElement(coord));
         if (this.droppedCoords().size() === awaitedClicks) {
-            const move: ConnectSixMove = new ConnectSixMove(this.droppedCoords());
+            console.log('vous avez droppé', awaitedClicks);
+            const move: ConnectSixMove = ConnectSixMove.of(this.droppedCoords().toList());
             return this.chooseMove(move);
         } else {
+            console.log('seulement', this.droppedCoords().size());
             return MGPValidation.SUCCESS;
         }
     }

@@ -4,7 +4,7 @@ import { Coord } from '../Coord';
 import { EightDirection } from '../direction/EightDirection';
 
 import { Topology } from './Topology';
-import { TopologyID } from './TopologyMapper';
+import { TopologyID } from './TopologyID';
 
 export class EightDirectionSquareTopology implements Topology<EightDirection> {
 
@@ -19,7 +19,7 @@ export class EightDirectionSquareTopology implements Topology<EightDirection> {
         EightDirection.UP_LEFT,
     ]);
 
-    public getId(): TopologyID {
+    public getID(): TopologyID {
         return 'SQUARE (8)';
     }
 
@@ -27,14 +27,14 @@ export class EightDirectionSquareTopology implements Topology<EightDirection> {
         return this.directions;
     }
 
-    public getNextCoord(coord: Coord, direction: EightDirection, distance: number = 1): Coord {
+    public getNextCoord(coord: Coord, direction: EightDirection, distance: number): Coord {
         return coord.getNext(direction, distance);
     }
 
     public getNeighbors(coord: Coord): Set<Coord> {
         return new Set([
             ...this.getDirections().map(
-                (direction: EightDirection) => this.getNextCoord(coord, direction),
+                (direction: EightDirection) => this.getNextCoord(coord, direction, 1),
             ),
         ]);
     }

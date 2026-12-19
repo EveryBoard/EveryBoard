@@ -5,7 +5,7 @@ import { Coord } from '../../Coord';
 import { Direction } from '../../direction/Direction';
 import { EightDirection } from '../../direction/EightDirection';
 import { HexagonalTopology } from '../HexagonalTopology';
-import { TopologyID } from '../TopologyMapper';
+import { TopologyID } from '../TopologyID';
 
 describe('HexagonalTopology', () => {
 
@@ -16,7 +16,7 @@ describe('HexagonalTopology', () => {
             const topology: HexagonalTopology = new HexagonalTopology();
 
             // When calling getId
-            const id: TopologyID = topology.getId();
+            const id: TopologyID = topology.getID();
 
             // Then should return the correct id
             expect(id).toEqual('HEXAGONAL');
@@ -33,7 +33,7 @@ describe('HexagonalTopology', () => {
             const direction: Direction = EightDirection.UP;
 
             // When evaluating next coord
-            const result: Coord = topology.getNextCoord(coord, direction);
+            const result: Coord = topology.getNextCoord(coord, direction, 1);
 
             // Then
             expect(result).toEqual(new Coord(2, 2));

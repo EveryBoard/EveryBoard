@@ -10,7 +10,6 @@ import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
-import { TableUtils } from '../../jscaip/TableUtils';
 import { TopologicNInARowHelper } from '../../jscaip/TopologicNInARowHelper';
 import { HexagonalBoardShape } from '../../jscaip/board-shape/HexagonalBoardShape';
 import { RectangularBoardShape } from '../../jscaip/board-shape/RectangularBoardShape';
@@ -18,11 +17,11 @@ import { TopologicBoardShape } from '../../jscaip/board-shape/TopologicBoardShap
 import { ToricBoardShape } from '../../jscaip/board-shape/ToricBoardShape';
 import { TriangularBoardShape } from '../../jscaip/board-shape/TriangularBoardShape';
 import { Direction } from '../../jscaip/direction/Direction';
-import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 import { TopologicGameState } from '../../jscaip/state/TopologicGameState';
 import { TopologicGameStateWithTable } from '../../jscaip/state/TopologicGameStateWithTable';
 import { Topology } from '../../jscaip/topology/Topology';
-import { TopologyID, TopologyMapper } from '../../jscaip/topology/TopologyMapper';
+import { TopologyID } from '../../jscaip/topology/TopologyID';
+import { TopologyMap } from '../../jscaip/topology/TopologyMap';
 import { Localized } from '../../utils/LocaleUtils';
 import { MGPValidators } from '../../utils/MGPValidator';
 
@@ -119,7 +118,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
     }
 
     private static getTopology(config: ConnectSixConfig): Topology<Direction> {
-        return TopologyMapper.topologyMap.get(config.topology).get();
+        return TopologyMap.get(config.topology);
     }
 
     private static getBoardShape(
@@ -137,19 +136,6 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
                 Utils.expectToBe(config.shape, 'TRIANGULAR');
                 return new TriangularBoardShape(config.boardSize, topology);
         }
-    }
-
-    public static getVictoriousCoords(
-        state: TopologicGameState<FourStatePiece, Direction>,
-        config: ConnectSixConfig,
-    ): Coord[] {
-        return new TopologicNInARowHelper(
-            (piece: FourStatePiece) => {
-                return piece.getPlayer();
-            },
-            config.n,
-            state.getBoardShape(),
-        ).getVictoriousCoord(state);
     }
 
     public override getRulesConfigDescription(): RulesConfigDescription<ConnectSixConfig> {
@@ -176,10 +162,9 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         if (state.turn === 0 && move.coords.size() !== 1) {
             return MGPFallible.failure(ConnectSixFailure.YOU_MUST_DROP_ONE_AT_FIRST_TURN());
         }
-        const remainingDrops: number = this.countRemainingDrops(state);
-        const expectedDroppedPiece: number = Math.min(remainingDrops, config.dropAfterFirstTurn);
-        if (state.turn > 0 && move.coords.size() !== expectedDroppedPiece) {
-            return MGPFallible.failure(ConnectSixFailure.YOU_MUST_PLAY_EXACTLY_N_PIECES(expectedDroppedPiece));
+        const expectedDroppedPieces: number = this.getAwaitedDrops(state, config);
+        if (move.coords.size() !== expectedDroppedPieces) {
+            return MGPFallible.failure(ConnectSixFailure.YOU_MUST_PLAY_EXACTLY_N_PIECES(expectedDroppedPieces));
         }
         for (const coord of move.coords) {
             if (state.isNotOnBoard(coord)) {
@@ -202,20 +187,12 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
     public override getInitialState(config: ConnectSixConfig): TopologicGameState<FourStatePiece, Direction> {
         const topology: Topology<Direction> = ConnectSixRules.getTopology(config);
         const shape: TopologicBoardShape<Direction> = ConnectSixRules.getBoardShape(config, topology);
-        let maxX: number = 0;
-        let maxY: number = 0;
-        for (const coord of shape.getAllCoords()) {
-            maxX = Math.max(maxX, coord.x);
-            maxY = Math.max(maxY, coord.y);
-        }
-        const board: FourStatePiece[][] =
-            TableUtils.create(maxX + 1, maxY + 1, FourStatePiece.UNREACHABLE);
-        for (const coord of shape.getAllCoords()) {
-            board[coord.y][coord.x] = FourStatePiece.EMPTY;
-        }
-        const gameStateWithTable: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable(board, 0);
-        return new TopologicGameStateWithTable(topology, shape, gameStateWithTable);
+        return TopologicGameStateWithTable.empty(
+            FourStatePiece.UNREACHABLE,
+            FourStatePiece.EMPTY,
+            topology,
+            shape,
+        );
     }
 
     public override getGameStatus(
@@ -223,7 +200,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         config: ConnectSixConfig,
     ): GameStatus {
         const state: TopologicGameState<FourStatePiece, Direction> = node.gameState;
-        const victoriousCoord: Coord[] = ConnectSixRules.getVictoriousCoords(state, config);
+        const victoriousCoord: Coord[] = ConnectSixRules.getHelper(config).getVictoriousCoord(state);
         if (victoriousCoord.length > 0) {
             return GameStatus.getVictory(state.getCurrentOpponent());
         }
@@ -240,6 +217,14 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
             .filter((coord: Coord) => {
                 return state.getPieceAt(coord).isPlayer() === false;
             }).length === 0;
+    }
+
+    public getAwaitedDrops(state: TopologicGameState<FourStatePiece, Direction>, config: ConnectSixConfig): number {
+        if (state.turn === 0) {
+            return 1;
+        }
+        const remainingDrops: number = this.countRemainingDrops(state);
+        return Math.min(remainingDrops, config.dropAfterFirstTurn);
     }
 
 }

@@ -31,7 +31,7 @@ export class LayoutMap {
         },
     ]);
 
-    public static getLayout(topologyId: TopologyID): Layout {
+    public static get(topologyId: TopologyID): Layout {
         return LayoutMap.layoutMap.get(topologyId).get();
     }
 }

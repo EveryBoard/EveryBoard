@@ -4,7 +4,7 @@ import { Set } from '@everyboard/lib';
 import { Coord } from '../../Coord';
 import { EightDirection } from '../../direction/EightDirection';
 import { EightDirectionSquareTopology } from '../EightDirectionSquareTopology';
-import { TopologyID } from '../TopologyMapper';
+import { TopologyID } from '../TopologyID';
 
 describe('EightDirectionSquareTopology', () => {
 
@@ -15,7 +15,7 @@ describe('EightDirectionSquareTopology', () => {
             const topology: EightDirectionSquareTopology = new EightDirectionSquareTopology();
 
             // When calling getId
-            const id: TopologyID = topology.getId();
+            const id: TopologyID = topology.getID();
 
             // Then should return the correct id
             expect(id).toEqual('SQUARE (8)');
@@ -32,7 +32,7 @@ describe('EightDirectionSquareTopology', () => {
             const direction: EightDirection = EightDirection.UP;
 
             // When evaluating next coord
-            const result: Coord = topology.getNextCoord(coord, direction);
+            const result: Coord = topology.getNextCoord(coord, direction, 1);
 
             // Then it should return the correct coord
             expect(result).toEqual(new Coord(2, 2));

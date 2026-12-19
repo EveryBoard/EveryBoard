@@ -5,7 +5,7 @@ import { Vector } from '../Vector';
 import { TriangularDirection } from '../direction/TriangularDirection';
 
 import { Topology } from './Topology';
-import { TopologyID } from './TopologyMapper';
+import { TopologyID } from './TopologyID';
 
 export class TriangularTopology implements Topology<TriangularDirection> {
 
@@ -18,7 +18,7 @@ export class TriangularTopology implements Topology<TriangularDirection> {
         TriangularDirection.DOWN_LEFT,
     ]);
 
-    public getId(): TopologyID {
+    public getID(): TopologyID {
         return 'TRIANGULAR';
     }
 
@@ -26,7 +26,7 @@ export class TriangularTopology implements Topology<TriangularDirection> {
         return this.directions;
     }
 
-    public getNextCoord(coord: Coord, direction: TriangularDirection, distance: number = 1): Coord {
+    public getNextCoord(coord: Coord, direction: TriangularDirection, distance: number): Coord {
         if (distance === 0) {
             return coord;
         } else {

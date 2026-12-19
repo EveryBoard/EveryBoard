@@ -1,4 +1,5 @@
 import { Coord } from '../Coord';
+import { TableUtils } from '../TableUtils';
 import { TopologicBoardShape } from '../board-shape/TopologicBoardShape';
 import { Direction } from '../direction/Direction';
 import { Topology } from '../topology/Topology';
@@ -9,6 +10,26 @@ import { TopologicGameState } from './TopologicGameState';
 export class TopologicGameStateWithTable<P extends NonNullable<unknown>, D extends Direction>
     extends TopologicGameState<P, D>
 {
+
+    public static empty<P extends NonNullable<unknown>, D extends Direction>(
+        unreachable: P,
+        empty: P,
+        topology: Topology<D>,
+        shape: TopologicBoardShape<D>,
+    ): TopologicGameState<P, D> {
+        let maxX: number = 0;
+        let maxY: number = 0;
+        for (const coord of shape.getAllCoords()) {
+            maxX = Math.max(maxX, coord.x);
+            maxY = Math.max(maxY, coord.y);
+        }
+        const board: P[][] = TableUtils.create(maxX + 1, maxY + 1, unreachable);
+        for (const coord of shape.getAllCoords()) {
+            board[coord.y][coord.x] = empty;
+        }
+        const gameStateWithTable: GameStateWithTable<P> = new GameStateWithTable(board, 0);
+        return new TopologicGameStateWithTable(topology, shape, gameStateWithTable);
+    }
 
     public constructor(
         topology: Topology<D>,

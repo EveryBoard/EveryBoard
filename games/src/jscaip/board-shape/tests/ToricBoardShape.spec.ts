@@ -165,7 +165,7 @@ describe(ToricBoardShape.name + ' (with Triangular Topology)', () => {
             const coord: Coord = new Coord(3, 3);
 
             // When getting getNextCoord(RIGHT)
-            const nextCoord: MGPOptional<Coord> = shape.getNextCoord(coord, TriangularDirection.RIGHT);
+            const nextCoord: MGPOptional<Coord> = shape.getNextCoord(coord, TriangularDirection.RIGHT, 1);
 
             // Then it should reach the left edge
             expect(nextCoord).toEqual(MGPOptional.of(new Coord(0, 3)));

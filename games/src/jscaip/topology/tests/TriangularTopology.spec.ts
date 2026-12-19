@@ -4,10 +4,10 @@ import { Set } from '@everyboard/lib';
 
 import { Coord } from '../../Coord';
 import { TriangularDirection } from '../../direction/TriangularDirection';
-import { TopologyID } from '../TopologyMapper';
+import { TopologyID } from '../TopologyID';
 import { TriangularTopology } from '../TriangularTopology';
 
-import { GetNextCoordTestCase } from './GetNextCoordTestCase';
+import { GetNextCoordTestCase } from './GetNextCoordTestCase.spec';
 
 describe('TriangularTopology', () => {
 
@@ -18,7 +18,7 @@ describe('TriangularTopology', () => {
             const topology: TriangularTopology = new TriangularTopology();
 
             // When calling getId
-            const id: TopologyID = topology.getId();
+            const id: TopologyID = topology.getID();
 
             // Then should return the correct id
             expect(id).toEqual('TRIANGULAR');

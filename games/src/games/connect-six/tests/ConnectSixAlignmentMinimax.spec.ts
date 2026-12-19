@@ -17,6 +17,7 @@ import { ConnectSixAlignmentHeuristic } from '../ConnectSixAlignmentHeuristic';
 import { ConnectSixMove } from '../ConnectSixMove';
 import { ConnectSixMoveGenerator } from '../ConnectSixMoveGenerator';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from '../ConnectSixRules';
+
 class ConnectSixAlignmentMinimax
     extends Minimax<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, ConnectSixConfig>
 {
@@ -26,11 +27,10 @@ class ConnectSixAlignmentMinimax
             $localize`Alignment`,
             ConnectSixRules.get(),
             new ConnectSixAlignmentHeuristic(),
-            new ConnectSixMoveGenerator(),
+            new ConnectSixMoveGenerator(ConnectSixRules.get()),
         );
     }
 }
-
 
 describe('ConnectSixAlignmentMinimax', () => {
 
@@ -123,7 +123,7 @@ describe('ConnectSixAlignmentMinimax', () => {
             defaultShape,
             gameState,
         );
-        const previousMove: ConnectSixMove = new ConnectSixMove(new Set([new Coord(2, 0), new Coord(3, 0)]));
+        const previousMove: ConnectSixMove = ConnectSixMove.of([new Coord(2, 0), new Coord(3, 0)]);
         const node: ConnectSixNode = new ConnectSixNode(
             state,
             MGPOptional.empty(),
@@ -141,7 +141,7 @@ describe('ConnectSixAlignmentMinimax', () => {
         ];
         const possibleMoves: Set<ConnectSixMove> = new Set(
             possibleBlocks.map(
-                (coords: Coord[]) => new ConnectSixMove(new Set(coords)),
+                (coords: Coord[]) => ConnectSixMove.of(coords),
             ),
         );
         expect(possibleMoves.contains(bestMove))
@@ -179,7 +179,7 @@ describe('ConnectSixAlignmentMinimax', () => {
             defaultShape,
             gameState,
         );
-        const previousMove: ConnectSixMove = new ConnectSixMove(new Set([new Coord(2, 0), new Coord(3, 0)]));
+        const previousMove: ConnectSixMove = ConnectSixMove.of([new Coord(2, 0), new Coord(3, 0)]);
         const node: ConnectSixNode = new ConnectSixNode(
             state,
             MGPOptional.empty(),

@@ -23,7 +23,7 @@ export abstract class TopologicGameComponent<R extends SuperRules<M, S, C, L>,
     extends GameComponent<R, M, S, C, L>
 {
 
-    protected readonly topologicTranslationMap: Signal<MGPMap<Coord, string>> = computed(() => {
+    protected readonly topologicTranslation: Signal<MGPMap<Coord, string>> = computed(() => {
         const map: MGPMap<Coord, string> = new MGPMap(
             this.boardShape()
                 .getAllCoords()
@@ -77,7 +77,7 @@ export abstract class TopologicGameComponent<R extends SuperRules<M, S, C, L>,
     });
 
     private readonly layout: Signal<Layout> = computed(() => {
-        return LayoutMap.getLayout(this.topology().getId());
+        return LayoutMap.get(this.topology().getID());
     });
 
     protected computeViewBox(): ViewBox {

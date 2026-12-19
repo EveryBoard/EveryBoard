@@ -5,7 +5,7 @@
     <g id="pieces">
         @for (coordAndContent of coordsAndContents(); track $index) {
             @if (coordAndContent.content.isReachable()) {
-                <g [attr.transform]="topologicTranslationMap().get(coordAndContent.coord).get()">
+                <g [attr.transform]="topologicTranslation().get(coordAndContent.coord).get()">
                     <polygon [attr.id]="'click-' + topologicCellIdMap().get(coordAndContent.coord).get()"
                              [attr.points]="topologicPolygonMap().get(coordAndContent.coord).get()"
                              (click)="onClick(coordAndContent.coord)"
@@ -18,7 +18,7 @@
     </g>
     @for (droppedCoord of droppedCoords(); track $index; let i = $index) {
         <polygon [attr.id]="'dropped-' + droppedCoord.x + '-' + droppedCoord.y"
-                 [attr.transform]="topologicTranslationMap().get(droppedCoord).get()"
+                 [attr.transform]="topologicTranslation().get(droppedCoord).get()"
                  [attr.points]="topologicPolygonMap().get(droppedCoord).get()"
                  (click)="onClick(droppedCoord)"
                  class="base moved-stroke"
@@ -27,7 +27,7 @@
     }
     @for (victoryCoord of victoryCoords(); track $index; let i = $index) {
         <polygon [attr.id]="'victory-coord-' + victoryCoord.x + '-' + victoryCoord.y"
-                 [attr.transform]="topologicTranslationMap().get(victoryCoord).get()"
+                 [attr.transform]="topologicTranslation().get(victoryCoord).get()"
                  [attr.points]="topologicPolygonMap().get(victoryCoord).get()"
                  class="base moved-stroke"
                  [ngClass]="spaceClasses()[victoryCoord.y][victoryCoord.x]"
@@ -35,7 +35,7 @@
     }
     @for (lastMoved of lastMoveds(); track $index; let i = $index) {
         <polygon [attr.id]="'last-drop-' + lastMoved.x + '-' + lastMoved.y"
-                 [attr.transform]="topologicTranslationMap().get(lastMoved).get()"
+                 [attr.transform]="topologicTranslation().get(lastMoved).get()"
                  [attr.points]="topologicPolygonMap().get(lastMoved).get()"
                  class="base moved-stroke"
                  [ngClass]="spaceClasses()[lastMoved.y][lastMoved.x]"

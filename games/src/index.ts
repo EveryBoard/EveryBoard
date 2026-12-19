@@ -70,7 +70,7 @@ export { TopologicGameStateWithTable } from './jscaip/state/TopologicGameStateWi
 export { TriangularCheckerBoard } from './jscaip/state/TriangularCheckerBoard';
 export { HexagonalTopology } from './jscaip/topology/HexagonalTopology';
 export { Topology } from './jscaip/topology/Topology';
-export { TopologyID } from './jscaip/topology/TopologyMapper';
+export { TopologyID } from './jscaip/topology/TopologyID';
 export { EightDirectionSquareTopology } from './jscaip/topology/EightDirectionSquareTopology';
 export { OrthogonalSquareTopology } from './jscaip/topology/OrthogonalSquareTopology';
 export { TriangularTopology } from './jscaip/topology/TriangularTopology';

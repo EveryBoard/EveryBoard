@@ -7,11 +7,15 @@ import { Direction } from '../../jscaip/direction/Direction';
 import { TopologicGameState } from '../../jscaip/state/TopologicGameState';
 
 import { ConnectSixMove } from './ConnectSixMove';
-import { ConnectSixConfig, ConnectSixNode } from './ConnectSixRules';
+import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from './ConnectSixRules';
 
 export class ConnectSixMoveGenerator
     extends MoveGenerator<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, ConnectSixConfig>
 {
+
+    public constructor(private readonly rules: ConnectSixRules) {
+        super();
+    }
 
     public override getListMoves(node: ConnectSixNode, config: ConnectSixConfig): ConnectSixMove[] {
         if (node.gameState.turn === 0) {
@@ -34,7 +38,7 @@ export class ConnectSixMoveGenerator
         let moves: Set<Set<Coord>> = availableFirstCoords.map(
             (coord: Coord) => new Set([coord]),
         );
-        let remainingDrops: number = config.dropAfterFirstTurn - 1;
+        let remainingDrops: number = this.rules.getAwaitedDrops(node.gameState, config) - 1;
         while (remainingDrops > 0) {
             moves = moves.flatMap(
                 (ongoingMove: Set<Coord>) => this.getBiggerMove(node.gameState, ongoingMove, availableFirstCoords),
@@ -42,7 +46,7 @@ export class ConnectSixMoveGenerator
             remainingDrops--;
         }
         return moves.map(
-            (coords: Set<Coord>) => new ConnectSixMove(coords),
+            (coords: Set<Coord>) => ConnectSixMove.of(coords.toList()),
         ).toList();
     }
 
@@ -81,7 +85,7 @@ export class ConnectSixMoveGenerator
     }
 
     private getImmediateEmptyNeighbors(state: TopologicGameState<FourStatePiece, Direction>, coord: Coord): Set<Coord> {
-        return state.getTopology()
+        return state.getBoardShape() // TODO: test this change
             .getNeighbors(coord)
             .filter((c: Coord) => state.isOnBoard(c))
             .filter((c: Coord) => state.getPieceAt(c).equals(FourStatePiece.EMPTY));
