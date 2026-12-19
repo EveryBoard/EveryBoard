@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -8,7 +9,7 @@ import (
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -66,16 +67,64 @@ func TestWebSocketRequest(t *testing.T) {
 	headers.Set("Sec-WebSocket-Protocol", tokenForUser("foo"))
 
 	// When establishing a WebSocket connection
-	c, statusCode, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+	c, statusCode, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 	require.NoError(t, err, "Dial failed")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	// Then the HTTP connection should be upgraded to WebSocket
 	assert.Equal(t, http.StatusSwitchingProtocols, statusCode, "expected websocket upgrade")
+	assert.Equal(t, "Authorization", c.Subprotocol())
 
 	// And the connection should receive its initial state
-	_, _, err = c.ReadMessage()
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	_, _, err = c.Read(ctx)
 	require.NoError(t, err, "failed to read message")
+}
+
+func TestWebSocketOrigin(t *testing.T) {
+	const allowedOrigin = "https://everyboard.example"
+	subscriptions := session.NewSubscriptionManager[*websocket.Conn]()
+	connections := session.NewConnectionManager[*websocket.Conn]()
+	handler := New(Dependencies{
+		Firebase:      FirebaseMock{},
+		Store:         NewFakeStore(),
+		Subscriptions: &subscriptions,
+		Connections:   &connections,
+		Origin:        allowedOrigin,
+	})
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	for _, test := range []struct {
+		name   string
+		origin string
+		status int
+	}{
+		{"allowed origin", allowedOrigin, http.StatusSwitchingProtocols},
+		{"different scheme", "http://everyboard.example", http.StatusForbidden},
+		{"same as request host", server.URL, http.StatusForbidden},
+		{"missing origin", "", http.StatusForbidden},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			headers := http.Header{}
+			headers.Set("Sec-WebSocket-Protocol", tokenForUser("foo"))
+			if test.origin != "" {
+				headers.Set("Origin", test.origin)
+			}
+			c, status, err := dialWebSocket(t, server.URL, headers)
+			if c != nil {
+				defer func() { _ = c.CloseNow() }()
+			}
+			require.Equal(t, test.status, status)
+			if test.status == http.StatusSwitchingProtocols {
+				require.NoError(t, err)
+				require.Equal(t, "Authorization", c.Subprotocol())
+			} else {
+				require.Error(t, err)
+			}
+		})
+	}
 }
 
 func TestMalformedWebSocketMessage(t *testing.T) {
@@ -83,7 +132,7 @@ func TestMalformedWebSocketMessage(t *testing.T) {
 	stopServer, _, _ := PrepareServer(t)
 	defer stopServer()
 	client := EstablishWebSocketConnection(t, "foo")
-	defer func() { _ = client.Close() }()
+	defer func() { _ = client.CloseNow() }()
 
 	// When sending a malformed message
 	sendRawMessage(t, client, `alq"`)
@@ -97,7 +146,7 @@ func TestUnknownWebSocketMessage(t *testing.T) {
 	stopServer, _, _ := PrepareServer(t)
 	defer stopServer()
 	client := EstablishWebSocketConnection(t, "foo")
-	defer func() { _ = client.Close() }()
+	defer func() { _ = client.CloseNow() }()
 
 	// When sending a message with an unknown tag
 	sendRawMessage(t, client, `["Unknown"]`)
@@ -111,7 +160,7 @@ func TestSubscribeToLobbyWebSocketMessage(t *testing.T) {
 	stopServer, _, _ := PrepareServer(t)
 	defer stopServer()
 	client := EstablishWebSocketConnection(t, "foo")
-	defer func() { _ = client.Close() }()
+	defer func() { _ = client.CloseNow() }()
 
 	// When sending a SubscribeToLobby message
 	sendRawMessage(t, client, `["SubscribeToLobby"]`)
@@ -128,25 +177,26 @@ func TestInitialStateOnlySentToNewConnection(t *testing.T) {
 	dial := func() *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser("same-user"))
-		c, statusCode, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, statusCode, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		require.Equal(t, http.StatusSwitchingProtocols, statusCode, "expected websocket upgrade")
 		return c
 	}
 
 	first := dial()
-	defer func() { _ = first.Close() }()
+	defer func() { _ = first.CloseNow() }()
 	expectMessage(t, first, `["CurrentGameUpdate",{"currentGame":null}]`)
 
 	// When the same user establishes a second connection
 	second := dial()
-	defer func() { _ = second.Close() }()
+	defer func() { _ = second.CloseNow() }()
 
 	// Then only the new connection should receive the initial state
 	expectMessage(t, second, `["CurrentGameUpdate",{"currentGame":null}]`)
 
-	require.NoError(t, first.SetReadDeadline(time.Now().Add(200*time.Millisecond)), "SetReadDeadline failed")
-	_, msg, err := first.ReadMessage()
-	require.Error(t, err, "first connection should not receive another initial state")
+	ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+	defer cancel()
+	_, msg, err := first.Read(ctx)
+	require.ErrorIs(t, err, context.DeadlineExceeded, "first connection should stay open without another initial state")
 	require.Nil(t, msg, "unexpected message on first connection")
 }

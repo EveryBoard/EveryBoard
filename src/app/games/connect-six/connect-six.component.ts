@@ -1,6 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, computed, Signal, signal, WritableSignal } from '@angular/core';
-
+import { ChangeDetectionStrategy, computed, Component, signal, WritableSignal, Signal } from '@angular/core';
 
 import { Coord, Table, TableUtils } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
@@ -11,8 +10,10 @@ import { Direction } from '@everyboard/games';
 import { ConnectSixAlignmentHeuristic } from '@everyboard/games/connect-six';
 import { ConnectSixMove } from '@everyboard/games/connect-six';
 import { ConnectSixMoveGenerator } from '@everyboard/games/connect-six';
-import { ConnectSixConfig, ConnectSixRules } from '@everyboard/games/connect-six';
+import { ConnectSixConfig } from '@everyboard/games/connect-six';
 import { MGPValidation, Set } from '@everyboard/lib';
+import { ConnectSixRules } from '@everyboard/games/connect-six';
+import { ConnectSixState } from '@everyboard/games/connect-six';
 
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { TopologicGameComponent } from '../../components/game-components/topologic-game-component/TopologicGameComponent';

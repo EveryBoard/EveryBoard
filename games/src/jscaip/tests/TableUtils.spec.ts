@@ -144,7 +144,7 @@ describe('TableUtils', () => {
             // When mapping it and caring only about that second param
             const mappedTable: Table<string> = TableUtils.map(
                 table,
-                (oldValue: string, x: number, y: number) => {
+                (_: string, x: number, y: number) => {
                     return x + ' ' + y;
                 },
             );

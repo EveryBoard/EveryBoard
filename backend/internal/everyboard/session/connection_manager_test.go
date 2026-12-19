@@ -1,12 +1,14 @@
 package session
 
 import (
+	"context"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/protocol"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +20,7 @@ func TestConnectionWorkflow(t *testing.T) {
 
 	// When we add a connection
 	connection := &MockConnection{ID: 42}
-	manager.AddConnection(user, connection)
+	manager.AddConnection(t.Context(), user, connection)
 
 	// Then it should be there
 	connections := manager.AllUserConnections(user)
@@ -28,7 +30,7 @@ func TestConnectionWorkflow(t *testing.T) {
 
 	// When we add another one for the same user
 	otherConnection := &MockConnection{ID: 43}
-	manager.AddConnection(user, otherConnection)
+	manager.AddConnection(t.Context(), user, otherConnection)
 	// Then it should be there along with the other one
 	connections = manager.AllUserConnections(user)
 	require.Len(t, connections, 2, "user should have two connections")
@@ -64,17 +66,13 @@ type CountMessagesConnection struct {
 	receiveNext      chan struct{} // to signal that we should receive the next message
 }
 
-func (c *CountMessagesConnection) WriteMessage(_ int, _ []byte) error {
+func (c *CountMessagesConnection) Write(_ context.Context, _ websocket.MessageType, _ []byte) error {
 	<-c.receiveNext // wait for being signalled to receive the next message (to simulate network delays)
 	c.messagesReceived.Add(1)
 	return nil
 }
 
-func (c *CountMessagesConnection) SetWriteDeadline(_ time.Time) error {
-	return nil
-}
-
-func (c *CountMessagesConnection) Close() error {
+func (c *CountMessagesConnection) CloseNow() error {
 	return nil
 }
 func TestManyMessages(t *testing.T) {
@@ -84,7 +82,7 @@ func TestManyMessages(t *testing.T) {
 	connection := &CountMessagesConnection{
 		receiveNext: make(chan struct{}, 1),
 	}
-	manager.AddConnection(user, connection)
+	manager.AddConnection(t.Context(), user, connection)
 	// When sending many messages (to simulate a player reconnecting and receiving all events)
 	numberOfMessages := 100
 	for range numberOfMessages {
