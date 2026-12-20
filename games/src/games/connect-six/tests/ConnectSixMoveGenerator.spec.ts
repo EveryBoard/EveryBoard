@@ -13,7 +13,7 @@ import { ConnectSixMove } from '../ConnectSixMove';
 import { ConnectSixMoveGenerator } from '../ConnectSixMoveGenerator';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from '../ConnectSixRules';
 
-fdescribe('ConnectSixMoveGenerator', () => {
+describe('ConnectSixMoveGenerator', () => {
 
     let moveGenerator: ConnectSixMoveGenerator;
 
@@ -176,7 +176,7 @@ fdescribe('ConnectSixMoveGenerator', () => {
         expect(centeredMoves.length).toBe(corneredMoves.length);
     });
 
-    fit('should provide final move when lesser amount of disponible coords', () => {
+    it('should provide final move when lesser amount of disponible coords', () => {
         // Given a custom config where last turn cannot contain config.dropAfterFirstTurn
         const customConfig: ConnectSixConfig = {
             ...defaultConfig,
