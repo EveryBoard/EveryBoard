@@ -196,11 +196,6 @@ export class SimpleComponentTestUtils<T> {
 
     public async clickElement(elementName: string): Promise<void> {
         const element: DebugElement = this.findElement(elementName);
-        // const nativeElement: HTMLElement = element.nativeElement;
-        // const mouseEvent: MouseEvent = new MouseEvent('click', {
-        //     bubbles: true,
-        // });
-        // nativeElement.dispatchEvent(mouseEvent);
         element.triggerEventHandler('click', null);
         await this.fixture.whenStable();
         this.detectChanges();
