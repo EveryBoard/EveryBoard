@@ -738,6 +738,11 @@ describe('ConnectSixRules (with triangular config)', () => {
 
     let rules: ConnectSixRules;
     const triangularTopology: TriangularTopology = new TriangularTopology();
+    const triangularConfig: ConnectSixConfig = {
+        ...defaultConfig,
+        shape: 'TRIANGULAR',
+        topology: 'TRIANGULAR',
+    };
 
     beforeEach(() => {
         rules = ConnectSixRules.get();
@@ -746,8 +751,7 @@ describe('ConnectSixRules (with triangular config)', () => {
     it('should notify victory when aligning 6 stones of your color (DOWN-RIGHT)', () => {
         // Given an triangular config and a board with six aligned pieces
         const customConfig: ConnectSixConfig = {
-            ...defaultConfig,
-            topology: 'TRIANGULAR',
+            ...triangularConfig,
             boardSize: 5,
         };
 
@@ -773,8 +777,7 @@ describe('ConnectSixRules (with triangular config)', () => {
     it('should notify victory when aligning 6 stones of your color (RIGHT)', () => {
         // Given an triangular config and a board with six aligned pieces
         const customConfig: ConnectSixConfig = {
-            ...defaultConfig,
-            topology: 'TRIANGULAR',
+            ...triangularConfig,
             boardSize: 5,
         };
 
@@ -800,8 +803,7 @@ describe('ConnectSixRules (with triangular config)', () => {
     it('should notify victory when aligning 6 stones of your color (UP-RIGHT)', () => {
         // Given an triangular config and a board with six aligned pieces
         const customConfig: ConnectSixConfig = {
-            ...defaultConfig,
-            topology: 'TRIANGULAR',
+            ...triangularConfig,
             boardSize: 6,
         };
 
@@ -831,10 +833,8 @@ describe('ConnectSixRules (with triangular config)', () => {
     it('should make a correct triangle as initial state', () => {
         // Given custom config with triangular shape
         const customConfig: ConnectSixConfig = {
-            ...defaultConfig,
+            ...triangularConfig,
             boardSize: 5,
-            shape: 'TRIANGULAR',
-            topology: 'TRIANGULAR',
         };
 
         // When rendering initial state

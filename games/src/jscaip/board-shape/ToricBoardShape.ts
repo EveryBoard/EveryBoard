@@ -61,7 +61,7 @@ export class ToricBoardShape<D extends Direction> extends TopologicBoardShape<D>
 
     public override getNeighbors(coord: Coord): Set<Coord> {
         return this
-            .getTopology() // TODO: kill this line ?
+            .getTopology()
             .getNeighbors(coord)
             .map((c: Coord) => {
                 return this.torifyCoord(c);

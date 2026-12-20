@@ -27,7 +27,7 @@ export abstract class TopologicBoardShape<D extends Direction> implements BoardS
 
     public getNeighbors(coord: Coord): Set<Coord> {
         return this
-            .getTopology() // TODO: test and check if getBoardShape is better
+            .getTopology()
             .getNeighbors(coord)
             .filter((c: Coord) => {
                 return this.isOnBoard(c);

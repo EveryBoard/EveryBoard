@@ -84,11 +84,9 @@ export class ConnectSixComponent extends TopologicGameComponent<
         }
         this.droppedCoords.set(this.droppedCoords().addElement(coord));
         if (this.droppedCoords().size() === awaitedClicks) {
-            console.log('vous avez droppé', awaitedClicks);
             const move: ConnectSixMove = ConnectSixMove.of(this.droppedCoords().toList());
             return this.chooseMove(move);
         } else {
-            console.log('seulement', this.droppedCoords().size());
             return MGPValidation.SUCCESS;
         }
     }

@@ -85,7 +85,7 @@ export class ConnectSixMoveGenerator
     }
 
     private getImmediateEmptyNeighbors(state: TopologicGameState<FourStatePiece, Direction>, coord: Coord): Set<Coord> {
-        return state.getBoardShape() // TODO: test this change
+        return state.getBoardShape()
             .getNeighbors(coord)
             .filter((c: Coord) => state.isOnBoard(c))
             .filter((c: Coord) => state.getPieceAt(c).equals(FourStatePiece.EMPTY));
