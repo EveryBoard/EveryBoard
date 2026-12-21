@@ -5,7 +5,7 @@ import { PlayerNumberMap } from '../../jscaip/PlayerMap';
 import { Table, TableUtils } from '../../jscaip/TableUtils';
 import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
-export class GipfState extends HexagonalGameState<FourStatePiece> {
+export class GipfState extends HexagonalGameState<FourStatePiece, GipfState> {
 
     public constructor(
         board: Table<FourStatePiece>,
@@ -14,6 +14,10 @@ export class GipfState extends HexagonalGameState<FourStatePiece> {
         public readonly capturedPieces: PlayerNumberMap,
     ) {
         super(turn, board, 7, 7, [3, 2, 1], FourStatePiece.EMPTY);
+    }
+
+    protected override withBoardAndTurn(board: Table<FourStatePiece>): GipfState {
+        return new GipfState(board, this.turn, this.sidePieces, this.capturedPieces);
     }
 
     public getScores(): PlayerNumberMap {

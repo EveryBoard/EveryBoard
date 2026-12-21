@@ -63,8 +63,7 @@ export class YinshRules extends Rules<YinshMove, YinshState, YinshLegalityInform
         _config: EmptyRulesConfig,
         info: YinshState,
     ): YinshState {
-        const stateWithoutTurn: YinshState = info;
-        return new YinshState(stateWithoutTurn.board, stateWithoutTurn.sideRings, stateWithoutTurn.turn + 1);
+        return info.incrementTurn();
     }
 
     public applyCaptures(captures: ReadonlyArray<YinshCapture>, state: YinshState): YinshState {

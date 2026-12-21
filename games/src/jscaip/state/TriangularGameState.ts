@@ -8,7 +8,8 @@ import { Table } from '../TableUtils';
 import { GameStateWithTable } from './GameStateWithTable';
 import { TriangularCheckerBoard } from './TriangularCheckerBoard';
 
-export abstract class TriangularGameState<T extends NonNullable<unknown>> extends GameStateWithTable<T> {
+export abstract class TriangularGameState<T extends NonNullable<unknown>, SELF extends GameStateWithTable<T, SELF>>
+    extends GameStateWithTable<T, SELF> {
 
     public static getEmptyNeighbors<U>(board: Table<U>, coord: Coord, empty: U): Coord[] {
         const neighbors: Coord[] = [];
@@ -27,7 +28,8 @@ export abstract class TriangularGameState<T extends NonNullable<unknown>> extend
 
 }
 
-export abstract class FourStatePieceTriangularGameState extends TriangularGameState<FourStatePiece> {
+export abstract class FourStatePieceTriangularGameState<SELF extends TriangularGameState<FourStatePiece, SELF>>
+    extends TriangularGameState<FourStatePiece, SELF> {
 
     public hasPieceBelongingTo(coord: Coord, player: Player): boolean {
         const optional: MGPOptional<FourStatePiece> = this.getOptionalPieceAt(coord);

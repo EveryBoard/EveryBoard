@@ -6,7 +6,7 @@ import { FourStatePiece } from '@everyboard/games';
 import { PointyHexaOrientation } from '@everyboard/games';
 import { PlayerOrNone } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
-import { FourStatePieceGameStateWithTable } from '@everyboard/games';
+import { HexodiaState } from '@everyboard/games';
 import { HexodiaAlignmentHeuristic } from '@everyboard/games/hexodia';
 import { HexodiaMove } from '@everyboard/games/hexodia';
 import { HexodiaMoveGenerator } from '@everyboard/games/hexodia';
@@ -28,7 +28,7 @@ import { HexagonalGameComponent } from '../../components/game-components/game-co
 export class HexodiaComponent extends HexagonalGameComponent<
     HexodiaRules,
     HexodiaMove,
-    FourStatePieceGameStateWithTable,
+    HexodiaState,
     FourStatePiece,
     HexodiaConfig
 > {
@@ -85,7 +85,7 @@ export class HexodiaComponent extends HexagonalGameComponent<
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        const state: FourStatePieceGameStateWithTable = this.state();
+        const state: HexodiaState = this.state();
         this.hexaBoard = state.getCopiedBoard();
         const config: HexodiaConfig = this.config();
         this.victoryCoords = HexodiaRules.getVictoriousSpaces(state, config);

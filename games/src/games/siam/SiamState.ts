@@ -1,10 +1,15 @@
 import { Player } from '../../jscaip/Player';
 import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { SiamPiece } from './SiamPiece';
 
-export class SiamState extends GameStateWithTable<SiamPiece> {
+export class SiamState extends GameStateWithTable<SiamPiece, SiamState> {
+
+    public override withBoardAndTurn(board: Table<SiamPiece>): SiamState {
+        return new SiamState(board, this.turn);
+    }
 
     public countCurrentPlayerPawn(): number {
         const currentPlayer: Player = this.getCurrentPlayer();

@@ -94,7 +94,7 @@ export class AbstractGoMoveGenerator<C extends AbstractGoConfig> extends MoveGen
             }
         };
         const allDeadBoard: GoPiece[][] = this.mapBoard(currentState.getCopiedBoard(), markAsDead);
-        const allDeadState: GoState = currentState.withBoard(allDeadBoard);
+        const allDeadState: GoState = currentState.withBoardAndTurn(allDeadBoard);
         const territoryLikeGroups: GoGroupData[] = this.rules.getTerritoryLikeGroup(allDeadState);
 
         return this.setAliveUniqueWrapper(allDeadState, territoryLikeGroups);

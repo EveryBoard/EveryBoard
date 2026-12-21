@@ -48,7 +48,7 @@ export class EncapsuleRules extends ConfigurableRules<
 > {
     private static singleton: MGPOptional<EncapsuleRules> = MGPOptional.empty();
 
-    private static readonly helpers: MGPMap<number, NInARowHelper<EncapsuleSpace>> = new MGPMap();
+    private static readonly helpers: MGPMap<number, NInARowHelper<EncapsuleSpace, EncapsuleState>> = new MGPMap();
 
     public static readonly RULES_CONFIG_DESCRIPTION: RulesConfigDescription<EncapsuleConfig> =
         new RulesConfigDescription<EncapsuleConfig>({
@@ -100,12 +100,13 @@ export class EncapsuleRules extends ConfigurableRules<
         return PlayerMap.ofValues(playerZero, playerOne);
     }
 
-    public getHelper(config: EncapsuleConfig): NInARowHelper<EncapsuleSpace> {
+    public getHelper(config: EncapsuleConfig): NInARowHelper<EncapsuleSpace, EncapsuleState> {
         if (EncapsuleRules.helpers.containsKey(config.nInARow) === false) {
-            const helper: NInARowHelper<EncapsuleSpace> = new NInARowHelper<EncapsuleSpace>(
-                (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
-                config.nInARow,
-            );
+            const helper: NInARowHelper<EncapsuleSpace, EncapsuleState> =
+                new NInARowHelper<EncapsuleSpace, EncapsuleState>(
+                    (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
+                    config.nInARow,
+                );
             EncapsuleRules.helpers.set(config.nInARow, helper);
         }
         return EncapsuleRules.helpers.get(config.nInARow).get();

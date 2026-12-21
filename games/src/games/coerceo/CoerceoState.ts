@@ -14,7 +14,7 @@ import { Debug } from '../../utils/Debug';
 import { CoerceoRegularMove, CoerceoStep } from './CoerceoMove';
 
 @Debug.log
-export class CoerceoState extends FourStatePieceTriangularGameState {
+export class CoerceoState extends FourStatePieceTriangularGameState<CoerceoState> {
 
     public static readonly NEIGHBORS_TILES_DIRECTIONS: ReadonlyArray<Vector> = [
         new Vector(+0, -2), // UP
@@ -36,6 +36,17 @@ export class CoerceoState extends FourStatePieceTriangularGameState {
         return new Coord(x, y);
     }
 
+    public constructor(
+        board: Table<FourStatePiece>,
+        turn: number,
+        public readonly tiles: PlayerNumberMap,
+        public readonly captures: PlayerNumberMap,
+    ) {
+        super(board, turn);
+        tiles.makeImmutable();
+        captures.makeImmutable();
+    }
+
     public getPresentNeighborEntrances(tileUpperLeft: Coord): Coord[] {
         return [
             new Coord(tileUpperLeft.x + 1, tileUpperLeft.y - 1), // UP
@@ -47,15 +58,8 @@ export class CoerceoState extends FourStatePieceTriangularGameState {
         ].filter((c: Coord) => this.isOnBoard(c));
     }
 
-    public constructor(
-        board: Table<FourStatePiece>,
-        turn: number,
-        public readonly tiles: PlayerNumberMap,
-        public readonly captures: PlayerNumberMap,
-    ) {
-        super(board, turn);
-        tiles.makeImmutable();
-        captures.makeImmutable();
+    protected override withBoardAndTurn(board: Table<FourStatePiece>): CoerceoState {
+        return new CoerceoState(board, this.turn, this.tiles, this.captures);
     }
 
     public applyLegalMovement(move: CoerceoRegularMove): CoerceoState {

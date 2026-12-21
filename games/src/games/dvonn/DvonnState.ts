@@ -7,7 +7,7 @@ import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
 import { DvonnPieceStack } from './DvonnPieceStack';
 
-export class DvonnState extends HexagonalGameState<DvonnPieceStack> {
+export class DvonnState extends HexagonalGameState<DvonnPieceStack, DvonnState> {
 
     public static WIDTH: number = 11;
     public static HEIGHT: number = 5;
@@ -52,6 +52,10 @@ export class DvonnState extends HexagonalGameState<DvonnPieceStack> {
         public readonly alreadyPassed: boolean,
     ) {
         super(turn, board, DvonnState.WIDTH, DvonnState.HEIGHT, DvonnState.EXCLUDED_SPACES, DvonnPieceStack.EMPTY);
+    }
+
+    protected override withBoardAndTurn(board: Table<DvonnPieceStack>, turn: number): DvonnState {
+        return new DvonnState(board, turn, this.alreadyPassed);
     }
 
     public getAllPieces(): Coord[] {

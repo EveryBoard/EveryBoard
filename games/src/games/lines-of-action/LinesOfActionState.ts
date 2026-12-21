@@ -1,11 +1,18 @@
 import { Coord } from '../../jscaip/Coord';
+import { PlayerOrNone } from '../../jscaip/Player';
+import { Table } from '../../jscaip/TableUtils';
 import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
-export class LinesOfActionState extends PlayerOrNoneGameStateWithTable {
+export class LinesOfActionState extends PlayerOrNoneGameStateWithTable<LinesOfActionState> {
 
     public static SIZE: number = 8; // board size
 
     public static isOnBoard(coord: Coord): boolean {
         return coord.isInRange(LinesOfActionState.SIZE, LinesOfActionState.SIZE);
     }
+
+    protected withBoardAndTurn(board: Table<PlayerOrNone>): LinesOfActionState {
+        return new LinesOfActionState(board, this.turn);
+    }
+
 }
