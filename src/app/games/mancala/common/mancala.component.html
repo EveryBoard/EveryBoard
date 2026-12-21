@@ -3,6 +3,10 @@
      [attr.viewBox]="viewBoxString()"
      [attr.transform]="rotation()"
      preserveAspectRatio="xMidYMid meet">
+    <defs>
+        <polygon id="arrow"
+                 points="50 50, 100 0, 100 100"/>
+    </defs>
     <rect x="0"
           y="0"
           ry="115"
@@ -66,4 +70,17 @@
        [spaceClasses]="getSpaceClasses(-1, 1)"
        [rotation]="rotation()"
        [secondaryContent]="getStoreSecondaryContent(Player.ONE)"></g>
+    @if (selectedSpace().isPresent()) {
+        @for (availableDirection of availableDirections(); track availableDirection.id) {
+            <g [attr.id]="'' + availableDirection.id"
+               class="data-direction-arrow"
+               (click)="onDirectionClick(availableDirection.direction)"
+               [attr.transform]="availableDirection.translate">
+                <use class="base mid-stroke semi-transparent"
+                     xlink:href="#arrow"
+                     [attr.transform]="availableDirection.rotate"
+                />
+            </g>
+        }
+    }
 </svg>
