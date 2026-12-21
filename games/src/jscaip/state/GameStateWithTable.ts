@@ -30,7 +30,7 @@ export abstract class GameStateWithTable<
         return this.withBoardAndTurn(this.getCopiedBoard(), this.turn + 1);
     }
 
-    public withBoard(board: P[][]): SELF {
+    public withBoard(board: Table<P>): SELF {
         return this.withBoardAndTurn(board, this.turn);
     }
 
