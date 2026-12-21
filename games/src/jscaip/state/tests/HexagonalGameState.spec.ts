@@ -7,7 +7,7 @@ import { HexaLine } from '../../HexaLine';
 import { Table, TableUtils } from '../../TableUtils';
 import { HexagonalGameState } from '../HexagonalGameState';
 
-export class TestingHexagonalState extends HexagonalGameState<number> {
+export class TestingHexagonalState extends HexagonalGameState<number, TestingHexagonalState> {
 
     public static readonly UNREACHABLE: number = -1;
 
@@ -55,6 +55,10 @@ export class TestingHexagonalState extends HexagonalGameState<number> {
         if ((this.height / 2) + 1 <= this.excludedSpaces.length) {
             throw new Error('Invalid excluded spaces specification for HexaBoard.');
         }
+    }
+
+    protected override withBoardAndTurn(board: Table<number>, turn: number): TestingHexagonalState {
+        return new TestingHexagonalState(turn, board, this.width, this.height, this.excludedSpaces, this.empty);
     }
 
     public override setAtUnsafe(coord: Coord, value: number): this {
