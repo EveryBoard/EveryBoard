@@ -70,9 +70,6 @@ games.txt
 /games/.nyc_output
 /games/coverage
 
-# firebase config file
-/src/app/firebaseConfig.ts
-
 # Local Netlify folder
 .netlify
 
