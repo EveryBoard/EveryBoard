@@ -94,7 +94,7 @@ export abstract class AbstractGoRules<C extends AbstractGoConfig>
                 }
             }
         }
-        return state.withBoardAndTurn(resultingBoard).withCaptures(captured);
+        return state.withBoard(resultingBoard).withCaptures(captured);
     }
 
     private removeAndSubtractTerritory(state: GoState): GoState {
@@ -108,7 +108,7 @@ export abstract class AbstractGoRules<C extends AbstractGoConfig>
                 captured.add(owner, - 1);
             }
         }
-        return state.withBoardAndTurn(resultingBoard).withCaptures(captured);
+        return state.withBoard(resultingBoard).withCaptures(captured);
     }
 
     private getEmptyZones(deadlessState: GoState): GoGroupData[] {
@@ -154,7 +154,7 @@ export abstract class AbstractGoRules<C extends AbstractGoConfig>
                 }
                 break;
         }
-        return switchedState.withBoardAndTurn(switchedBoard).withCaptures(captured);
+        return switchedState.withBoard(switchedBoard).withCaptures(captured);
     }
 
     private isPass(move: GoMove): boolean {

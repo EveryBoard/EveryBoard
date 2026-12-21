@@ -30,6 +30,10 @@ export abstract class GameStateWithTable<
         return this.withBoardAndTurn(this.getCopiedBoard(), this.turn + 1);
     }
 
+    public withBoard(board: P[][]): SELF {
+        return this.withBoardAndTurn(board, this.turn);
+    }
+
     public getPieceAt(coord: Coord): P {
         Utils.assert(
             this.isOnBoard(coord),

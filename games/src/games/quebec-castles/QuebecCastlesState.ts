@@ -8,10 +8,6 @@ import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneG
 
 export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable<QuebecCastlesState> {
 
-    public static of(oldState: QuebecCastlesState, newBoard: Table<PlayerOrNone>): QuebecCastlesState {
-        return new QuebecCastlesState(newBoard, oldState.turn, oldState.castles);
-    }
-
     public constructor(
         board: Table<PlayerOrNone>,
         turn: number,
@@ -21,8 +17,8 @@ export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable<QuebecCas
         this.castles.makeImmutable();
     }
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>): QuebecCastlesState {
-        return new QuebecCastlesState(board, this.turn, this.castles);
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuebecCastlesState {
+        return new QuebecCastlesState(board, turn, this.castles);
     }
 
     public isCastleAt(coord: Coord): boolean {

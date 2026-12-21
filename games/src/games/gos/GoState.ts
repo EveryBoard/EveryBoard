@@ -31,11 +31,11 @@ export class GoState extends GameStateWithTable<GoPiece, GoState> {
         this.phase = phase;
     }
 
-    public override withBoardAndTurn(board: Table<GoPiece>): GoState {
+    public override withBoardAndTurn(board: Table<GoPiece>, turn: number): GoState {
         return new GoState(
             board,
             this.captured,
-            this.turn,
+            turn,
             this.koCoord,
             this.phase,
         );

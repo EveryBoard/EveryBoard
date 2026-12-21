@@ -7,8 +7,8 @@ import { SiamPiece } from './SiamPiece';
 
 export class SiamState extends GameStateWithTable<SiamPiece, SiamState> {
 
-    public override withBoardAndTurn(board: Table<SiamPiece>): SiamState {
-        return new SiamState(board, this.turn);
+    public override withBoardAndTurn(board: Table<SiamPiece>, turn: number): SiamState {
+        return new SiamState(board, turn);
     }
 
     public countCurrentPlayerPawn(): number {

@@ -179,8 +179,8 @@ export class LodestoneState extends GameStateWithTable<LodestonePiece, Lodestone
         super(board, turn);
     }
 
-    public override withBoardAndTurn(board: Table<LodestonePiece>): LodestoneState {
-        return new LodestoneState(board, this.turn, this.lodestones, this.pressurePlates);
+    public override withBoardAndTurn(board: Table<LodestonePiece>, turn: number): LodestoneState {
+        return new LodestoneState(board, turn, this.lodestones, this.pressurePlates);
     }
 
     public remainingSpaces(): number {

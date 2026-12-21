@@ -28,10 +28,10 @@ export class QuartoState extends GameStateWithTable<QuartoPiece, QuartoState> {
         return false;
     }
 
-    public override withBoardAndTurn(board: Table<QuartoPiece>): QuartoState {
+    public override withBoardAndTurn(board: Table<QuartoPiece>, turn: number): QuartoState {
         return new QuartoState(
             board,
-            this.turn,
+            turn,
             this.pieceInHand,
         );
     }

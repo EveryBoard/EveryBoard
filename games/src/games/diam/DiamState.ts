@@ -48,13 +48,13 @@ export class DiamState extends GameStateWithTable<DiamPiece, DiamState> {
         super(board, turn);
     }
 
-    public override withBoardAndTurn(board: Table<DiamPiece>): DiamState {
+    public override withBoardAndTurn(board: Table<DiamPiece>, turn: number): DiamState {
         return new DiamState(
             board,
             [
                 ...this.remainingPieces,
             ],
-            this.turn,
+            turn,
         );
     }
 

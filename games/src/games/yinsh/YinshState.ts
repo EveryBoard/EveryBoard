@@ -18,8 +18,8 @@ export class YinshState extends HexagonalGameState<YinshPiece, YinshState> {
         super(turn, board, YinshState.SIZE, YinshState.SIZE, [6, 4, 3, 2, 1], YinshPiece.EMPTY);
     }
 
-    protected override withBoardAndTurn(board: Table<YinshPiece>): YinshState {
-        return new YinshState(board, this.sideRings, this.turn);
+    protected override withBoardAndTurn(board: Table<YinshPiece>, turn: number): YinshState {
+        return new YinshState(board, this.sideRings, turn);
     }
 
     public isInitialPlacementPhase(): boolean {

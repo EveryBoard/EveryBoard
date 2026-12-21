@@ -14,10 +14,10 @@ export class MancalaState extends GameStateWithTable<number, MancalaState> {
         super(board, turn);
     }
 
-    public override withBoardAndTurn(board: Table<number>): MancalaState {
+    public override withBoardAndTurn(board: Table<number>, turn: number): MancalaState {
         return new MancalaState(
             board,
-            this.turn,
+            turn,
             this.getScoresCopy(),
         );
     }

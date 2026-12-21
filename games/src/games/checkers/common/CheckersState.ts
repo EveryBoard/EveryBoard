@@ -124,8 +124,8 @@ export class CheckersState extends GameStateWithTable<CheckersStack, CheckersSta
         super(board, turn);
     }
 
-    public override withBoardAndTurn(board: Table<CheckersStack>): CheckersState {
-        return new CheckersState(board, this.turn);
+    public override withBoardAndTurn(board: Table<CheckersStack>, turn: number): CheckersState {
+        return new CheckersState(board, turn);
     }
 
     public getStacksOf(player: Player): Coord[] {

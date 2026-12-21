@@ -4,8 +4,8 @@ import { FourStatePieceTriangularGameState } from '../../jscaip/state/Triangular
 
 export class SaharaState extends FourStatePieceTriangularGameState<SaharaState> {
 
-    protected override withBoardAndTurn(board: Table<FourStatePiece>): SaharaState {
-        return new SaharaState(board, this.turn);
+    protected override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): SaharaState {
+        return new SaharaState(board, turn);
     }
 
 }

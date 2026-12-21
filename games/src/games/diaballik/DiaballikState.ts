@@ -26,8 +26,8 @@ export class DiaballikPiece implements ComparableObject {
 
 export class DiaballikState extends GameStateWithTable<DiaballikPiece, DiaballikState> {
 
-    public override withBoardAndTurn(board: Table<DiaballikPiece>): DiaballikState {
-        return new DiaballikState(board, this.turn);
+    public override withBoardAndTurn(board: Table<DiaballikPiece>, turn: number): DiaballikState {
+        return new DiaballikState(board, turn);
     }
 
     public equals(other: DiaballikState): boolean {

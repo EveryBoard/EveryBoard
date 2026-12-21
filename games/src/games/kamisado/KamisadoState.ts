@@ -27,9 +27,9 @@ export class KamisadoState extends GameStateWithTable<KamisadoPiece, KamisadoSta
         super(TableUtils.copy(board), turn);
     }
 
-    public override withBoardAndTurn(board: Table<KamisadoPiece>): KamisadoState {
+    public override withBoardAndTurn(board: Table<KamisadoPiece>, turn: number): KamisadoState {
         return new KamisadoState(
-            this.turn,
+            turn,
             this.colorToPlay,
             this.coordToPlay,
             this.alreadyPassed,

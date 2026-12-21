@@ -26,10 +26,10 @@ export class EncapsuleState extends GameStateWithTable<EncapsuleSpace, Encapsule
         this.remainingPieces.makeImmutable();
     }
 
-    public override withBoardAndTurn(board: Table<EncapsuleSpace>): EncapsuleState {
+    public override withBoardAndTurn(board: Table<EncapsuleSpace>, turn: number): EncapsuleState {
         return new EncapsuleState(
             board,
-            this.turn,
+            turn,
             this.remainingPieces,
             this.nbOfPieceSize,
         );

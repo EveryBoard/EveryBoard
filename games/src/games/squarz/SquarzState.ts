@@ -10,8 +10,8 @@ export class SquarzState extends PlayerOrNoneGameStateWithTable<SquarzState> {
         return new SquarzState(newBoard, oldState.turn);
     }
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>): SquarzState {
-        return new SquarzState(board, this.turn);
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): SquarzState {
+        return new SquarzState(board, turn);
     }
 
     public getDominantPlayer(): PlayerOrNone {

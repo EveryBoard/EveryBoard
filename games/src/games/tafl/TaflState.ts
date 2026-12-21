@@ -10,8 +10,8 @@ import { TaflPawn } from './TaflPawn';
 
 export class TaflState extends GameStateWithTable<TaflPawn, TaflState> {
 
-    public override withBoardAndTurn(board: Table<TaflPawn>): TaflState {
-        return new TaflState(board, this.turn);
+    public override withBoardAndTurn(board: Table<TaflPawn>, turn: number): TaflState {
+        return new TaflState(board, turn);
     }
 
     public isCentralThrone(coord: Coord): boolean {
