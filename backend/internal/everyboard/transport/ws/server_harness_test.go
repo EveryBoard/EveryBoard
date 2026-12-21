@@ -13,7 +13,7 @@ import (
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/server"
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/session"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/require"
 )
 

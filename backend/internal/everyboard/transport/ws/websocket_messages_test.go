@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 func TestInvalidMessages(t *testing.T) {
@@ -14,7 +14,7 @@ func TestInvalidMessages(t *testing.T) {
 	defer stopServer()
 
 	client := EstablishWebSocketConnection(t, "player")
-	defer func() { _ = client.Close() }()
+	defer func() { _ = client.CloseNow() }()
 
 	// Invalid message because tag does not exist
 	sendRawMessage(t, client, `["Invalid"]`)
@@ -84,14 +84,14 @@ func TestMessageArgumentErrors(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
 	}
 
 	c := dial("user1")
-	defer func() { _ = c.Close() }()
+	defer func() { _ = c.CloseNow() }()
 
 	tests := []struct {
 		name string
@@ -114,7 +114,7 @@ func TestMessageArgumentErrors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := c.WriteMessage(websocket.TextMessage, []byte(tt.msg))
+			err := writeText(t, c, []byte(tt.msg))
 			require.NoError(t, err, "WriteMessage failed")
 			msg := readWithTimeout(t, c)
 			require.NotNil(t, msg, "expected message")

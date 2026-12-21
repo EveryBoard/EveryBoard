@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/EveryBoard/EveryBoard/internal/everyboard/model"
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
@@ -21,7 +21,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c) // skip initial message
 		return c
@@ -29,7 +29,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 
 	t.Run("AlreadySubscribed", func(t *testing.T) {
 		c := dial("user_already_sub")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		// Add a config room to ensure SubscribeLobby sends a message
 		fakeStore.SetConfigRoomForTest(model.GameID(500), &model.ConfigRoom{
@@ -39,12 +39,12 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 		})
 
 		// First subscription
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["SubscribeLobby"]`))
+		err := writeText(t, c, []byte(`["SubscribeLobby"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c)
 
 		// Second subscription should fail
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["SubscribeLobby"]`))
+		err = writeText(t, c, []byte(`["SubscribeLobby"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"already-subscribed"}]`, string(msg), "expected already-subscribed error")
@@ -52,10 +52,10 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 
 	t.Run("ConfigRoomDoesNotExist", func(t *testing.T) {
 		c := dial("user_non_existent")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		encodedID, _ := model.EncodeID(model.GameID(999))
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"game-does-not-exist"}]`, string(msg), "expected game-does-not-exist error")
@@ -63,7 +63,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 
 	t.Run("StatusStarted", func(t *testing.T) {
 		c := dial("user_observer")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(200)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -73,7 +73,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 			Status:  model.StatusStarted,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		// Should succeed but send minimal info
 		msg := readWithTimeout(t, c)
@@ -82,7 +82,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 
 	t.Run("SubscribeAsCandidate", func(t *testing.T) {
 		c := dial("user_candidate")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(600)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -93,7 +93,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 			GameName: "test",
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		require.NotNil(t, msg, "expected message")
@@ -109,7 +109,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 
 	t.Run("StatusFinished", func(t *testing.T) {
 		c := dial("user_finished")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(201)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -119,7 +119,7 @@ func TestHandleSubscribeConfigRoomEdgeCases(t *testing.T) {
 			Status:  model.StatusFinished,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		require.NotNil(t, msg, "expected message")
@@ -133,7 +133,7 @@ func TestHandleSubscribeConfigRoomProposed(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -149,9 +149,9 @@ func TestHandleSubscribeConfigRoomProposed(t *testing.T) {
 		})
 
 		c := dial("user_proposed")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		require.NotNil(t, msg, "expected message")
@@ -170,9 +170,9 @@ func TestHandleSubscribeConfigRoomProposed(t *testing.T) {
 		})
 
 		c := dial("cand2")
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 		readWithTimeout(t, c)
 		msg := readWithTimeout(t, c)
@@ -187,7 +187,7 @@ func TestHandleAcceptConfigEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -196,7 +196,7 @@ func TestHandleAcceptConfigEdgeCases(t *testing.T) {
 	t.Run("StatusNotProposed", func(t *testing.T) {
 		uid := "user_accept_not_proposed"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(5000)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -206,7 +206,7 @@ func TestHandleAcceptConfigEdgeCases(t *testing.T) {
 			Status:  model.StatusCreated,
 		})
 
-		err := c.WriteMessage(websocket.TextMessage, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
+		err := writeText(t, c, fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID))
 		require.NoError(t, err, "WriteMessage failed")
 
 		found := false
@@ -219,7 +219,7 @@ func TestHandleAcceptConfigEdgeCases(t *testing.T) {
 		}
 		require.True(t, found, "could not subscribe")
 
-		err = c.WriteMessage(websocket.TextMessage, []byte(`["AcceptConfig"]`))
+		err = writeText(t, c, []byte(`["AcceptConfig"]`))
 		require.NoError(t, err, "WriteMessage failed")
 		found = false
 		for range 5 {
@@ -241,7 +241,7 @@ func TestHandleSelectOpponentEdgeCases(t *testing.T) {
 	dial := func(uid string) *websocket.Conn {
 		headers := http.Header{}
 		headers.Set("Sec-WebSocket-Protocol", tokenForUser(uid))
-		c, _, err := dialWebSocket(testWebSocketURL("/ws"), headers)
+		c, _, err := dialWebSocket(t, testWebSocketURL("/ws"), headers)
 		require.NoError(t, err, "Dial failed")
 		readWithTimeout(t, c)
 		return c
@@ -250,7 +250,7 @@ func TestHandleSelectOpponentEdgeCases(t *testing.T) {
 	t.Run("StatusNotCreated", func(t *testing.T) {
 		uid := "creator"
 		c := dial(uid)
-		defer func() { _ = c.Close() }()
+		defer func() { _ = c.CloseNow() }()
 
 		configRoomID := model.GameID(6000)
 		encodedID, _ := model.EncodeID(configRoomID)
@@ -260,8 +260,7 @@ func TestHandleSelectOpponentEdgeCases(t *testing.T) {
 			Status:  model.StatusStarted,
 		})
 
-		require.NoError(t, c.WriteMessage(
-			websocket.TextMessage,
+		require.NoError(t, writeText(t, c,
 			fmt.Appendf(nil, `["SubscribeConfigRoom",{"gameId":"%s"}]`, encodedID),
 		))
 		found := false
@@ -274,7 +273,7 @@ func TestHandleSelectOpponentEdgeCases(t *testing.T) {
 		}
 		require.True(t, found, "could not subscribe")
 
-		err := c.WriteMessage(websocket.TextMessage, []byte(`["SelectOpponent",{"opponent":{"id":"other","name":"other"}}]`))
+		err := writeText(t, c, []byte(`["SelectOpponent",{"opponent":{"id":"other","name":"other"}}]`))
 		require.NoError(t, err, "WriteMessage failed")
 		msg := readWithTimeout(t, c)
 		assert.Equal(t, `["Error",{"reason":"not-allowed"}]`, string(msg), "expected not-allowed error")
