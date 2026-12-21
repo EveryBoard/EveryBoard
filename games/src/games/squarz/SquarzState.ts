@@ -6,10 +6,6 @@ import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneG
 
 export class SquarzState extends PlayerOrNoneGameStateWithTable<SquarzState> {
 
-    public static of(oldState: SquarzState, newBoard: Table<PlayerOrNone>): SquarzState {
-        return new SquarzState(newBoard, oldState.turn);
-    }
-
     protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): SquarzState {
         return new SquarzState(board, turn);
     }
