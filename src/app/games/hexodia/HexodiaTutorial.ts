@@ -1,6 +1,6 @@
 import { Coord } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
-import { HexodiaState } from '@everyboard/games';
+import { HexodiaState } from '@everyboard/games/hexodia';
 import { HexodiaMove } from '@everyboard/games/hexodia';
 import { HexodiaConfig, HexodiaRules } from '@everyboard/games/hexodia';
 
