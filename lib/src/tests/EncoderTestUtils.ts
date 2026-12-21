@@ -1,4 +1,3 @@
-
 import { Encoder } from '../Encoder';
 import { JSONValue } from '../JSON';
 
