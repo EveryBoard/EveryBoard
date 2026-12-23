@@ -119,6 +119,7 @@ export abstract class AbstractGameService {
 })
 @Debug.log
 export class GameService extends AbstractGameService {
+
     private readonly backendService: BackendService = inject(BackendService);
 
     public override async subscribeTo(
