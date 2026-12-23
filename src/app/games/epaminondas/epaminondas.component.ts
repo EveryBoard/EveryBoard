@@ -111,7 +111,7 @@ export class EpaminondasComponent extends RectangularGameComponent<
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
         this.board = this.state().getCopiedBoard();
-        this.scores = this.getScores();
+        this.scores.set(this.getScores());
     }
 
     private getScores(): MGPOptional<PlayerNumberMap> {
