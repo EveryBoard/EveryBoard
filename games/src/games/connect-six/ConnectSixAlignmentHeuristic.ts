@@ -1,22 +1,18 @@
 import { BoardValue } from '../../jscaip/AI/BoardValue';
 import { Heuristic } from '../../jscaip/AI/Heuristic';
-import { GobanConfig } from '../../jscaip/GobanConfig';
+import { FourStatePiece } from '../../jscaip/FourStatePiece';
+import { Direction } from '../../jscaip/direction/Direction';
+import { TopologicGameState } from '../../jscaip/state/TopologicGameState';
+import { ConnectSixMove } from '../connect-six/ConnectSixMove';
 
-import { ConnectSixMove } from './ConnectSixMove';
-import { ConnectSixNode, ConnectSixRules } from './ConnectSixRules';
-import { ConnectSixState } from './ConnectSixState';
+import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from './ConnectSixRules';
 
-export class ConnectSixAlignmentHeuristic extends Heuristic<ConnectSixMove, ConnectSixState, BoardValue, GobanConfig> {
+export class ConnectSixAlignmentHeuristic
+    extends Heuristic<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, BoardValue, ConnectSixConfig>
+{
 
-    public getBoardValue(node: ConnectSixNode, _config: GobanConfig): BoardValue {
-        const state: ConnectSixState = node.gameState;
-        let score: number = 0;
-        for (const coordAndContent of state.getPlayerCoordsAndContent()) {
-            const squareScore: number =
-                ConnectSixRules.CONNECT_SIX_HELPER.getSquareScore(state, coordAndContent.coord);
-            score += squareScore;
-        }
-        return BoardValue.of(score);
+    public getBoardValue(node: ConnectSixNode, config: ConnectSixConfig): BoardValue {
+        return ConnectSixRules.getHelper(config).getBoardValue(node.gameState);
     }
 
 }

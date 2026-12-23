@@ -2,6 +2,8 @@ import { Coord } from '@everyboard/games';
 
 import { BaseComponent } from '../../BaseComponent';
 
+export const SPACE_SIZE: number = 100;
+
 /**
  * Define some methods that are useful to have in game components.
  * We can't define these in GameComponent itself, as they are required
@@ -9,7 +11,7 @@ import { BaseComponent } from '../../BaseComponent';
  */
 export abstract class BaseGameComponent extends BaseComponent {
 
-    public SPACE_SIZE: number = 100;
+    public SPACE_SIZE: number = SPACE_SIZE;
 
     public readonly STROKE_WIDTH: number = 8;
 
