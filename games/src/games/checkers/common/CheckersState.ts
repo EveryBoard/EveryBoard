@@ -84,11 +84,7 @@ export class CheckersStack extends Stack<CheckersPiece> {
     }
 }
 
-export class CheckersState extends GameStateWithTableStack<CheckersPiece, CheckersStack> {
-
-    public override from(board: Table<CheckersStack>, turn: number): this {
-        return new CheckersState(board, turn) as this;
-    }
+export class CheckersState extends GameStateWithTableStack<CheckersPiece, CheckersStack, CheckersState> {
 
     public override withBoardAndTurn(board: Table<CheckersStack>, turn: number): CheckersState {
         return new CheckersState(board, turn);
@@ -105,7 +101,7 @@ export class CheckersState extends GameStateWithTableStack<CheckersPiece, Checke
     }
 
     public remove(coord: Coord): CheckersState {
-        return this.set(coord, CheckersStack.EMPTY);
+        return this.withPieceAt(coord, CheckersStack.EMPTY);
     }
 
     public getFinishLineOf(player: Player): number {

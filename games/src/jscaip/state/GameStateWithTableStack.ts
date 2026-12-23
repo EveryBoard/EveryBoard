@@ -6,12 +6,12 @@ import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export class Stack<T> {
+export class Stack<PIECE> {
 
     // The list of pieces is from top to bottom
-    public constructor(public readonly pieces: ReadonlyArray<T>) {}
+    public constructor(public readonly pieces: ReadonlyArray<PIECE>) {}
 
-    public from(pieces: ReadonlyArray<T>): this {
+    public from(pieces: ReadonlyArray<PIECE>): this {
         return new Stack(pieces) as this;
     }
 
@@ -23,7 +23,7 @@ export class Stack<T> {
         return this.pieces.length > 0;
     }
 
-    public getCommander(): T {
+    public getCommander(): PIECE {
         return this.pieces[0];
     }
 
@@ -31,11 +31,11 @@ export class Stack<T> {
         return this.from(this.pieces.slice(1));
     }
 
-    public capturePiece(piece: T): this {
+    public capturePiece(piece: PIECE): this {
         return this.from(this.pieces.concat(piece));
     }
 
-    public addStackBelow(stack: Stack<T>): this {
+    public addStackBelow(stack: Stack<PIECE>): this {
         return this.from(this.pieces.concat(stack.pieces));
     }
 
@@ -43,18 +43,18 @@ export class Stack<T> {
         return this.pieces.length;
     }
 
-    public get(index: number): T {
+    public get(index: number): PIECE {
         return this.pieces[index];
     }
 }
 
 export abstract class GameStateWithTableStack<
-    T,
-    SELF extends GameStateWithTable<S, SELF>,
-    S extends Stack<T> = Stack<T>
-> extends GameStateWithTable<S, SELF> {
+    PIECE,
+    STACK extends Stack<PIECE>,
+    SELF extends GameStateWithTable<STACK, SELF>
+> extends GameStateWithTable<STACK, SELF> {
 
-    protected constructor(board: Table<S>, turn: number) {
+    protected constructor(board: Table<STACK>, turn: number) {
         // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
         super(board, turn);
     }
@@ -72,7 +72,7 @@ export abstract class GameStateWithTableStack<
     }
 
     public isEmptyAt(coord: Coord): boolean {
-        const optional: MGPOptional<S> = this.getOptionalPieceAt(coord);
+        const optional: MGPOptional<STACK> = this.getOptionalPieceAt(coord);
         if (optional.isPresent()) {
             return optional.get().isEmpty();
         } else {
