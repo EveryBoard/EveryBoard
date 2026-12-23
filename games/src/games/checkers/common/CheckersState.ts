@@ -43,12 +43,12 @@ export class CheckersPiece {
 
 }
 
-export class CheckersStack extends Stack<CheckersPiece> {
+export class CheckersStack extends Stack<CheckersPiece, CheckersStack> {
 
     public static EMPTY: CheckersStack = new CheckersStack([]);
 
-    public from(pieces: ReadonlyArray<CheckersPiece>): this {
-        return new CheckersStack(pieces) as this;
+    public override from(pieces: ReadonlyArray<CheckersPiece>): CheckersStack {
+        return new CheckersStack(pieces);
     }
 
     public isCommandedBy(player: Player): boolean {

@@ -6,14 +6,12 @@ import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export class Stack<PIECE> {
+export abstract class Stack<PIECE, SELF extends Stack<PIECE, SELF>> {
 
     // The list of pieces is from top to bottom
     public constructor(public readonly pieces: ReadonlyArray<PIECE>) {}
 
-    public from(pieces: ReadonlyArray<PIECE>): this {
-        return new Stack(pieces) as this;
-    }
+    public abstract from(pieces: ReadonlyArray<PIECE>): SELF;
 
     public isEmpty(): boolean {
         return this.pieces.length === 0;
@@ -27,15 +25,15 @@ export class Stack<PIECE> {
         return this.pieces[0];
     }
 
-    public getPiecesUnderCommander(): this {
+    public getPiecesUnderCommander(): SELF {
         return this.from(this.pieces.slice(1));
     }
 
-    public capturePiece(piece: PIECE): this {
+    public capturePiece(piece: PIECE): SELF {
         return this.from(this.pieces.concat(piece));
     }
 
-    public addStackBelow(stack: Stack<PIECE>): this {
+    public addStackBelow(stack: SELF): SELF {
         return this.from(this.pieces.concat(stack.pieces));
     }
 
@@ -50,7 +48,7 @@ export class Stack<PIECE> {
 
 export abstract class GameStateWithTableStack<
     PIECE,
-    STACK extends Stack<PIECE>,
+    STACK extends Stack<PIECE, STACK>,
     SELF extends GameStateWithTable<STACK, SELF>
 > extends GameStateWithTable<STACK, SELF> {
 
