@@ -7,7 +7,8 @@ import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export abstract class HexagonalGameState<P extends NonNullable<Comparable>> extends GameStateWithTable<P> {
+export abstract class HexagonalGameState<P extends NonNullable<Comparable>, SELF extends GameStateWithTable<P, SELF>>
+    extends GameStateWithTable<P, SELF> {
 
     public constructor(
         turn: number,
@@ -31,7 +32,7 @@ export abstract class HexagonalGameState<P extends NonNullable<Comparable>> exte
         }
     }
 
-    public equalsT(other: HexagonalGameState<P>, equal: (a: P, b: P) => boolean): boolean {
+    public equalsT(other: HexagonalGameState<P, SELF>, equal: (a: P, b: P) => boolean): boolean {
         if (this === other) {
             return true;
         }

@@ -48,36 +48,19 @@ export class Stack<T> {
     }
 }
 
-export class GameStateWithTableStack<T, S extends Stack<T> = Stack<T>> extends GameStateWithTable<S> {
+export abstract class GameStateWithTableStack<
+    T,
+    SELF extends GameStateWithTable<S, SELF>,
+    S extends Stack<T> = Stack<T>
+> extends GameStateWithTable<S, SELF> {
 
     protected constructor(board: Table<S>, turn: number) {
         // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
         super(board, turn);
     }
 
-    public from(board: Table<S>, turn: number): this {
-        return new GameStateWithTableStack(board, turn) as this;
-    }
-
-    public set(coord: Coord, value: S): this {
-        const nextBoard: S[][] = this.getCopiedBoard();
-        nextBoard[coord.y][coord.x] = value;
-        return GameStateWithTable.setPieceAt(
-            this,
-            coord,
-            value,
-            (oldState: this, newBoard: Table<S>) => {
-                return oldState.from(newBoard, oldState.turn);
-            },
-        );
-    }
-
-    public remove(coord: Coord): this {
-        return this.set(coord, this.getPieceAt(coord).from([]));
-    }
-
-    public incrementTurn(): this {
-        return this.from(this.getCopiedBoard(), this.turn + 1);
+    public remove(coord: Coord): SELF {
+        return this.withPieceAt(coord, this.getPieceAt(coord).from([]));
     }
 
     public getFinishLineOf(player: Player): number {

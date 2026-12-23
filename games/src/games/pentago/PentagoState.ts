@@ -7,7 +7,7 @@ import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneG
 
 import { PentagoMove } from './PentagoMove';
 
-export class PentagoState extends PlayerOrNoneGameStateWithTable {
+export class PentagoState extends PlayerOrNoneGameStateWithTable<PentagoState> {
 
     public static readonly SIZE: number = 6;
 
@@ -31,6 +31,10 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable {
     public constructor(board: Table<PlayerOrNone>, turn: number) {
         super(board, turn);
         this.neutralBlocks = this.getBlocksNeutralities();
+    }
+
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): PentagoState {
+        return new PentagoState(board, turn);
     }
 
     private getBlocksNeutralities(): number[] {

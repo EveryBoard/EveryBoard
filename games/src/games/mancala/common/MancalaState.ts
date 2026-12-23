@@ -4,30 +4,21 @@ import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
 import { Table, TableUtils } from '../../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 
-export class MancalaState extends GameStateWithTable<number> {
-
-    public static of(state: MancalaState, board: Table<number>): MancalaState {
-        return new MancalaState(
-            board,
-            state.turn,
-            state.getScoresCopy(),
-        );
-    }
+export class MancalaState extends GameStateWithTable<number, MancalaState> {
 
     public constructor(
-        b: Table<number>,
+        board: Table<number>,
         turn: number,
         public readonly scores: PlayerNumberMap,
     ) {
-        super(b, turn);
+        super(board, turn);
     }
 
-    public setPieceAt(coord: Coord, value: number): MancalaState {
-        return GameStateWithTable.setPieceAt(
-            this,
-            coord,
-            value,
-            MancalaState.of,
+    public override withBoardAndTurn(board: Table<number>, turn: number): MancalaState {
+        return new MancalaState(
+            board,
+            turn,
+            this.getScoresCopy(),
         );
     }
 
@@ -47,7 +38,7 @@ export class MancalaState extends GameStateWithTable<number> {
 
     public addPieceAt(coord: Coord, value: number): MancalaState {
         const previousValue: number = this.getPieceAt(coord);
-        return this.setPieceAt(coord, previousValue + value);
+        return this.withPieceAt(coord, previousValue + value);
     }
 
     public getTotalRemainingSeeds(): number {
@@ -72,7 +63,7 @@ export class MancalaState extends GameStateWithTable<number> {
             this.turn,
             newScores,
         );
-        return result.setPieceAt(coord, 0);
+        return result.withPieceAt(coord, 0);
     }
 
     public equals(other: MancalaState): boolean {

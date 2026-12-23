@@ -198,9 +198,7 @@ export abstract class AbstractReversiRules extends ConfigurableRules<
     }
 
     public nextPlayerCanOnlyPass(reversiState: ReversiState, config: ReversiConfig): boolean {
-        const nextBoard: PlayerOrNone[][] = reversiState.getCopiedBoard();
-        const nextTurn: number = reversiState.turn + 1;
-        const nextState: ReversiState = new ReversiState(nextBoard, nextTurn);
+        const nextState: ReversiState = reversiState.incrementTurn();
         return this.playerCanOnlyPass(nextState, config);
     }
 

@@ -3,10 +3,10 @@ import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { QuartoPiece } from './QuartoPiece';
 
-export class QuartoState extends GameStateWithTable<QuartoPiece> {
+export class QuartoState extends GameStateWithTable<QuartoPiece, QuartoState> {
 
-    public constructor(b: Table<QuartoPiece>, turn: number, public readonly pieceInHand: QuartoPiece) {
-        super(b, turn);
+    public constructor(board: Table<QuartoPiece>, turn: number, public readonly pieceInHand: QuartoPiece) {
+        super(board, turn);
     }
 
     public static isGivable(piece: QuartoPiece, board: Table<QuartoPiece>, pieceInHand: QuartoPiece): boolean {
@@ -26,6 +26,14 @@ export class QuartoState extends GameStateWithTable<QuartoPiece> {
             }
         }
         return false;
+    }
+
+    public override withBoardAndTurn(board: Table<QuartoPiece>, turn: number): QuartoState {
+        return new QuartoState(
+            board,
+            turn,
+            this.pieceInHand,
+        );
     }
 
     public getRemainingPieces(): Array<QuartoPiece> {

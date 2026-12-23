@@ -90,6 +90,10 @@ export class CheckersState extends GameStateWithTableStack<CheckersPiece, Checke
         return new CheckersState(board, turn) as this;
     }
 
+    public override withBoardAndTurn(board: Table<CheckersStack>, turn: number): CheckersState {
+        return new CheckersState(board, turn);
+    }
+
     public getStacksOf(player: Player): Coord[] {
         const stackCoords: Coord[] = [];
         for (const coordAndContent of this.getCoordsAndContents()) {
@@ -98,6 +102,10 @@ export class CheckersState extends GameStateWithTableStack<CheckersPiece, Checke
             }
         }
         return stackCoords;
+    }
+
+    public remove(coord: Coord): CheckersState {
+        return this.set(coord, CheckersStack.EMPTY);
     }
 
     public getFinishLineOf(player: Player): number {

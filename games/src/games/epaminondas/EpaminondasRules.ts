@@ -190,8 +190,7 @@ export class EpaminondasRules extends ConfigurableRules<
         _config: EpaminondasConfig,
         newBoard: EpaminondasLegalityInformation,
     ): EpaminondasState {
-        const resultingState: EpaminondasState = new EpaminondasState(newBoard, state.turn + 1);
-        return resultingState;
+        return new EpaminondasState(newBoard, state.turn + 1);
     }
 
     public override getGameStatus(node: EpaminondasNode, _config: EpaminondasConfig): GameStatus {

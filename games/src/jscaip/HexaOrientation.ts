@@ -37,7 +37,10 @@ export class FlatHexaOrientation extends HexaOrientation {
         super();
     }
 
-    public isOnBorder<T extends NonNullable<Comparable>>(state: HexagonalGameState<T>, coord: Coord): boolean {
+    public isOnBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
         return this.isOnTopRightBorder(state, coord) ||
             this.isOnRightBorder(state, coord) ||
             this.isOnBottomRightBorder(state, coord) ||
@@ -46,49 +49,63 @@ export class FlatHexaOrientation extends HexaOrientation {
             this.isOnTopLeftBorder(state, coord);
     }
 
-    public isOnTopRightBorder<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
+    public isOnTopRightBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        _: S,
+        coord: Coord,
+    ): boolean {
         return coord.y === 0;
     }
 
-    public isOnRightBorder<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return coord.x === board.width-1;
+    public isOnRightBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return coord.x === state.width-1;
     }
 
-    public isOnLeftBorder<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
+    public isOnLeftBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        _: S,
+        coord: Coord,
+    ): boolean {
         return coord.x === 0;
     }
 
-    public isOnBottomLeftBorder<T extends NonNullable<Comparable>>(
-        board: HexagonalGameState<T>,
+    public isOnBottomLeftBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
         coord: Coord,
     ): boolean {
-        return coord.y === board.height-1;
+        return coord.y === state.height-1;
     }
 
-    public isOnTopLeftBorder<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        if (board.excludedSpaces[coord.y] != null) {
-            return coord.x === board.excludedSpaces[coord.y];
-        } else if (coord.y === board.excludedSpaces.length) {
+    public isOnTopLeftBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        if (state.excludedSpaces[coord.y] != null) {
+            return coord.x === state.excludedSpaces[coord.y];
+        } else if (coord.y === state.excludedSpaces.length) {
             return coord.x === 0;
         } else {
             return false;
         }
     }
 
-    public isOnBottomRightBorder<T extends NonNullable<Comparable>>(
-        board: HexagonalGameState<T>,
+    public isOnBottomRightBorder<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
         coord: Coord,
     ): boolean {
-        if (board.excludedSpaces[board.height-1 - coord.y] != null) {
-            return board.width-1 - coord.x === board.excludedSpaces[board.height-1 - coord.y];
-        } else if (board.height-1 - coord.y === board.excludedSpaces.length) {
-            return coord.x === board.width-1;
+        if (state.excludedSpaces[state.height-1 - coord.y] != null) {
+            return state.width-1 - coord.x === state.excludedSpaces[state.height-1 - coord.y];
+        } else if (state.height-1 - coord.y === state.excludedSpaces.length) {
+            return coord.x === state.width-1;
         } else {
             return false;
         }
     }
 
-    public getAllBorders<T extends NonNullable<Comparable>>(state: HexagonalGameState<T>): Coord[] {
+    public getAllBorders<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+    ): Coord[] {
         const coords: Coord[] = [];
         state.forEachCoord((coord: Coord, _content: T) => {
             if (this.isOnBorder(state, coord)) {
@@ -98,28 +115,46 @@ export class FlatHexaOrientation extends HexaOrientation {
         return coords;
     }
 
-    public isTopCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnTopLeftBorder(board, coord) && this.isOnTopRightBorder(board, coord);
+    public isTopCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnTopLeftBorder(state, coord) && this.isOnTopRightBorder(state, coord);
     }
 
-    public isTopLeftCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnTopLeftBorder(board, coord) && this.isOnLeftBorder(board, coord);
+    public isTopLeftCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnTopLeftBorder(state, coord) && this.isOnLeftBorder(state, coord);
     }
 
-    public isTopRightCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnTopRightBorder(board, coord) && this.isOnRightBorder(board, coord);
+    public isTopRightCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnTopRightBorder(state, coord) && this.isOnRightBorder(state, coord);
     }
 
-    public isBottomCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnBottomLeftBorder(board, coord) && this.isOnBottomRightBorder(board, coord);
+    public isBottomCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnBottomLeftBorder(state, coord) && this.isOnBottomRightBorder(state, coord);
     }
 
-    public isBottomLeftCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnBottomLeftBorder(board, coord) && this.isOnLeftBorder(board, coord);
+    public isBottomLeftCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnBottomLeftBorder(state, coord) && this.isOnLeftBorder(state, coord);
     }
 
-    public isBottomRightCorner<T extends NonNullable<Comparable>>(board: HexagonalGameState<T>, coord: Coord): boolean {
-        return this.isOnBottomRightBorder(board, coord) && this.isOnRightBorder(board, coord);
+    public isBottomRightCorner<T extends NonNullable<Comparable>, S extends HexagonalGameState<T, S>>(
+        state: S,
+        coord: Coord,
+    ): boolean {
+        return this.isOnBottomRightBorder(state, coord) && this.isOnRightBorder(state, coord);
     }
 
 }
