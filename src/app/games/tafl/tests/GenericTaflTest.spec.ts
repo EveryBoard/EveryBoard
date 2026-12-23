@@ -216,7 +216,7 @@ export function DoTaflTests<C extends TaflComponent<R, M>, R extends TaflRules<M
             for (const move of firstTurnMoves) {
                 // When checking if they are bijective
                 // Then they should be
-                EncoderTestUtils.expectToBeBijective(encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, move);
             }
         });
 

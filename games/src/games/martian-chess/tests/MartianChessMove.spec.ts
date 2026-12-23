@@ -68,7 +68,7 @@ describe('MartianChessMove', () => {
         const node: MartianChessNode = rules.getInitialNode(defaultConfig);
         const firstTurnMoves: MartianChessMove[] = moveGenerator.getListMoves(node, defaultConfig);
         for (const move of firstTurnMoves) {
-            EncoderTestUtils.expectToBeBijective(MartianChessMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(MartianChessMove.encoder, move);
         }
     });
 

@@ -70,7 +70,7 @@ describe('TrexoMove', () => {
         const node: TrexoNode = rules.getInitialNode(defaultConfig);
         const firstTurnMoves: TrexoMove[] = moveGenerator.getListMoves(node, defaultConfig);
         for (const move of firstTurnMoves) {
-            EncoderTestUtils.expectToBeBijective(TrexoMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(TrexoMove.encoder, move);
         }
     });
 

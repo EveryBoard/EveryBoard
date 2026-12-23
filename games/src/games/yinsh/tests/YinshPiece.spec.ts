@@ -14,7 +14,7 @@ describe('YinshPiece', () => {
             YinshPiece.MARKER_ONE,
             YinshPiece.RING_ZERO,
             YinshPiece.RING_ONE]) {
-            EncoderTestUtils.expectToBeBijective(YinshPiece.encoder, piece);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(YinshPiece.encoder, piece);
         }
     });
 
