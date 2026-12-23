@@ -44,22 +44,28 @@ func (d failingDialector) Initialize(_ *gorm.DB) error {
 
 func TestPrepareFailures(t *testing.T) {
 	t.Run("FirebaseFailure", func(t *testing.T) {
+		// Given a Firebase client that fails to initialize
 		cfg := &config.Configuration{
 			Firebase: failingFirebase{},
 			Origin:   "*",
 		}
+		// When preparing the backend
 		_, err := Prepare(cfg, NewDependencies())
+		// Then preparation fails
 		require.Error(t, err, "error when preparing the server")
 	})
 
 	t.Run("DatabaseFailure", func(t *testing.T) {
+		// Given a working Firebase client and a database that fails to initialize
 		cfg := &config.Configuration{
 			Firebase: firebaseMock{},
 			Database: failingDialector{},
 			Origin:   "*",
 		}
 
+		// When preparing the backend
 		_, err := Prepare(cfg, NewDependencies())
+		// Then preparation fails
 		require.Error(t, err, "error when preparing the server")
 	})
 }
