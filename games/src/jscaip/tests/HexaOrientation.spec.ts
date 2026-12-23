@@ -8,7 +8,7 @@ describe('FlatHexaOrientation', () => {
 
     describe('on a 7x5 board', () => {
 
-        const state: HexagonalGameState<number> = TestingHexagonalState.empty(7, 5, [2, 1], 0);
+        const state: HexagonalGameState<number, TestingHexagonalState> = TestingHexagonalState.empty(7, 5, [2, 1], 0);
 
         it('should consider (2, 0) to be the on the top left, top right border, and the top corner', () => {
             const coord: Coord = new Coord(2, 0);

@@ -1,5 +1,6 @@
 import { Coord } from '../../jscaip/Coord';
 import { PlayerOrNone } from '../../jscaip/Player';
+import { Table } from '../../jscaip/TableUtils';
 import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
 import { QuixoMove } from './QuixoMove';
@@ -9,7 +10,11 @@ export type QuixoConfig = {
     height: number;
 };
 
-export class QuixoState extends PlayerOrNoneGameStateWithTable {
+export class QuixoState extends PlayerOrNoneGameStateWithTable<QuixoState> {
+
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuixoState {
+        return new QuixoState(board, turn);
+    }
 
     public applyLegalMove(move: QuixoMove): QuixoState {
         const newBoard: PlayerOrNone[][] = this.getCopiedBoard();

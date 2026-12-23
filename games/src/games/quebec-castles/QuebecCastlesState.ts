@@ -4,14 +4,9 @@ import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { PlayerMap } from '../../jscaip/PlayerMap';
 import { Table } from '../../jscaip/TableUtils';
-import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
-export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable {
-
-    public static of(oldState: QuebecCastlesState, newBoard: Table<PlayerOrNone>): QuebecCastlesState {
-        return new QuebecCastlesState(newBoard, oldState.turn, oldState.castles);
-    }
+export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable<QuebecCastlesState> {
 
     public constructor(
         board: Table<PlayerOrNone>,
@@ -22,17 +17,8 @@ export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable {
         this.castles.makeImmutable();
     }
 
-    public incrementTurn(): QuebecCastlesState {
-        return new QuebecCastlesState(this.getCopiedBoard(), this.turn + 1, this.castles);
-    }
-
-    public setPieceAt(coord: Coord, value: PlayerOrNone): QuebecCastlesState {
-        return GameStateWithTable.setPieceAt(
-            this,
-            coord,
-            value,
-            QuebecCastlesState.of,
-        );
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuebecCastlesState {
+        return new QuebecCastlesState(board, turn, this.castles);
     }
 
     public isCastleAt(coord: Coord): boolean {

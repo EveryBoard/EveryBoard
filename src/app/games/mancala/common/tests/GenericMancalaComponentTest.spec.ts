@@ -52,7 +52,7 @@ export class MancalaComponentTestUtils<C extends MancalaComponent<R>, R extends 
             seedDropResult.seedsInHand =
                 seedDropResult.resultingState.getPieceAt(seedDropResult.houseToDistribute);
             seedDropResult.resultingState =
-                seedDropResult.resultingState.setPieceAt(seedDropResult.houseToDistribute, 0);
+                seedDropResult.resultingState.withPieceAt(seedDropResult.houseToDistribute, 0);
             // Changing immediately the chosen house
             awaitedTime += MancalaComponent.TIMEOUT_BETWEEN_SEEDS;
             while (seedDropResult.seedsInHand > 0) {
@@ -456,7 +456,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
             expect(hash.split('-')).toEqual([
                 '0',
                 '[[4,4,4,4,4,4],[4,4,4,4,4,4]]',
-                '{"map":{"map":[{"key":{"value":0},"value":0},{"key":{"value":1},"value":0}],"isImmutable":false}}',
+                '{"map":{"map":[{"key":{"value":0},"value":0},{"key":{"value":1},"value":0}],"isImmutable":true}}',
             ]);
         }));
 

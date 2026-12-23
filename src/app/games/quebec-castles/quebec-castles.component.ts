@@ -73,7 +73,9 @@ export class QuebecCastlesComponent extends RectangularGameComponent<
         };
         this.encoder = QuebecCastlesMove.encoder;
         this.hasAsymmetricBoard = true;
-        this.scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
+        this.scores.set(
+            MGPOptional.of(PlayerNumberMap.of(0, 0)),
+        );
     }
 
     protected override computeViewBox(): ViewBox {
@@ -172,13 +174,13 @@ export class QuebecCastlesComponent extends RectangularGameComponent<
         } else {
             const currentPlayer: Player = this.constructedState.getCurrentPlayer();
             if (this.dropped.contains(coord)) {
-                this.constructedState = this.constructedState.setPieceAt(coord, PlayerOrNone.NONE);
+                this.constructedState = this.constructedState.withPieceAt(coord, PlayerOrNone.NONE);
                 this.dropped = this.dropped.removeElement(coord);
             } else {
                 if (0 < this.getNumberOfAwaitedDrop()) {
                     const dropValidity: boolean = this.rules.isValidDrop(this.state(), coord, currentPlayer, config);
                     if (dropValidity) {
-                        this.constructedState = this.constructedState.setPieceAt(coord, currentPlayer);
+                        this.constructedState = this.constructedState.withPieceAt(coord, currentPlayer);
                         this.dropped = this.dropped.addElement(coord);
                     }
                 }

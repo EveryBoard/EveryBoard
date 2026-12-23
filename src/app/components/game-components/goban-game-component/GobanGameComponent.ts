@@ -15,7 +15,7 @@ import { RectangularGameComponent } from '../rectangular-game-component/Rectangu
 export abstract class GobanGameComponent<
     R extends SuperRules<M, S, C, L>,
     M extends Move,
-    S extends GameStateWithTable<P>,
+    S extends GameStateWithTable<P, S>,
     P extends NonNullable<Comparable>,
     C extends GobanConfig = GobanConfig,
     L = void

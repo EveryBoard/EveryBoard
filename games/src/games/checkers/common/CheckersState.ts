@@ -4,7 +4,7 @@ import { Coord } from '../../../jscaip/Coord';
 import { Player } from '../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
 import { Table } from '../../../jscaip/TableUtils';
-import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
+import { GameStateWithTableStack, Stack } from '../../../jscaip/state/GameStateWithTableStack';
 
 export class CheckersPiece {
 
@@ -46,19 +46,12 @@ export class CheckersPiece {
 
 }
 
-export class CheckersStack {
+export class CheckersStack extends Stack<CheckersPiece, CheckersStack> {
 
     public static EMPTY: CheckersStack = new CheckersStack([]);
 
-    // The list of pieces is from top to bottom, hence [commander, its allies, its prisoners, more prisoners]
-    public constructor(public readonly pieces: ReadonlyArray<CheckersPiece>) {}
-
-    public isEmpty(): boolean {
-        return this.pieces.length === 0;
-    }
-
-    public isOccupied(): boolean {
-        return this.pieces.length > 0;
+    public override from(pieces: ReadonlyArray<CheckersPiece>): CheckersStack {
+        return new CheckersStack(pieces);
     }
 
     public isCommandedBy(player: Player): boolean {
@@ -66,26 +59,6 @@ export class CheckersStack {
             return false;
         }
         return this.getCommander().player === player;
-    }
-
-    public getCommander(): CheckersPiece {
-        return this.pieces[0];
-    }
-
-    public getPiecesUnderCommander(): CheckersStack {
-        return new CheckersStack(this.pieces.slice(1));
-    }
-
-    public capturePiece(piece: CheckersPiece): CheckersStack {
-        return new CheckersStack(this.pieces.concat(piece));
-    }
-
-    public addStackBelow(stack: CheckersStack): CheckersStack {
-        return new CheckersStack(this.pieces.concat(stack.pieces));
-    }
-
-    public getStackSize(): number {
-        return this.pieces.length;
     }
 
     public promoteCommander(): CheckersStack {
@@ -100,11 +73,7 @@ export class CheckersStack {
         }
     }
 
-    public get(index: number): CheckersPiece {
-        return this.pieces[index];
-    }
-
-    public toString(length: number): string {
+    public override toString(length: number): string {
         let leftFill: number = length - this.getStackSize();
         let result: string = '';
         while (leftFill > 0) {
@@ -119,11 +88,10 @@ export class CheckersStack {
 
 }
 
-export class CheckersState extends GameStateWithTable<CheckersStack> {
+export class CheckersState extends GameStateWithTableStack<CheckersPiece, CheckersStack, CheckersState> {
 
-    protected constructor(board: Table<CheckersStack>, turn: number) {
-        // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
-        super(board, turn);
+    public override withBoardAndTurn(board: Table<CheckersStack>, turn: number): CheckersState {
+        return new CheckersState(board, turn);
     }
 
     public getStacksOf(player: Player): Coord[] {
@@ -136,18 +104,8 @@ export class CheckersState extends GameStateWithTable<CheckersStack> {
         return stackCoords;
     }
 
-    public set(coord: Coord, value: CheckersStack): CheckersState {
-        const newBoard: CheckersStack[][] = this.getCopiedBoard();
-        newBoard[coord.y][coord.x] = value;
-        return new CheckersState(newBoard, this.turn);
-    }
-
     public remove(coord: Coord): CheckersState {
-        return this.set(coord, CheckersStack.EMPTY);
-    }
-
-    public incrementTurn(): CheckersState {
-        return new CheckersState(this.getCopiedBoard(), this.turn + 1);
+        return this.withPieceAt(coord, CheckersStack.EMPTY);
     }
 
     public getFinishLineOf(player: Player): number {
@@ -209,6 +167,7 @@ export class CheckersState extends GameStateWithTable<CheckersStack> {
  * That is, in the starting position, square (0, 0) contain a piece while (1, 0) and (0, 1) are empty.
  */
 export class EvenCheckersState extends CheckersState {
+
     public static of(board: Table<CheckersStack>, turn: number): CheckersState {
         const state: CheckersState = new CheckersState(board, turn);
         state.forEachCoord((coord: Coord, content: CheckersStack): void => {
@@ -218,6 +177,7 @@ export class EvenCheckersState extends CheckersState {
         });
         return state;
     }
+
 }
 
 /*
@@ -225,6 +185,7 @@ export class EvenCheckersState extends CheckersState {
  * That is, in the starting position, square (0, 0) is empty while (1, 0) and (0, 1) contain a piece.
  */
 export class OddCheckersState extends CheckersState {
+
     public static of(board: Table<CheckersStack>, turn: number): CheckersState {
         const state: CheckersState = new CheckersState(board, turn);
         state.forEachCoord((coord: Coord, content: CheckersStack): void => {
@@ -234,4 +195,5 @@ export class OddCheckersState extends CheckersState {
         });
         return state;
     }
+
 }
