@@ -37,7 +37,7 @@ export abstract class FourStatePieceGameStateWithTable<SELF extends FourStatePie
         }
     }
 
-    public coordIsOccupiedSquare(coord: Coord): boolean {
+    public coordIsOccupied(coord: Coord): boolean {
         const optional: MGPOptional<FourStatePiece> = this.getOptionalPieceAt(coord);
         if (optional.isPresent()) {
             return optional.get().isPlayer();

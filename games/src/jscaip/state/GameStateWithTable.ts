@@ -191,6 +191,13 @@ export abstract class GameStateWithTable<
         return result;
     }
 
+    public incrementTurn(): GameStateWithTable<P> {
+        return new GameStateWithTable(
+            this.getCopiedBoard(),
+            this.turn + 1,
+        );
+    }
+
     public [Symbol.iterator](): IterableIterator<P> {
         const linedUpElements: P[] = [];
         for (const lines of this.board) {

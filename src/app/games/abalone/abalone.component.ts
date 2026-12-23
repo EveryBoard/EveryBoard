@@ -6,7 +6,7 @@ import { Direction } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { HexaDirection } from '@everyboard/games';
 import { PointyHexaOrientation } from '@everyboard/games';
-import { Ordinal } from '@everyboard/games';
+import { EightDirection } from '@everyboard/games';
 import { Player, PlayerOrNone } from '@everyboard/games';
 import { PlayerNumberMap } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
@@ -20,11 +20,11 @@ import { AbaloneState } from '@everyboard/games/abalone';
 import { ArrayUtils, MGPFallible, MGPOptional, MGPUniqueList, MGPValidation, Set, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
-import { HexaLayout } from '../../components/game-components/HexaLayout';
 import { Arrow } from '../../components/game-components/arrow-component/Arrow';
 import { HexArrowComponent } from '../../components/game-components/arrow-component/hex-arrow.component';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { HexagonalGameComponent } from '../../components/game-components/game-component/HexagonalGameComponent';
+import { HexaLayout } from '../../components/game-components/layout/HexaLayout';
 
 type CapturedInfo = {
     coord: Coord;
@@ -68,7 +68,7 @@ export class AbaloneComponent extends HexagonalGameComponent<
             .get()
             .getInitialState()
             .getCoordsAndContents()
-            .flatMap((coordAndContent: { coord: Coord }) => coordAndContent.coord.getOrdinalNeighbors()),
+            .flatMap((coordAndContent: { coord: Coord }) => coordAndContent.coord.getEightDirectionNeighbors()),
     ).toList();
 
     public constructor() {
@@ -151,7 +151,7 @@ export class AbaloneComponent extends HexagonalGameComponent<
         let moved: Coord = move.coord;
         const moveds: Coord[] = [moved];
         moved = moved.getNext(move.dir);
-        while (previousState.coordIsOccupiedSquare(moved)) {
+        while (previousState.coordIsOccupied(moved)) {
             moveds.push(moved);
             moved = moved.getNext(move.dir);
         }
@@ -342,9 +342,9 @@ export class AbaloneComponent extends HexagonalGameComponent<
     }
 
     private async tryExtension(clicked: Coord, firstPiece: Coord, lastPiece: Coord): Promise<MGPValidation> {
-        const alignment: MGPFallible<Ordinal> = Ordinal.factory.fromMove(firstPiece, clicked);
+        const alignment: MGPFallible<EightDirection> = EightDirection.factory.fromMove(firstPiece, clicked);
         if (alignment.isSuccess()) {
-            const secondAlignment: MGPFallible<Ordinal> = Ordinal.factory.fromMove(lastPiece, clicked);
+            const secondAlignment: MGPFallible<EightDirection> = EightDirection.factory.fromMove(lastPiece, clicked);
             if (alignment.equals(secondAlignment)) {
                 // Then it's an extension of the line
                 const firstDistance: number = firstPiece.getLinearDistanceToward(clicked);
