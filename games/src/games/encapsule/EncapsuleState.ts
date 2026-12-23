@@ -12,7 +12,7 @@ export class EncapsuleRemainingPieces extends PlayerMap<EncapsuleSizeToNumberMap
 export class EncapsuleSizeToNumberMap extends NumberMap<number> {
 }
 
-export class EncapsuleState extends GameStateWithTable<EncapsuleSpace> {
+export class EncapsuleState extends GameStateWithTable<EncapsuleSpace, EncapsuleState> {
 
     public constructor(
         board: Table<EncapsuleSpace>,
@@ -24,6 +24,15 @@ export class EncapsuleState extends GameStateWithTable<EncapsuleSpace> {
         this.remainingPieces.get(Player.ZERO).makeImmutable();
         this.remainingPieces.get(Player.ONE).makeImmutable();
         this.remainingPieces.makeImmutable();
+    }
+
+    public override withBoardAndTurn(board: Table<EncapsuleSpace>, turn: number): EncapsuleState {
+        return new EncapsuleState(
+            board,
+            turn,
+            this.remainingPieces,
+            this.nbOfPieceSize,
+        );
     }
 
     public getRemainingPiecesCopy(): EncapsuleRemainingPieces {

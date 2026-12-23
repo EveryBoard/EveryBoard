@@ -278,8 +278,7 @@ export class SiamRules extends ConfigurableRules<SiamMove, SiamState, SiamConfig
     ): SiamState {
         const newBoard: Table<SiamPiece> = TableUtils.copy(info.resultingBoard);
         const newTurn: number = state.turn + 1;
-        const resultingState: SiamState = new SiamState(newBoard, newTurn);
-        return resultingState;
+        return new SiamState(newBoard, newTurn);
     }
 
     public getScoreFromShortestDistances(

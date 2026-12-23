@@ -11,7 +11,7 @@ import { ModeConfig } from './ModeConfig';
 export abstract class ParallelogramGameComponent<
     R extends SuperRules<M, S, C, L>,
     M extends Move,
-    S extends GameStateWithTable<P>,
+    S extends GameStateWithTable<P, S>,
     P extends NonNullable<unknown>,
     C extends RulesConfig = EmptyRulesConfig,
     L = void

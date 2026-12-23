@@ -54,7 +54,6 @@ export { RelativePlayer } from './jscaip/RelativePlayer';
 export { AbstractRules, SuperRules } from './jscaip/Rules';
 export { RulesFailure } from './jscaip/RulesFailure';
 export { ScoreName } from './jscaip/ScoreName';
-export { FourStatePieceGameStateWithTable } from './jscaip/state/FourStatePieceGameStateWithTable';
 export { GameState } from './jscaip/state/GameState';
 export { GameStateWithTable } from './jscaip/state/GameStateWithTable';
 export { TriangularCheckerBoard } from './jscaip/state/TriangularCheckerBoard';

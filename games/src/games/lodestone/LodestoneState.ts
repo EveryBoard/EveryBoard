@@ -161,7 +161,7 @@ export namespace LodestonePressurePlates {
 
 export type LodestonePositions = MGPMap<Player, Coord>;
 
-export class LodestoneState extends GameStateWithTable<LodestonePiece> {
+export class LodestoneState extends GameStateWithTable<LodestonePiece, LodestoneState> {
 
     public static readonly SIZE: number = 8;
 
@@ -179,8 +179,8 @@ export class LodestoneState extends GameStateWithTable<LodestonePiece> {
         super(board, turn);
     }
 
-    public withBoard(board: Table<LodestonePiece>): LodestoneState {
-        return new LodestoneState(board, this.turn, this.lodestones, this.pressurePlates);
+    public override withBoardAndTurn(board: Table<LodestonePiece>, turn: number): LodestoneState {
+        return new LodestoneState(board, turn, this.lodestones, this.pressurePlates);
     }
 
     public remainingSpaces(): number {

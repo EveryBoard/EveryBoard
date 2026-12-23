@@ -169,7 +169,7 @@ const bashniEntries: CheckersComponentTestEntries<BashniComponent, BashniRules> 
     },
 };
 
-describe('BashniComponent', () => {
+describe(BashniComponent.name, () => {
 
     let testUtils: ComponentTestUtils<BashniComponent>;
 

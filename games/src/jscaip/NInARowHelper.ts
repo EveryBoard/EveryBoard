@@ -7,12 +7,16 @@ import { Ordinal } from './Ordinal';
 import { Player, PlayerOrNone } from './Player';
 import { GameStateWithTable } from './state/GameStateWithTable';
 
-export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Direction = Ordinal> {
+export class AbstractNInARowHelper<
+    T extends NonNullable<unknown>,
+    S extends GameStateWithTable<T, S>,
+    D extends Direction = Ordinal,
+> {
 
     private readonly doubleDirections: Set<D>;
 
     public constructor(
-        private readonly getOwner: (piece: T, state?: GameStateWithTable<T>) => PlayerOrNone,
+        private readonly getOwner: (piece: T, state?: S) => PlayerOrNone,
         private readonly N: number,
         private readonly directions: ReadonlyArray<D>,
     ) {
@@ -28,7 +32,7 @@ export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Dir
         this.doubleDirections = new Set(doubleDirections);
     }
 
-    public getBoardValue(state: GameStateWithTable<T>): BoardValue {
+    public getBoardValue(state: S): BoardValue {
         let score: number = 0;
         for (const coordAndContent of state.getCoordsAndContents()) {
             const piece: T = coordAndContent.content;
@@ -45,7 +49,7 @@ export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Dir
         return BoardValue.of(score);
     }
 
-    public getSquareScore(state: GameStateWithTable<T>, coord: Coord): number {
+    public getSquareScore(state: S, coord: Coord): number {
         const piece: T = state.getPieceAt(coord);
         const ally: Player = this.getOwner(piece, state) as Player;
         Utils.assert(ally.isPlayer(), 'getSquareScore should not be called with PlayerOrNone.NONE piece');
@@ -86,7 +90,7 @@ export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Dir
     }
 
     public getNumberOfFreeSpacesAndAllies(
-        state: GameStateWithTable<T>,
+        state: S,
         i: Coord,
         dir: D,
         ally: Player,
@@ -124,7 +128,7 @@ export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Dir
         return [freeSpaces, allies];
     }
 
-    public getVictoriousCoord(state: GameStateWithTable<T>): Coord[] {
+    public getVictoriousCoord(state: S): Coord[] {
         const coords: Coord[] = [];
         for (const coordAndContents of state.getCoordsAndContents()) {
             if (this.getOwner(coordAndContents.content, state).isPlayer()) {
@@ -140,10 +144,11 @@ export class AbstractNInARowHelper<T extends NonNullable<unknown>, D extends Dir
 
 }
 
-export class NInARowHelper<T extends NonNullable<unknown>> extends AbstractNInARowHelper<T> {
+export class NInARowHelper<T extends NonNullable<unknown>, S extends GameStateWithTable<T, S>>
+    extends AbstractNInARowHelper<T, S> {
 
     public constructor(
-        getOwner: (piece: T, state?: GameStateWithTable<T>) => PlayerOrNone,
+        getOwner: (piece: T, state?: S) => PlayerOrNone,
         N: number,
     ) {
         super(getOwner, N, Ordinal.ORDINALS);

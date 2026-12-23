@@ -165,13 +165,13 @@ export abstract class AbstractCheckersRules extends ConfigurableRules<CheckersMo
         if (config.canStackPieces) {
             const capturedSpace: CheckersStack = state.getPieceAt(captured);
             const remainingStack: CheckersStack = capturedSpace.getPiecesUnderCommander();
-            fakePostCaptureState = fakePostCaptureState.set(captured, remainingStack);
+            fakePostCaptureState = fakePostCaptureState.withPieceAt(captured, remainingStack);
             landingPiece = moved.capturePiece(capturedSpace.getCommander());
         }
         if (config.canPromoteMidCapture && landing.y === state.getFinishLineOf(pieceOwner)) {
             landingPiece = landingPiece.promoteCommander();
         }
-        fakePostCaptureState = fakePostCaptureState.set(landing, landingPiece);
+        fakePostCaptureState = fakePostCaptureState.withPieceAt(landing, landingPiece);
         return { state: fakePostCaptureState, piece: landingPiece };
     }
 
@@ -393,9 +393,9 @@ export abstract class AbstractCheckersRules extends ConfigurableRules<CheckersMo
                     if (config.canStackPieces) {
                         movingStack = movingStack.capturePiece(capturedCommander);
                         const remainingStack: CheckersStack = capturedSpace.getPiecesUnderCommander();
-                        resultingState = resultingState.set(captured, remainingStack);
+                        resultingState = resultingState.withPieceAt(captured, remainingStack);
                     } else {
-                        resultingState = resultingState.set(captured, CheckersStack.EMPTY);
+                        resultingState = resultingState.withPieceAt(captured, CheckersStack.EMPTY);
                     }
                 }
                 if (config.canPromoteMidCapture && landingCoord.y === state.getFinishLineOf(state.getCurrentPlayer())) {
@@ -403,13 +403,13 @@ export abstract class AbstractCheckersRules extends ConfigurableRules<CheckersMo
                 }
             }
         }
-        resultingState = resultingState.set(moveEnd, movingStack);
+        resultingState = resultingState.withPieceAt(moveEnd, movingStack);
         const finishLine: number = state.getFinishLineOf(state.getCurrentPlayer());
         const promotedMidCapture: boolean =
             config.canPromoteMidCapture &&
             move.coords.map((c: Coord) => c.y).some((y: number) => y === finishLine);
         if (moveEnd.y === finishLine || promotedMidCapture) {
-            resultingState = resultingState.set(moveEnd, movingStack.promoteCommander());
+            resultingState = resultingState.withPieceAt(moveEnd, movingStack.promoteCommander());
         }
         return resultingState;
     }
@@ -498,7 +498,7 @@ export abstract class AbstractCheckersRules extends ConfigurableRules<CheckersMo
                     const capturedStack: CheckersStack = validationState.getPieceAt(captured);
                     stack = stack.capturePiece(capturedStack.getCommander());
                     validationState =
-                        validationState.set(captured, capturedStack.getPiecesUnderCommander());
+                        validationState.withPieceAt(captured, capturedStack.getPiecesUnderCommander());
                 }
             }
             if (config.canPromoteMidCapture && landingCoord.y === finishLine) {

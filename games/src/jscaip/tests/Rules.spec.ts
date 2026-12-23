@@ -6,9 +6,16 @@ import { P4Move } from '../../games/p4/P4Move';
 import { GameNode } from '../AI/GameNode';
 import { GameStatus } from '../GameStatus';
 import { Rules } from '../Rules';
+import { Table } from '../TableUtils';
 import { GameStateWithTable } from '../state/GameStateWithTable';
 
-class AbstractState extends GameStateWithTable<number> {}
+class AbstractState extends GameStateWithTable<number, AbstractState> {
+
+    protected override withBoardAndTurn(board: Table<number>, turn: number): AbstractState {
+        return new AbstractState(board, turn);
+    }
+
+}
 
 class AbstractNode extends GameNode<P4Move, AbstractState> {}
 

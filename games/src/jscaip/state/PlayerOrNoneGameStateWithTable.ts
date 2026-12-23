@@ -3,7 +3,9 @@ import { Player, PlayerOrNone } from '../Player';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export class PlayerOrNoneGameStateWithTable extends GameStateWithTable<PlayerOrNone> {
+export abstract class PlayerOrNoneGameStateWithTable<
+    SELF extends PlayerOrNoneGameStateWithTable<SELF>
+> extends GameStateWithTable<PlayerOrNone, SELF> {
 
     public getPlayerCoordsAndContent(): { coord: Coord; content: Player }[] {
         return this

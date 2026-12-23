@@ -3,11 +3,16 @@ import { MGPOptional } from '@everyboard/lib';
 import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { RelativePlayer } from '../../jscaip/RelativePlayer';
+import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { TaflPawn } from './TaflPawn';
 
-export class TaflState extends GameStateWithTable<TaflPawn> {
+export class TaflState extends GameStateWithTable<TaflPawn, TaflState> {
+
+    public override withBoardAndTurn(board: Table<TaflPawn>, turn: number): TaflState {
+        return new TaflState(board, turn);
+    }
 
     public isCentralThrone(coord: Coord): boolean {
         return coord.equals(this.getCentralThrone());
