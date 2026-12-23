@@ -54,7 +54,7 @@ describe('GipfCapture', () => {
             const capture: GipfCapture = new GipfCapture([
                 new Coord(1, -3), new Coord(0, -2), new Coord(-1, -1), new Coord(-2, 0),
             ]);
-            EncoderTestUtils.expectToBeBijective(GipfCapture.encoder, capture);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(GipfCapture.encoder, capture);
         });
 
     });
@@ -161,12 +161,12 @@ describe('GipfPlacement', () => {
 
         it('should correctly encode and decode placements with a direction', () => {
             const placement: GipfPlacement = new GipfPlacement(new Coord(-3, 0), MGPOptional.of(HexaDirection.DOWN));
-            EncoderTestUtils.expectToBeBijective(GipfPlacement.encoder, placement);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(GipfPlacement.encoder, placement);
         });
 
         it('should correctly encode and decode placements without a direction', () => {
             const placement: GipfPlacement = new GipfPlacement(new Coord(-3, 0), MGPOptional.empty());
-            EncoderTestUtils.expectToBeBijective(GipfPlacement.encoder, placement);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(GipfPlacement.encoder, placement);
         });
 
     });
@@ -251,7 +251,7 @@ describe('GipfMove', () => {
             new GipfMove(placement1, [capture1, capture2], []),
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(GipfMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(GipfMove.encoder, move);
         }
     });
 

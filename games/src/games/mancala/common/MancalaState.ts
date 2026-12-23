@@ -12,6 +12,7 @@ export class MancalaState extends GameStateWithTable<number, MancalaState> {
         public readonly scores: PlayerNumberMap,
     ) {
         super(board, turn);
+        this.scores.makeImmutable();
     }
 
     public override withBoardAndTurn(board: Table<number>, turn: number): MancalaState {
