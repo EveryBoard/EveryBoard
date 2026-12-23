@@ -67,7 +67,7 @@ describe('SixMove', () => {
 
             const moves: SixMove[] = [drop, movement, cut];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(SixMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(SixMove.encoder, move);
             }
         });
 

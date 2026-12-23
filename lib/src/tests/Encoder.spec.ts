@@ -27,21 +27,21 @@ describe('Encoder', () => {
                 return v as number;
             }
             const encoder: Encoder<number> = Encoder.fromFunctions(encode, decode);
-            EncoderTestUtils.expectToBeBijective(encoder, 42);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, 42);
         });
     });
 
     describe('identity', () => {
         it('should provide a bijective encoder', () => {
             const encoder: Encoder<number> = Encoder.identity();
-            EncoderTestUtils.expectToBeBijective(encoder, 42);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, 42);
         });
     });
 
     describe('constant', () => {
         it('should provide a bijective encoder', () => {
             const encoder: Encoder<number> = Encoder.constant(42, 42);
-            EncoderTestUtils.expectToBeBijective(encoder, 42);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, 42);
         });
     });
 
@@ -62,8 +62,8 @@ describe('Encoder', () => {
             );
 
         it('should provide a bijective encoder', () => {
-            EncoderTestUtils.expectToBeBijective(pairEncoder, new Pair(0, 2));
-            EncoderTestUtils.expectToBeBijective(tripletEncoder, new Triplet([0, 3, 4]));
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(pairEncoder, new Pair(0, 2));
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(tripletEncoder, new Triplet([0, 3, 4]));
         });
 
     });
@@ -86,7 +86,7 @@ describe('Encoder', () => {
             const disjunctedValues: (number | boolean)[] = [0, 1, 3, true, false];
 
             for (const disjunctedValue of disjunctedValues) {
-                EncoderTestUtils.expectToBeBijective(encoder, disjunctedValue);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, disjunctedValue);
             }
         });
 
@@ -116,7 +116,7 @@ describe('Encoder', () => {
         const encoder: Encoder<Array<number>> = Encoder.list(baseEncoder);
 
         it('should provide a bijective encoder', () => {
-            EncoderTestUtils.expectToBeBijective(encoder, [1, 2, 3]);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, [1, 2, 3]);
         });
 
         it('should throw a clear error when decoding a non-array', () => {

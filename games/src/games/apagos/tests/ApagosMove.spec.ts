@@ -35,7 +35,7 @@ describe('ApagosMove', () => {
 
     it('should have a bijective encoder for transfers', () => {
         const move: ApagosMove = ApagosMove.transfer(2, 0).get();
-        EncoderTestUtils.expectToBeBijective(ApagosMove.encoder, move);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(ApagosMove.encoder, move);
     });
 
     it('should override equals correctly', () => {
