@@ -191,19 +191,21 @@ export abstract class GameStateWithTable<
         return result;
     }
 
-    public incrementTurn(): GameStateWithTable<P> {
-        return new GameStateWithTable(
-            this.getCopiedBoard(),
-            this.turn + 1,
-        );
-    }
-
     public [Symbol.iterator](): IterableIterator<P> {
         const linedUpElements: P[] = [];
         for (const lines of this.board) {
             linedUpElements.push(...lines);
         }
         return linedUpElements.values();
+    }
+
+}
+
+export class SimpleGameStateWithTable<PIECE extends NonNullable<unknown>>
+    extends GameStateWithTable<PIECE, SimpleGameStateWithTable<PIECE>> {
+
+    protected withBoardAndTurn(board: Table<PIECE>, turn: number): SimpleGameStateWithTable<PIECE> {
+        return new SimpleGameStateWithTable(board, turn);
     }
 
 }

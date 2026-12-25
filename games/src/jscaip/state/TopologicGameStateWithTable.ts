@@ -4,42 +4,59 @@ import { TopologicBoardShape } from '../board-shape/TopologicBoardShape';
 import { Direction } from '../direction/Direction';
 import { Topology } from '../topology/Topology';
 
-import { GameStateWithTable } from './GameStateWithTable';
+import { SimpleGameStateWithTable } from './GameStateWithTable';
 import { TopologicGameState } from './TopologicGameState';
 
-export class TopologicGameStateWithTable<P extends NonNullable<unknown>, D extends Direction>
-    extends TopologicGameState<P, D>
-{
-
-    public static empty<P extends NonNullable<unknown>, D extends Direction>(
-        unreachable: P,
-        empty: P,
-        topology: Topology<D>,
-        shape: TopologicBoardShape<D>,
-    ): TopologicGameState<P, D> {
+export class TopologicGameStateWithTable<
+    PIECE extends NonNullable<unknown>,
+    DIRECTION extends Direction,
+    // STATE extends GameStateWithTable<PIECE, STATE>
+> extends TopologicGameState<
+    PIECE,
+    TopologicGameStateWithTable<PIECE, DIRECTION>,
+    DIRECTION
+> {
+    public static empty<
+        PIECE extends NonNullable<unknown>,
+        // STATE extends GameStateWithTable<PIECE, STATE>,
+        DIRECTION extends Direction
+    >(
+        unreachable: PIECE,
+        empty: PIECE,
+        topology: Topology<DIRECTION>,
+        shape: TopologicBoardShape<DIRECTION>,
+    ): TopologicGameStateWithTable<PIECE, DIRECTION> {
         let maxX: number = 0;
         let maxY: number = 0;
         for (const coord of shape.getAllCoords()) {
             maxX = Math.max(maxX, coord.x);
             maxY = Math.max(maxY, coord.y);
         }
-        const board: P[][] = TableUtils.create(maxX + 1, maxY + 1, unreachable);
+        const board: PIECE[][] = TableUtils.create(maxX + 1, maxY + 1, unreachable);
         for (const coord of shape.getAllCoords()) {
             board[coord.y][coord.x] = empty;
         }
-        const gameStateWithTable: GameStateWithTable<P> = new GameStateWithTable(board, 0);
+        const gameStateWithTable: SimpleGameStateWithTable<PIECE> = new SimpleGameStateWithTable(board, 0);
         return new TopologicGameStateWithTable(topology, shape, gameStateWithTable);
     }
 
     public constructor(
-        topology: Topology<D>,
-        shape: TopologicBoardShape<D>,
-        private readonly gameStateWithTable: GameStateWithTable<P>,
+        topology: Topology<DIRECTION>,
+        shape: TopologicBoardShape<DIRECTION>,
+        public readonly gameStateWithTable: SimpleGameStateWithTable<PIECE>,
     ) {
         super(gameStateWithTable.turn, topology, shape);
     }
 
-    public override getCoordsAndContents(): { coord: Coord; content: P }[] {
+    public override withPieceAt(coord: Coord, value: PIECE): TopologicGameStateWithTable<PIECE, DIRECTION> {
+        return new TopologicGameStateWithTable(
+            this.getTopology(),
+            this.getBoardShape(),
+            this.gameStateWithTable.withPieceAt(coord, value),
+        );
+    }
+
+    public override getCoordsAndContents(): { coord: Coord; content: PIECE }[] {
         return this
             .getBoardShape()
             .getAllCoords()
@@ -51,11 +68,11 @@ export class TopologicGameStateWithTable<P extends NonNullable<unknown>, D exten
             });
     }
 
-    public getPieceAt(coord: Coord): P {
+    public getPieceAt(coord: Coord): PIECE {
         return this.gameStateWithTable.getPieceAt(coord);
     }
 
-    public hasPieceAt(coord: Coord, value: P): boolean {
+    public hasPieceAt(coord: Coord, value: PIECE): boolean {
         return this.gameStateWithTable.hasPieceAt(coord, value);
     }
 
@@ -67,7 +84,7 @@ export class TopologicGameStateWithTable<P extends NonNullable<unknown>, D exten
         return this.getBoardShape().isNotOnBoard(coord);
     }
 
-    public override incrementTurn(): TopologicGameStateWithTable<P, D> {
+    public override incrementTurn(): TopologicGameStateWithTable<PIECE, DIRECTION> {
         return new TopologicGameStateWithTable(
             this.getTopology(),
             this.getBoardShape(),
@@ -75,20 +92,20 @@ export class TopologicGameStateWithTable<P extends NonNullable<unknown>, D exten
         );
     }
 
-    public withPieceAt(coord: Coord, value: P): this {
-        return new TopologicGameStateWithTable(
-            this.getTopology(),
-            this.getBoardShape(),
-            GameStateWithTable.withPieceAt(
-                this.gameStateWithTable,
-                coord,
-                value,
-                (oldState: GameStateWithTable<P>, newBoard: P[][]) => {
-                    return new GameStateWithTable(newBoard, oldState.turn);
-                },
-            ),
-        ) as this;
-    }
+    // public withPieceAt(coord: Coord, value: PIECE): this {
+    //     return new TopologicGameStateWithTable(
+    //         this.getTopology(),
+    //         this.getBoardShape(),
+    //         GameStateWithTable.withPieceAt(
+    //             this.gameStateWithTable,
+    //             coord,
+    //             value,
+    //             (oldState: GameStateWithTable<PIECE>, newBoard: PIECE[][]) => {
+    //                 return new GameStateWithTable(newBoard, oldState.turn);
+    //             },
+    //         ),
+    //     ) as this;
+    // }
 
     public getCenters(): Coord[] {
         return this.getBoardShape().getCenters();

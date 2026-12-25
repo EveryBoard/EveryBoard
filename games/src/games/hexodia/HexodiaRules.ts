@@ -8,13 +8,12 @@ import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord, CoordFailure } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { GameStatus } from '../../jscaip/GameStatus';
-import { NInARowHelper } from '../../jscaip/NInARowHelper';
+import { AbstractNInARowHelper } from '../../jscaip/NInARowHelper';
 import { PlayerOrNone } from '../../jscaip/Player';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { TableUtils } from '../../jscaip/TableUtils';
 import { DodecaHexaDirection } from '../../jscaip/direction/DodecaHexaDirection';
-import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
 import { GameStateWithCoords } from '../../jscaip/state/GameStateWithCoords';
 import { MGPValidators } from '../../utils/MGPValidator';
 
@@ -34,7 +33,7 @@ export type HexodiaConfig = RulesConfig & {
 export class HexodiaNode extends GameNode<HexodiaMove, HexodiaState> {}
 
 
-class HexodiaNInARowHelper extends NInARowHelper<FourStatePiece, DodecaHexaDirection> {
+class HexodiaNInARowHelper extends AbstractNInARowHelper<FourStatePiece, HexodiaState, DodecaHexaDirection> {
 
     public constructor(
         getOwner: (piece: FourStatePiece, state?: GameStateWithCoords<FourStatePiece>) => PlayerOrNone,
@@ -44,7 +43,7 @@ class HexodiaNInARowHelper extends NInARowHelper<FourStatePiece, DodecaHexaDirec
     }
 }
 
-export class HexodiaRules extends ConfigurableRules<HexodiaMove, FourStatePieceGameStateWithTable, HexodiaConfig> {
+export class HexodiaRules extends ConfigurableRules<HexodiaMove, HexodiaState, HexodiaConfig> {
 
     private static singleton: MGPOptional<HexodiaRules> = MGPOptional.empty();
 

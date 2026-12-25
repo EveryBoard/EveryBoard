@@ -3,11 +3,14 @@ import { MGPOptional } from '@everyboard/lib';
 import { Coord } from '../Coord';
 import { FourStatePiece } from '../FourStatePiece';
 import { Player } from '../Player';
+import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export abstract class FourStatePieceGameStateWithTable<SELF extends FourStatePieceGameStateWithTable<SELF>>
-    extends GameStateWithTable<FourStatePiece, SELF> {
+
+export abstract class AbstractFourStatePieceGameStateWithTable<
+    SELF extends AbstractFourStatePieceGameStateWithTable<SELF>
+> extends GameStateWithTable<FourStatePiece, SELF> {
 
     public getPlayerCoordsAndContent(): { coord: Coord; content: Player }[] {
         return this
@@ -52,6 +55,15 @@ export abstract class FourStatePieceGameStateWithTable<SELF extends FourStatePie
         } else {
             return false;
         }
+    }
+
+}
+
+export class FourStatePieceGameStateWithTable
+    extends AbstractFourStatePieceGameStateWithTable<FourStatePieceGameStateWithTable> {
+
+    protected withBoardAndTurn(board: Table<FourStatePiece>, turn: number): FourStatePieceGameStateWithTable {
+        return new FourStatePieceGameStateWithTable(board, turn);
     }
 
 }

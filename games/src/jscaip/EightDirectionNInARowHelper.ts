@@ -1,12 +1,15 @@
-import { NInARowHelper } from './NInARowHelper';
+import { AbstractNInARowHelper } from './NInARowHelper';
 import { PlayerOrNone } from './Player';
 import { EightDirection } from './direction/EightDirection';
-import { GameStateWithCoords } from './state/GameStateWithCoords';
+import { GameStateWithTable } from './state/GameStateWithTable';
 
-export class EightDirectionNInARowHelper<T extends NonNullable<unknown>> extends NInARowHelper<T, EightDirection> {
+export class EightDirectionNInARowHelper<
+    T extends NonNullable<unknown>,
+    S extends GameStateWithTable<T, S>,
+> extends AbstractNInARowHelper<T, S> {
 
     public constructor(
-        getOwner: (piece: T, state?: GameStateWithCoords<T>) => PlayerOrNone,
+        getOwner: (piece: T) => PlayerOrNone,
         N: number,
     ) {
         super(getOwner, N, EightDirection.EIGHT_DIRECTIONS);

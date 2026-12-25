@@ -1,9 +1,8 @@
-import { Coord } from '@everyboard/games';
+import { Coord, SimpleGameStateWithTable } from '@everyboard/games';
 import { Direction } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { RectangularBoardShape } from '@everyboard/games';
 import { TopologicBoardShape } from '@everyboard/games';
-import { GameStateWithTable } from '@everyboard/games';
 import { TopologicGameStateWithTable } from '@everyboard/games';
 import { EightDirectionSquareTopology } from '@everyboard/games';
 import { Topology } from '@everyboard/games';
@@ -44,7 +43,7 @@ export class ConnectSixTutorial extends Tutorial {
             new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
-                new GameStateWithTable<FourStatePiece>([
+                new SimpleGameStateWithTable<FourStatePiece>([
                     [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],

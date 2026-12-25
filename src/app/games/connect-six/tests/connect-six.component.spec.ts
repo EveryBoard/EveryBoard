@@ -1,7 +1,7 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord, HexaDirection, Orthogonal, OrthogonalSquareTopology, ToricBoardShape } from '@everyboard/games';
+import { Coord, OrthogonalSquareTopology, ToricBoardShape } from '@everyboard/games';
 import { Direction } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
@@ -9,14 +9,12 @@ import { HexagonalBoardShape } from '@everyboard/games';
 import { RectangularBoardShape } from '@everyboard/games';
 import { TopologicBoardShape } from '@everyboard/games';
 import { TriangularBoardShape } from '@everyboard/games';
-import { GameStateWithTable } from '@everyboard/games';
-import { TopologicGameState } from '@everyboard/games';
+import { SimpleGameStateWithTable } from '@everyboard/games';
 import { TopologicGameStateWithTable } from '@everyboard/games';
 import { HexagonalTopology } from '@everyboard/games';
 import { EightDirectionSquareTopology } from '@everyboard/games';
 import { TriangularTopology } from '@everyboard/games';
-import { TriangularDirection } from '@everyboard/games';
-import { ConnectSixMove } from '@everyboard/games/connect-six';
+import { ConnectSixMove, ConnectSixState } from '@everyboard/games/connect-six';
 import { ConnectSixConfig, ConnectSixRules } from '@everyboard/games/connect-six';
 
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
@@ -63,8 +61,8 @@ describe('ConnectSixComponent', () => {
 
             it('should cancel move when clicking on occupied piece from previous turns', fakeAsync(async() => {
                 // Given a component with pieces on it, from previous turns
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -85,7 +83,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -98,8 +96,8 @@ describe('ConnectSixComponent', () => {
 
             it('should drop the first of two pieces when clicking empty coord', fakeAsync(async() => {
                 // Given a board with a last move
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -120,7 +118,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -136,8 +134,8 @@ describe('ConnectSixComponent', () => {
 
             it('should hide last move when doing first click', fakeAsync(async() => {
                 // Given a board with a last move
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -158,7 +156,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -179,8 +177,8 @@ describe('ConnectSixComponent', () => {
 
             it('should deselect piece when clicking a second time on it', fakeAsync(async() => {
                 // Given a component where player already dropped their first piece
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -201,7 +199,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -218,8 +216,8 @@ describe('ConnectSixComponent', () => {
 
             it('should do move when clicking on a second empty square', fakeAsync(async() => {
                 // Given a component where player already dropped their first piece
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -240,7 +238,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -257,8 +255,8 @@ describe('ConnectSixComponent', () => {
 
             it('should show last move again when cancelling move', fakeAsync(async() => {
                 // Given a component with a last move where player already dropped their first piece
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -279,7 +277,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -302,8 +300,8 @@ describe('ConnectSixComponent', () => {
 
             it('should show highlight when victory occurs', fakeAsync(async() => {
                 // Given a board where current player is about to win
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -324,7 +322,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 7);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -347,8 +345,8 @@ describe('ConnectSixComponent', () => {
 
             it('should show previous move (first move)', fakeAsync(async() => {
                 // Given a board with a last move
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -369,7 +367,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -385,8 +383,8 @@ describe('ConnectSixComponent', () => {
 
             it('should show previous move (next moves)', fakeAsync(async() => {
                 // Given a board with a last move
-                const gameState: GameStateWithTable<FourStatePiece> =
-                    new GameStateWithTable<FourStatePiece>([
+                const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                    new SimpleGameStateWithTable<FourStatePiece>([
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -407,7 +405,7 @@ describe('ConnectSixComponent', () => {
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                         [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                     ], 1);
-                const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+                const state: ConnectSixState = new TopologicGameStateWithTable(
                     eightDirectionTopology,
                     rectangularShape,
                     gameState,
@@ -442,15 +440,15 @@ describe('ConnectSixComponent', () => {
                 shape: 'TRIANGULAR',
                 boardSize: 5,
             };
-            const gameState: GameStateWithTable<FourStatePiece> =
-                new GameStateWithTable<FourStatePiece>([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                new SimpleGameStateWithTable<FourStatePiece>([
                     [N, N, N, N, _, N, N, N, N],
                     [N, N, N, _, _, _, N, N, N],
                     [N, N, X, _, _, _, _, N, N],
                     [N, X, X, _, _, _, _, _, N],
                     [_, X, _, _, _, _, _, _, _],
                 ], 7);
-            const state: TopologicGameState<FourStatePiece, TriangularDirection> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 triangularTopology,
                 new TriangularBoardShape(5, triangularTopology),
                 gameState,
@@ -490,8 +488,8 @@ describe('ConnectSixComponent', () => {
                 shape: 'HEXAGONAL',
                 boardSize: 5,
             };
-            const gameState: GameStateWithTable<FourStatePiece> =
-                new GameStateWithTable<FourStatePiece>([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                new SimpleGameStateWithTable<FourStatePiece>([
                     [N, N, N, N, _, _, _, _, _],
                     [N, N, N, _, _, _, _, _, _],
                     [N, N, _, _, _, _, _, _, _],
@@ -502,7 +500,7 @@ describe('ConnectSixComponent', () => {
                     [_, _, _, _, _, _, N, N, N],
                     [_, _, _, _, _, N, N, N, N],
                 ], 8);
-            const state: TopologicGameState<FourStatePiece, HexaDirection> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 hexagonalTopology,
                 new HexagonalBoardShape(5, hexagonalTopology),
                 gameState,
@@ -542,8 +540,8 @@ describe('ConnectSixComponent', () => {
                 shape: 'TORIC',
                 boardSize: 8,
             };
-            const gameState: GameStateWithTable<FourStatePiece> =
-                new GameStateWithTable<FourStatePiece>([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> =
+                new SimpleGameStateWithTable<FourStatePiece>([
                     [_, _, _, _, _, _, _, _],
                     [_, _, _, _, _, _, _, _],
                     [O, _, _, _, _, O, O, O],
@@ -553,7 +551,7 @@ describe('ConnectSixComponent', () => {
                     [_, _, _, _, _, _, _, _],
                     [_, _, _, _, _, _, _, _],
                 ], 8);
-            const state: TopologicGameState<FourStatePiece, Orthogonal> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 orthogonalSquareTopology,
                 new ToricBoardShape(8, 8, orthogonalSquareTopology),
                 gameState,

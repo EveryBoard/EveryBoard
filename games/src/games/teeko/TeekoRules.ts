@@ -48,7 +48,7 @@ export class TeekoRules extends ConfigurableRules<TeekoMove, TeekoState, TeekoCo
             },
         }]);
 
-    public static readonly TEEKO_HELPER: EightDirectionNInARowHelper<PlayerOrNone> =
+    public static readonly TEEKO_HELPER: EightDirectionNInARowHelper<PlayerOrNone, TeekoState> =
         new EightDirectionNInARowHelper(Utils.identity, 4);
 
     public override getRulesConfigDescription(): RulesConfigDescription<TeekoConfig> {

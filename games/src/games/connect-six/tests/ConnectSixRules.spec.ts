@@ -9,12 +9,8 @@ import { RectangularBoardShape } from '../../../jscaip/board-shape/RectangularBo
 import { TopologicBoardShape } from '../../../jscaip/board-shape/TopologicBoardShape';
 import { ToricBoardShape } from '../../../jscaip/board-shape/ToricBoardShape';
 import { TriangularBoardShape } from '../../../jscaip/board-shape/TriangularBoardShape';
-import { Direction } from '../../../jscaip/direction/Direction';
 import { EightDirection } from '../../../jscaip/direction/EightDirection';
-import { HexaDirection } from '../../../jscaip/direction/HexaDirection';
-import { TriangularDirection } from '../../../jscaip/direction/TriangularDirection';
-import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
-import { TopologicGameState } from '../../../jscaip/state/TopologicGameState';
+import { SimpleGameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 import { TopologicGameStateWithTable } from '../../../jscaip/state/TopologicGameStateWithTable';
 import { RulesUtils } from '../../../jscaip/tests/RulesUtils.spec';
 import { EightDirectionSquareTopology } from '../../../jscaip/topology/EightDirectionSquareTopology';
@@ -23,6 +19,7 @@ import { TriangularTopology } from '../../../jscaip/topology/TriangularTopology'
 import { ConnectSixFailure } from '../ConnectSixFailure';
 import { ConnectSixMove } from '../ConnectSixMove';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from '../ConnectSixRules';
+import { ConnectSixState } from '../ConnectSixState';
 
 const _: FourStatePiece = FourStatePiece.EMPTY;
 const O: FourStatePiece = FourStatePiece.ZERO;
@@ -57,8 +54,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should consider move illegal when coord is out of board', () => {
             // Given the initial state
-            const state: TopologicGameState<FourStatePiece, Direction> =
-                ConnectSixRules.get().getInitialState(defaultConfig);
+            const state: ConnectSixState = ConnectSixRules.get().getInitialState(defaultConfig);
 
             // When dropping out of the board
             const move: ConnectSixMove = ConnectSixMove.of([new Coord(-1, -1)]);
@@ -70,14 +66,13 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should allow the first player play only one piece', () => {
             // Given the initial state
-            const state: TopologicGameState<FourStatePiece, Direction> =
-                ConnectSixRules.get().getInitialState(defaultConfig);
+            const state: ConnectSixState = ConnectSixRules.get().getInitialState(defaultConfig);
 
             // When dropping one piece
             const move: ConnectSixMove = ConnectSixMove.of([new Coord(9, 9)]);
 
             // Then the move should succeed
-            const expectedGameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const expectedGameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -98,7 +93,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const expectedState: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+            const expectedState: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 expectedGameState,
@@ -108,7 +103,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should refuse move that drops two pieces on first turn', () => {
             // Given the first turn
-            const state: TopologicGameState<FourStatePiece, Direction> =
+            const state: ConnectSixState =
                 ConnectSixRules.get().getInitialState(defaultConfig);
 
             // When dropping two pieces
@@ -125,7 +120,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should forbid move where second coord is out of range', () => {
             // Given any board on second turn
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -146,7 +141,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -162,7 +157,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should forbid move where first coord is out of range', () => {
             // Given any board on second turn
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -183,7 +178,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -199,7 +194,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should forbid dropping first coord on another piece', () => {
             // Given a board with pieces on it
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -220,7 +215,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -237,7 +232,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should forbid dropping second coord on another piece', () => {
             // Given a board with pieces on it
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -258,7 +253,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -274,7 +269,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should allow move that drop two pieces on empty pieces', () => {
             // Given a board with pieces on it
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -295,7 +290,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -303,7 +298,7 @@ describe('ConnectSixRules (with default config)', () => {
 
             // When dropping pieces on empty squares
             const move: ConnectSixMove = ConnectSixMove.of([new Coord(7, 7), new Coord(8, 8)]);
-            const expectedGameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const expectedGameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -324,7 +319,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 2);
-            const expectedState: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+            const expectedState: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 expectedGameState,
@@ -336,7 +331,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should forbid dropping only one piece after first turn', () => {
             // Given a board that is not first turn
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -357,7 +352,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -372,7 +367,7 @@ describe('ConnectSixRules (with default config)', () => {
         });
 
         it('should notify victory when aligning 6 stones of your color', () => {
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -393,7 +388,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 8);
-            const state: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -411,7 +406,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should draw when no one can play anymore', () => {
             // Given the wildly unlikely case in which in 180 turn no one wins
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
@@ -432,7 +427,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, _, _],
             ], 180);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -441,7 +436,7 @@ describe('ConnectSixRules (with default config)', () => {
             // When playing the last 181st turn
             const move: ConnectSixMove =
                 ConnectSixMove.of([new Coord(17, 18), new Coord(18, 18)]);
-            const expectedGameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const expectedGameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
@@ -462,7 +457,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, O],
             ], 181);
-            const expectedState: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+            const expectedState: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 expectedGameState,
@@ -478,7 +473,7 @@ describe('ConnectSixRules (with default config)', () => {
 
         it('should allow move with less drop when board is full after drops', () => {
             // Given any board with not enough space to do your last move fully (without victory)
-            const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
@@ -499,7 +494,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, _],
             ], 180);
-            const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+            const state: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 gameState,
@@ -508,7 +503,7 @@ describe('ConnectSixRules (with default config)', () => {
             // When doing that last move incomplete
             const move: ConnectSixMove =
                 ConnectSixMove.of([new Coord(18, 18)]);
-            const expectedGameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+            const expectedGameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
@@ -529,7 +524,7 @@ describe('ConnectSixRules (with default config)', () => {
                 [X, X, X, X, X, O, O, O, O, O, X, X, X, X, X, O, O, O, O],
                 [X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, X, O, O],
             ], 181);
-            const expectedState: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+            const expectedState: ConnectSixState = new TopologicGameStateWithTable(
                 defaultTopology,
                 defaultShape,
                 expectedGameState,
@@ -564,7 +559,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             topology: 'HEXAGONAL',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -585,7 +580,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, HexaDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             hexagonalTopology,
             new RectangularBoardShape(19, 19, hexagonalTopology),
             gameState,
@@ -607,7 +602,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             topology: 'HEXAGONAL',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -628,7 +623,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, HexaDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             hexagonalTopology,
             new RectangularBoardShape(19, 19, hexagonalTopology),
             gameState,
@@ -650,7 +645,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             topology: 'HEXAGONAL',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -671,7 +666,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, HexaDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             hexagonalTopology,
             new RectangularBoardShape(19, 19, hexagonalTopology),
             gameState,
@@ -694,7 +689,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             topology: 'HEXAGONAL',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -715,7 +710,7 @@ describe('ConnectSixRules (with hexagonal config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, HexaDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             hexagonalTopology,
             new RectangularBoardShape(19, 19, hexagonalTopology),
             gameState,
@@ -755,14 +750,14 @@ describe('ConnectSixRules (with triangular config)', () => {
             boardSize: 5,
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [N, N, N, N, _, N, N, N, N],
             [N, N, N, X, _, _, N, N, N],
             [N, N, _, X, X, _, _, N, N],
             [N, _, _, _, X, X, _, _, N],
             [_, _, _, _, _, X, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, TriangularDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             triangularTopology,
             new TriangularBoardShape(5, triangularTopology),
             gameState,
@@ -781,14 +776,14 @@ describe('ConnectSixRules (with triangular config)', () => {
             boardSize: 5,
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [N, N, N, N, _, N, N, N, N],
             [N, N, N, _, _, _, N, N, N],
             [N, N, _, _, _, _, _, N, N],
             [N, _, _, _, _, _, _, _, N],
             [_, _, X, X, X, X, X, X, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, TriangularDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             triangularTopology,
             new TriangularBoardShape(5, triangularTopology),
             gameState,
@@ -807,7 +802,7 @@ describe('ConnectSixRules (with triangular config)', () => {
             boardSize: 6,
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [N, N, N, N, N, N, _, N, N, N, N, N],
             [N, N, N, N, N, _, _, _, N, N, N, N],
             [N, N, N, N, _, _, X, _, _, N, N, N],
@@ -815,7 +810,7 @@ describe('ConnectSixRules (with triangular config)', () => {
             [N, N, _, _, X, X, _, _, _, _, _, N],
             [N, _, _, _, X, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, TriangularDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             triangularTopology,
             new TriangularBoardShape(6, triangularTopology),
             gameState,
@@ -838,24 +833,23 @@ describe('ConnectSixRules (with triangular config)', () => {
         };
 
         // When rendering initial state
-        const expectedInitialState: TopologicGameState<FourStatePiece, Direction> =
+        const expectedInitialState: ConnectSixState =
             rules.getInitialState(customConfig);
 
         // Then it should be a good sized triangle
-        const gameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [N, N, N, N, _, N, N, N, N],
                 [N, N, N, _, _, _, N, N, N],
                 [N, N, _, _, _, _, _, N, N],
                 [N, _, _, _, _, _, _, _, N],
                 [_, _, _, _, _, _, _, _, _],
             ], 0);
-        const actualInitialState: TopologicGameState<FourStatePiece, TriangularDirection> =
-            new TopologicGameStateWithTable(
-                triangularTopology,
-                new TriangularBoardShape(5, triangularTopology),
-                gameState,
-            );
+        const actualInitialState: ConnectSixState = new TopologicGameStateWithTable(
+            triangularTopology,
+            new TriangularBoardShape(5, triangularTopology),
+            gameState,
+        );
         expect(actualInitialState).toEqual(expectedInitialState);
     });
 });
@@ -878,7 +872,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             shape: 'TORIC',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -900,7 +894,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             squareTopology,
             new ToricBoardShape(19, 19, squareTopology),
             gameState,
@@ -924,7 +918,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             shape: 'TORIC',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -946,7 +940,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             squareTopology,
             new ToricBoardShape(19, 19, squareTopology),
             gameState,
@@ -970,7 +964,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             shape: 'TORIC',
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [_, X, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, X, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, X, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -991,7 +985,7 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             [_, X, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, X, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             squareTopology,
             new ToricBoardShape(19, 19, squareTopology),
             gameState,
@@ -1016,12 +1010,12 @@ describe('ConnectSixRules (with rectangular toric config)', () => {
             boardSize: 3,
         };
 
-        const gameState: GameStateWithTable<FourStatePiece> = new GameStateWithTable([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> = new SimpleGameStateWithTable([
             [X, O, _],
             [X, O, _],
             [X, _, _],
         ], 8);
-        const state: TopologicGameState<FourStatePiece, EightDirection> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             squareTopology,
             new ToricBoardShape(3, 3, squareTopology),
             gameState,

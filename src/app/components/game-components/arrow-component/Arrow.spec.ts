@@ -1,7 +1,5 @@
 /* eslint-disable max-lines-per-function */
-import { Coord } from '@everyboard/games';
-
-import { Orthogonal } from '../../../../../games/src';
+import { Coord, Orthogonal } from '@everyboard/games';
 
 import { Arrow } from './Arrow';
 

@@ -7,7 +7,6 @@ import { FourStatePiece } from '../../../jscaip/FourStatePiece';
 import { Player } from '../../../jscaip/Player';
 import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { DodecaHexaDirection } from '../../../jscaip/direction/DodecaHexaDirection';
-import { FourStatePieceGameStateWithTable } from '../../../jscaip/state/FourStatePieceGameStateWithTable';
 import { RulesUtils } from '../../../jscaip/tests/RulesUtils.spec';
 import { HexodiaAlignmentHeuristic } from '../HexodiaAlignmentHeuristic';
 import { HexodiaMove } from '../HexodiaMove';
@@ -36,8 +35,8 @@ describe('HexodiaRules', () => {
 
     it('should score occupied squares in alignment heuristic', () => {
         // Given a state with pieces to evaluate
-        const initialState: FourStatePieceGameStateWithTable = rules.getInitialState(defaultConfig);
-        const state: FourStatePieceGameStateWithTable = initialState
+        const initialState: HexodiaState = rules.getInitialState(defaultConfig);
+        const state: HexodiaState = initialState
             .withPieceAt(new Coord(11, 11), O)
             .withPieceAt(new Coord(12, 11), X);
         const heuristic: HexodiaAlignmentHeuristic = new HexodiaAlignmentHeuristic();

@@ -39,6 +39,8 @@ export type EncapsuleLegalityInformation = EncapsuleSpace;
 
 export class EncapsuleNode extends GameNode<EncapsuleMove, EncapsuleState> {}
 
+type EncapsuleHelper = EightDirectionNInARowHelper<EncapsuleSpace, EncapsuleState>;
+
 @Debug.log
 export class EncapsuleRules extends ConfigurableRules<
     EncapsuleMove,
@@ -48,7 +50,7 @@ export class EncapsuleRules extends ConfigurableRules<
 > {
     private static singleton: MGPOptional<EncapsuleRules> = MGPOptional.empty();
 
-    private static readonly helpers: MGPMap<number, EightDirectionNInARowHelper<EncapsuleSpace>> = new MGPMap();
+    private static readonly helpers: MGPMap<number, EncapsuleHelper> = new MGPMap();
 
     public static readonly RULES_CONFIG_DESCRIPTION: RulesConfigDescription<EncapsuleConfig> =
         new RulesConfigDescription<EncapsuleConfig>({
@@ -100,9 +102,9 @@ export class EncapsuleRules extends ConfigurableRules<
         return PlayerMap.ofValues(playerZero, playerOne);
     }
 
-    public getHelper(config: EncapsuleConfig): EightDirectionNInARowHelper<EncapsuleSpace> {
+    public getHelper(config: EncapsuleConfig): EncapsuleHelper {
         if (EncapsuleRules.helpers.containsKey(config.nInARow) === false) {
-            const helper: EightDirectionNInARowHelper<EncapsuleSpace> = new EightDirectionNInARowHelper<EncapsuleSpace>(
+            const helper: EncapsuleHelper = new EightDirectionNInARowHelper<EncapsuleSpace, EncapsuleState>(
                 (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
                 config.nInARow,
             );

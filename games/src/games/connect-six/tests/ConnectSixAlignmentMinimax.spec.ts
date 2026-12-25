@@ -8,8 +8,7 @@ import { FourStatePiece } from '../../../jscaip/FourStatePiece';
 import { RectangularBoardShape } from '../../../jscaip/board-shape/RectangularBoardShape';
 import { TopologicBoardShape } from '../../../jscaip/board-shape/TopologicBoardShape';
 import { Direction } from '../../../jscaip/direction/Direction';
-import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
-import { TopologicGameState } from '../../../jscaip/state/TopologicGameState';
+import { SimpleGameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 import { TopologicGameStateWithTable } from '../../../jscaip/state/TopologicGameStateWithTable';
 import { EightDirectionSquareTopology } from '../../../jscaip/topology/EightDirectionSquareTopology';
 import { minimaxTest, SlowTest } from '../../../utils/tests/TestUtils.spec';
@@ -17,10 +16,9 @@ import { ConnectSixAlignmentHeuristic } from '../ConnectSixAlignmentHeuristic';
 import { ConnectSixMove } from '../ConnectSixMove';
 import { ConnectSixMoveGenerator } from '../ConnectSixMoveGenerator';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from '../ConnectSixRules';
+import { ConnectSixState } from '../ConnectSixState';
 
-class ConnectSixAlignmentMinimax
-    extends Minimax<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, ConnectSixConfig>
-{
+class ConnectSixAlignmentMinimax extends Minimax<ConnectSixMove, ConnectSixState, ConnectSixConfig> {
 
     public constructor() {
         super(
@@ -34,7 +32,7 @@ class ConnectSixAlignmentMinimax
 
 describe('ConnectSixAlignmentMinimax', () => {
 
-    let minimax: Minimax<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, ConnectSixConfig>;
+    let minimax: Minimax<ConnectSixMove, ConnectSixState, ConnectSixConfig>;
     const level1: AIDepthLimitOptions = { name: 'Level 1', maxDepth: 1 };
     const level2: AIDepthLimitOptions = { name: 'Level 2', maxDepth: 2 };
     const defaultTopology: EightDirectionSquareTopology = new EightDirectionSquareTopology();
@@ -53,8 +51,8 @@ describe('ConnectSixAlignmentMinimax', () => {
 
     it('should do winning move when one is possible', () => {
         // Given a board where there is place for a victory of first player
-        const gameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -75,7 +73,7 @@ describe('ConnectSixAlignmentMinimax', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 4);
-        const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             gameState,
@@ -96,8 +94,8 @@ describe('ConnectSixAlignmentMinimax', () => {
     SlowTest.it('should block double-open four at level two', () => {
         // Given a minimax at level two
         // And a board where current opponent could win if current player does not block them (..XXXXX..)
-        const gameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [_, _, O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -118,7 +116,7 @@ describe('ConnectSixAlignmentMinimax', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 3);
-        const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             gameState,
@@ -152,8 +150,8 @@ describe('ConnectSixAlignmentMinimax', () => {
     SlowTest.it('should block double-open five at level two', () => {
         // Given a minimax at level two
         // And a board where current opponent could win if current player does not block them (..XXXX..)
-        const gameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const gameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [_, _, O, O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -174,7 +172,7 @@ describe('ConnectSixAlignmentMinimax', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 2);
-        const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             gameState,
@@ -213,7 +211,7 @@ describe('ConnectSixAlignmentMinimax', () => {
             shape: 'HEXAGONAL',
             boardSize: 5,
         };
-        const state: TopologicGameState<FourStatePiece, Direction> =
+        const state: ConnectSixState =
             ConnectSixRules.get().getInitialState(customConfig);
         const node: ConnectSixNode = new ConnectSixNode(state);
 

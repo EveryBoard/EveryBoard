@@ -49,7 +49,7 @@ export class P4Rules extends ConfigurableRules<P4Move, P4State, P4Config> {
         return P4Rules.singleton.get();
     }
 
-    public readonly P4_HELPER: EightDirectionNInARowHelper<PlayerOrNone>;
+    public readonly P4_HELPER: EightDirectionNInARowHelper<PlayerOrNone, P4State>;
 
     private constructor() {
         super();

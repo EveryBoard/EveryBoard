@@ -64,6 +64,7 @@ export { TriangularBoardShape } from './jscaip/board-shape/TriangularBoardShape'
 export { FourStatePieceGameStateWithTable } from './jscaip/state/FourStatePieceGameStateWithTable';
 export { GameState } from './jscaip/state/GameState';
 export { GameStateWithTable } from './jscaip/state/GameStateWithTable';
+export { SimpleGameStateWithTable } from './jscaip/state/GameStateWithTable';
 export { TopologicGameState } from './jscaip/state/TopologicGameState';
 export { TopologicGameStateWithTable } from './jscaip/state/TopologicGameStateWithTable';
 export { TriangularCheckerBoard } from './jscaip/state/TriangularCheckerBoard';

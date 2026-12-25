@@ -2,9 +2,9 @@ import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { PlayerOrNone } from '../../jscaip/Player';
 import { PlayerNumberMap } from '../../jscaip/PlayerMap';
 import { Table } from '../../jscaip/TableUtils';
-import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
+import { AbstractFourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
 
-export class AbaloneState extends FourStatePieceGameStateWithTable<AbaloneState> {
+export class AbaloneState extends AbstractFourStatePieceGameStateWithTable<AbaloneState> {
 
     public getScores(): PlayerNumberMap {
         const scores: PlayerNumberMap = PlayerNumberMap.of(14, 14);

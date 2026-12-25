@@ -6,12 +6,12 @@ import { TopologicBoardShape } from '../../../jscaip/board-shape/TopologicBoardS
 import { ToricBoardShape } from '../../../jscaip/board-shape/ToricBoardShape';
 import { Direction } from '../../../jscaip/direction/Direction';
 import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
-import { TopologicGameState } from '../../../jscaip/state/TopologicGameState';
 import { TopologicGameStateWithTable } from '../../../jscaip/state/TopologicGameStateWithTable';
 import { EightDirectionSquareTopology } from '../../../jscaip/topology/EightDirectionSquareTopology';
 import { ConnectSixMove } from '../ConnectSixMove';
 import { ConnectSixMoveGenerator } from '../ConnectSixMoveGenerator';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from '../ConnectSixRules';
+import { ConnectSixState } from '../ConnectSixState';
 
 describe('ConnectSixMoveGenerator', () => {
 
@@ -41,8 +41,7 @@ describe('ConnectSixMoveGenerator', () => {
         // Given the initial node
         const width: number = defaultConfig.boardSize;
         const height: number = defaultConfig.boardSize;
-        const state: TopologicGameState<FourStatePiece, Direction> =
-            ConnectSixRules.get().getInitialState(defaultConfig);
+        const state: ConnectSixState = ConnectSixRules.get().getInitialState(defaultConfig);
         const node: ConnectSixNode = new ConnectSixNode(state);
 
         // When listing the moves
@@ -83,7 +82,7 @@ describe('ConnectSixMoveGenerator', () => {
                 ],
                 3,
             );
-        const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             gameState,
@@ -129,7 +128,7 @@ describe('ConnectSixMoveGenerator', () => {
                 ],
                 3,
             );
-        const centeredState: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const centeredState: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             toricShape,
             centeredGameState,
@@ -161,7 +160,7 @@ describe('ConnectSixMoveGenerator', () => {
                 ],
                 3,
             );
-        const corneredState: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const corneredState: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             toricShape,
             corneredGameState,
@@ -193,7 +192,7 @@ describe('ConnectSixMoveGenerator', () => {
                 ],
                 3,
             );
-        const state: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const state: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             smallToricShape,
             gameState,

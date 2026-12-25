@@ -26,10 +26,12 @@ export class TrexoRules extends Rules<TrexoMove, TrexoState> {
         }
         return TrexoRules.instance.get();
     }
+
     private static getOwner(piece: TrexoPieceStack): PlayerOrNone {
         return piece.getOwner();
     }
-    public static readonly TREXO_HELPER: EightDirectionNInARowHelper<TrexoPieceStack> =
+
+    public static readonly TREXO_HELPER: EightDirectionNInARowHelper<TrexoPieceStack, TrexoState> =
         new EightDirectionNInARowHelper(TrexoRules.getOwner, 5);
 
     public static getSquareScore(state: TrexoState, coord: Coord): number {

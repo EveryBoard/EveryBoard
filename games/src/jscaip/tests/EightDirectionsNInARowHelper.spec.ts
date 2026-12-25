@@ -23,7 +23,8 @@ describe('EightDirection N In A Row Helper', () => {
 
     it('should count exactly one victory', () => {
         // Given a board with a victory
-        const helper: EightDirectionNInARowHelper<PlayerOrNone> = new EightDirectionNInARowHelper(Utils.identity, 4);
+        const helper: EightDirectionNInARowHelper<PlayerOrNone, AbstractState> =
+            new EightDirectionNInARowHelper(Utils.identity, 4);
         const board: Table<PlayerOrNone> = [
             [_, O, _, _],
             [_, _, _, _],

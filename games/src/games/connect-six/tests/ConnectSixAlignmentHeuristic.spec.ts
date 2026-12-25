@@ -7,12 +7,12 @@ import { Player } from '../../../jscaip/Player';
 import { RectangularBoardShape } from '../../../jscaip/board-shape/RectangularBoardShape';
 import { TopologicBoardShape } from '../../../jscaip/board-shape/TopologicBoardShape';
 import { Direction } from '../../../jscaip/direction/Direction';
-import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
-import { TopologicGameState } from '../../../jscaip/state/TopologicGameState';
+import { SimpleGameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 import { TopologicGameStateWithTable } from '../../../jscaip/state/TopologicGameStateWithTable';
 import { EightDirectionSquareTopology } from '../../../jscaip/topology/EightDirectionSquareTopology';
 import { ConnectSixAlignmentHeuristic } from '../ConnectSixAlignmentHeuristic';
 import { ConnectSixConfig, ConnectSixRules } from '../ConnectSixRules';
+import { ConnectSixState } from '../ConnectSixState';
 
 describe('ConnectSixAlignmentHeuristic', () => {
 
@@ -34,8 +34,8 @@ describe('ConnectSixAlignmentHeuristic', () => {
 
     it('should prefer higher alignment to lower', () => {
         // Given a weaker state where Player.ZERO has few possible alignment
-        const weakerGameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const weakerGameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, O],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -56,14 +56,14 @@ describe('ConnectSixAlignmentHeuristic', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-        const weakerState: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const weakerState: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             weakerGameState,
         );
         // and a stronger state where Player.ZERO has more possible alignement
-        const strongerGameState: GameStateWithTable<FourStatePiece> =
-            new GameStateWithTable<FourStatePiece>([
+        const strongerGameState: SimpleGameStateWithTable<FourStatePiece> =
+            new SimpleGameStateWithTable<FourStatePiece>([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -84,7 +84,7 @@ describe('ConnectSixAlignmentHeuristic', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 1);
-        const strongerState: TopologicGameState<FourStatePiece, Direction> = new TopologicGameStateWithTable(
+        const strongerState: ConnectSixState = new TopologicGameStateWithTable(
             defaultTopology,
             defaultShape,
             strongerGameState,
