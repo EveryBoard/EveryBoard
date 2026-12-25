@@ -1,4 +1,4 @@
-import { Utils } from '@everyboard/lib';
+import { ArrayUtils, Utils } from '@everyboard/lib';
 
 import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
@@ -51,9 +51,7 @@ export class DiamState extends GameStateWithTable<DiamPiece, DiamState> {
     public override withBoardAndTurn(board: Table<DiamPiece>, turn: number): DiamState {
         return new DiamState(
             board,
-            [
-                ...this.remainingPieces,
-            ],
+            [...this.remainingPieces],
             turn,
         );
     }

@@ -85,7 +85,7 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
     }
 
     public override withBoardAndTurn(board: Table<MartianChessPiece>, turn: number): MartianChessState {
-        return new MartianChessState(board, turn);
+        return new MartianChessState(board, turn, this.lastMove, this.countDown, this.captured);
     }
 
     public getPlayerTerritory(player: Player): Set<number> {
