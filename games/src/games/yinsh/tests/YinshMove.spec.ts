@@ -75,12 +75,12 @@ describe('YinshMove', () => {
 
         it('should have a bijective encoder initial placements', () => {
             const move: YinshMove = new YinshMove([], new Coord(2, 3), MGPOptional.empty(), []);
-            EncoderTestUtils.expectToBeBijective(YinshMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(YinshMove.encoder, move);
         });
 
         it('should have a bijective encoder for move without capture', () => {
             const move: YinshMove = new YinshMove([], new Coord(2, 3), MGPOptional.of(new Coord(5, 3)), []);
-            EncoderTestUtils.expectToBeBijective(YinshMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(YinshMove.encoder, move);
         });
 
         it('should have a bijective encoder for move with captures', () => {
@@ -98,7 +98,7 @@ describe('YinshMove', () => {
                     MGPOptional.of(new Coord(5, 5)),
                 )],
             );
-            EncoderTestUtils.expectToBeBijective(YinshMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(YinshMove.encoder, move);
         });
 
     });

@@ -97,7 +97,7 @@ describe('ConnectSixMove', () => {
                 ConnectSixDrops.of(new Coord(0, 0), new Coord(1, 1)),
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(ConnectSixMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(ConnectSixMove.encoder, move);
             }
 
         });
