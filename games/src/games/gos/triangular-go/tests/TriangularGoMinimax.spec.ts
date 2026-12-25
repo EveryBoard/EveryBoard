@@ -8,7 +8,7 @@ import { TriangularGoMoveGenerator } from '../TriangularGoMoveGenerator';
 
 class TriangularGoMinimax extends AbstractGoMinimax<TriangularGoConfig> {
     public constructor() {
-        super( TriangularGoRules.get(), new TriangularGoMoveGenerator(), new TriangularGoHeuristic());
+        super(TriangularGoRules.get(), new TriangularGoMoveGenerator(), new TriangularGoHeuristic());
     }
 }
 

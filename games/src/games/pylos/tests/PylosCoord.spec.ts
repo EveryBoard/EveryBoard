@@ -27,21 +27,21 @@ describe('PylosCoord', () => {
 
     it('should forbid invalid Y in coord creation', () => {
         function createCoordWithInvalidY(): void {
-            new PylosCoord( 0, -1, 0);
+            new PylosCoord(0, -1, 0);
         }
         TestUtils.expectToThrowAndLog(createCoordWithInvalidY, 'PylosCoord: Invalid Y: -1.');
     });
 
     it('should forbid invalid Z in coord creation', () => {
         function createCoordWithInvalidZ(): void {
-            new PylosCoord( 0, 0, -1);
+            new PylosCoord(0, 0, -1);
         }
         TestUtils.expectToThrowAndLog(createCoordWithInvalidZ, 'PylosCoord: Invalid Z: -1.');
     });
 
     it('should forbid invalid out of range coord creation', () => {
         function createCoordWithInvalidOutOfRangeCoord(): void {
-            new PylosCoord( 3, 3, 3);
+            new PylosCoord(3, 3, 3);
         }
         TestUtils.expectToThrowAndLog(createCoordWithInvalidOutOfRangeCoord, 'PylosCoord(3, 3, 3) is not in range.');
     });

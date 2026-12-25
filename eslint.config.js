@@ -127,7 +127,16 @@ module.exports = [{
                 },
             },
         ],
-        '@stylistic/ts/function-paren-newline': ['error', 'multiline-arguments'],
+        '@stylistic/ts/list-style': ['error', {
+            overrides: {
+                '[]': 'off',
+                '{}': 'off',
+                '<>': 'off',
+                IfStatement: 'off',
+                TSDeclareFunction: 'off',
+                TSFunctionType: 'off',
+            },
+        }],
         '@typescript-eslint/no-unnecessary-condition': ['warn'],
         '@typescript-eslint/no-unnecessary-type-arguments': ['warn'],
         '@typescript-eslint/no-unnecessary-type-assertion': ['warn'],
