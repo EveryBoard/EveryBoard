@@ -33,7 +33,6 @@ export { Heuristic } from './jscaip/AI/Heuristic';
 export { IterativeDeepeningMinimax } from './jscaip/AI/IterativeDeepeningMinimax';
 export { MCTS } from './jscaip/AI/MCTS';
 export { Minimax } from './jscaip/AI/Minimax';
-export { GroupData } from './jscaip/BoardData';
 export { Coord } from './jscaip/Coord';
 export { Coord3D } from './jscaip/Coord3D';
 export { CoordSet } from './jscaip/CoordSet';
