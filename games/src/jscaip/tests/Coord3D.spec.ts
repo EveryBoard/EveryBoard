@@ -15,7 +15,7 @@ describe('Coord3D', () => {
         const encoder: Encoder<MGPOptional<Coord3D>> =
             MGPOptional.getEncoder(Coord3D.getCoord3DEncoder(Coord3D.of));
         for (const value of values) {
-            EncoderTestUtils.expectToBeBijective(encoder, value);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, value);
         }
     });
 
