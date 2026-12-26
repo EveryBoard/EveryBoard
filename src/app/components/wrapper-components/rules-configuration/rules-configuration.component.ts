@@ -16,7 +16,7 @@ const CUSTOM_CONFIG_NAME: string = '__custom__';
 
 type RulesConfigFormControls = {
     [member: string]: FormControl<ConfigDescriptionType>;
-}
+};
 
 @Component({
     selector: 'app-rules-configuration',

@@ -26,5 +26,5 @@ export abstract class AccountGuard {
         return result;
     }
 
-    protected abstract evaluateUserPermission(user: AuthUser): Promise<boolean | UrlTree>
+    protected abstract evaluateUserPermission(user: AuthUser): Promise<boolean | UrlTree>;
 }

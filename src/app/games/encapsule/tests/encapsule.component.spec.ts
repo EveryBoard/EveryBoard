@@ -380,12 +380,16 @@ describe('EncapsuleComponent', () => {
             // When displaying it
             await testUtils.setupState(state, { config: customConfig });
 
-            // Then the biggest remaining piece should be below the board
-            // (0.5, 3.5) -> so the piece coord would be (1, 4), right below the 3x3 board
-            const abstractCenter: Coord = new Coord(0.5, 3.5);
-            const concreteCenter: Coord = new Coord(0, 0).getNext(abstractCenter, 100);
+            // Then each player's biggest remaining piece should be on their side of the board
+            const playerZeroCenter: Coord = new Coord(0.5, 3.5);
+            const playerOneCenter: Coord = new Coord(2.5, -0.5);
+            const origin: Coord = new Coord(0, 0);
+            const playerZeroConcreteCenter: Coord = origin.getNext(playerZeroCenter, 100);
+            const playerOneConcreteCenter: Coord = origin.getNext(playerOneCenter, 100);
             expect(testUtils.getTransform('#remaining-piece-size-5-PLAYER_ZERO'))
-                .toBe(`translate(${ concreteCenter.x }, ${ concreteCenter.y })`);
+                .toBe(`translate(${ playerZeroConcreteCenter.x }, ${ playerZeroConcreteCenter.y })`);
+            expect(testUtils.getTransform('#remaining-piece-size-5-PLAYER_ONE'))
+                .toBe(`translate(${ playerOneConcreteCenter.x }, ${ playerOneConcreteCenter.y })`);
         }));
 
     });
