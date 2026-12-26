@@ -18,7 +18,7 @@ describe('QuebecCastlesMove', () => {
             QuebecCastlesDrop.of([new Coord(0, 0), new Coord(1, 1), new Coord(2, 2)]),
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(QuebecCastlesMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(QuebecCastlesMove.encoder, move);
         }
         MoveTestUtils.testFirstTurnMovesBijectivity(rule, moveGenerator, QuebecCastlesMove.encoder);
     });
