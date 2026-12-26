@@ -19,7 +19,7 @@ const simpleMovePreviousState: PentagoState = new PentagoState([
     [_, _, _, _, _, _],
     [_, _, _, _, O, _],
     [_, _, _, _, _, _],
-], 9);
+], 3);
 
 export class PentagoTutorial {
 
@@ -63,7 +63,7 @@ export class PentagoTutorial {
                 [_, _, _, _, _, _],
                 [_, X, _, _, O, _],
                 [_, _, _, _, _, _],
-            ], 10),
+            ], 4),
             PentagoMove.rotationless(2, 2),
             (move: PentagoMove, _previous: PentagoState, _result: PentagoState) => {
                 if (move.blockTurned.isPresent()) {
@@ -90,7 +90,7 @@ export class PentagoTutorial {
                 [_, _, _, _, _, _],
                 [_, X, _, _, O, _],
                 [_, _, _, _, _, _],
-            ], 10),
+            ], 4),
             PentagoMove.withRotation(0, 0, 0, true),
             (move: PentagoMove, _previous: PentagoState, _result: PentagoState) => {
                 if (move.blockTurned.isPresent()) {

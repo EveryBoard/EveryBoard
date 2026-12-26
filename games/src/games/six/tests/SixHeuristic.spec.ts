@@ -4,6 +4,7 @@ import { HeuristicUtils } from '../../../jscaip/AI/tests/HeuristicUtils.spec';
 import { Coord } from '../../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';
 import { Table } from '../../../jscaip/TableUtils';
+import { Vector } from '../../../jscaip/Vector';
 import { SixHeuristic } from '../SixHeuristic';
 import { SixMove } from '../SixMove';
 import { SixConfig, SixNode, SixRules } from '../SixRules';
@@ -26,25 +27,17 @@ describe('SixHeuristic', () => {
 
         it('should only count one preVictory when one coord is a forcing move for two lines', () => {
             // Given a node with two pre-victories
-            const board: Table<PlayerOrNone> = [
-                [_, _, X, _, _, X],
-                [_, _, O, _, O, _],
-                [_, _, O, O, _, _],
-                [_, _, O, _, _, O],
-                [_, O, O, _, O, X],
-                [O, _, O, O, X, X],
-            ];
-            const state: SixState = SixState.ofRepresentation(board, 9);
-            const move: SixMove = SixMove.ofDrop(new Coord(5, 3));
             const previousBoard: Table<PlayerOrNone> = [
-                [_, _, X, _, _, X],
-                [_, _, O, _, O, _],
-                [_, _, O, O, _, _],
-                [_, _, O, _, _, _],
-                [_, O, O, _, O, X],
+                [_, _, X, X, _, X],
+                [_, X, O, _, O, _],
+                [_, X, O, O, _, _],
+                [_, X, _, X, _, O],
+                [_, O, O, X, O, X],
                 [O, _, O, O, X, X],
             ];
-            const previousState: SixState = SixState.ofRepresentation(previousBoard, 8);
+            const previousState: SixState = SixState.ofRepresentation(previousBoard, 20, new Vector(-5, -3));
+            const move: SixMove = SixMove.ofDrop(new Coord(-3, 0));
+            const state: SixState = previousState.applyLegalDrop(move.landing);
             const node: SixNode = SixNode.child(state, SixNode.root(previousState), move);
 
             // When evaluating its value
@@ -135,31 +128,19 @@ describe('SixHeuristic', () => {
         });
 
         it('should be true with triangle', () => {
-            const move: SixMove = SixMove.ofDrop(new Coord(1, 3));
-            const weakerState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, _],
-                [X, _, O],
-                [X, O, _],
-            ], 7);
-            const strongerState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, X],
-                [X, _, O],
-                [X, O, _],
-            ], 7);
+            const move: SixMove = SixMove.ofDrop(new Coord(0, 3));
             const weakerPreviousState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, _],
-                [X, _, _],
-                [X, O, _],
-            ], 6);
+                [O, O, X, O, X],
+                [X, _, _, O, _],
+                [X, _, O, _, _],
+            ], 7);
             const strongerPreviousState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, _],
-                [X, _, O],
-                [X, O, _],
-            ], 6);
+                [O, O, X, O, _],
+                [X, _, X, O, _],
+                [X, _, O, _, _],
+            ], 7);
+            const weakerState: SixState = weakerPreviousState.applyLegalDrop(move.landing);
+            const strongerState: SixState = strongerPreviousState.applyLegalDrop(move.landing);
             HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
                 SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),

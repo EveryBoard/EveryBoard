@@ -29,6 +29,8 @@ describe('KamisadoComponent', () => {
     const o: KamisadoPiece = KamisadoPiece.ONE.ORANGE;
     const p: KamisadoPiece = KamisadoPiece.ONE.PURPLE;
 
+    const defaultConfig: EmptyRulesConfig = KamisadoRules.get().getDefaultRulesConfig();
+
     beforeEach(fakeAsync(async() => {
         testUtils = await ComponentTestUtils.forGame<KamisadoComponent>('Kamisado');
     }));
@@ -218,7 +220,7 @@ describe('KamisadoComponent', () => {
         const previousState: KamisadoState =
             new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, board);
         const previousMove: KamisadoMove = KamisadoMove.of(new Coord(0, 7), new Coord(0, 6));
-        const state: KamisadoState = KamisadoRules.get().applyLegalMove(previousMove, previousState, {}, undefined);
+        const state: KamisadoState = KamisadoRules.get().applyLegalMove(previousMove, previousState, defaultConfig, undefined);
 
         // When displaying it
         await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
