@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { MartianChessMove } from '@everyboard/games/martian-chess';
 import { MartianChessPiece } from '@everyboard/games/martian-chess';

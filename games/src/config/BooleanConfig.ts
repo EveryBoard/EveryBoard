@@ -4,7 +4,6 @@ import { Localized } from '../utils/LocaleUtils';
 
 import { ConfigLine } from './ConfigLine';
 
-
 export class BooleanConfig extends ConfigLine {
 
     public constructor(defaultValue: boolean, title: Localized) {

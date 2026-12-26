@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { PlayerOrNone } from '@everyboard/games';
 import { LinesOfActionMove } from '@everyboard/games/lines-of-action';

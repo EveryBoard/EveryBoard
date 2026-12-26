@@ -123,4 +123,3 @@ export abstract class Encoder<T> {
 
     public abstract decode(encodedMove: JSONValue): T;
 }
-

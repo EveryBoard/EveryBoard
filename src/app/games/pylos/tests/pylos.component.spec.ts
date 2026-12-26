@@ -332,21 +332,27 @@ describe('PylosComponent', () => {
 
         it('should hide the last move during a move attempt and restore it when cancelling', fakeAsync(async() => {
             // Given a board displaying the previous move
-            const previousMove: PylosMove = PylosMove.ofDrop(new PylosCoord(0, 0, 0), []);
-            await testUtils.setupState(climbableState, { previousMove });
-            testUtils.expectElementToHaveClass('#piece-0-0-0', 'last-move-stroke');
+            const previousBoard: PlayerOrNone[][][] = climbableBoard.map(
+                (level: PlayerOrNone[][]) => level.map((row: PlayerOrNone[]) => [...row]),
+            );
+            previousBoard[0][0][1] = _;
+            const previousState: PylosState = new PylosState(previousBoard, 1);
+            const state: PylosState = new PylosState(climbableBoard, 2);
+            const previousMove: PylosMove = PylosMove.ofDrop(new PylosCoord(1, 0, 0), []);
+            await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
+            testUtils.expectElementToHaveClass('#piece-1-0-0', 'last-move-stroke');
 
             // When starting a move attempt
             await testUtils.expectClickSuccess('#piece-3-3-0');
 
             // Then the previous move marker should be hidden
-            testUtils.expectElementNotToHaveClass('#piece-0-0-0', 'last-move-stroke');
+            testUtils.expectElementNotToHaveClass('#piece-1-0-0', 'last-move-stroke');
 
             // When cancelling the move attempt through the interface
             await testUtils.expectClickFailure('#piece-3-3-0');
 
             // Then the previous move marker should be restored
-            testUtils.expectElementToHaveClass('#piece-0-0-0', 'last-move-stroke');
+            testUtils.expectElementToHaveClass('#piece-1-0-0', 'last-move-stroke');
         }));
 
     });

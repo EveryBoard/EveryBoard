@@ -105,7 +105,6 @@ export class SiamComponent extends RectangularGameComponent<
         this.indicatorArrows = [];
     }
 
-
     @ClickHandler((player: Player) => `#remaining-pieces-${ player.toString() }`)
     public async selectPieceForInsertion(player: Player): Promise<MGPValidation> {
         if (player === this.getCurrentOpponent()) {
