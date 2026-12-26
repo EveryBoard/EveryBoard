@@ -179,13 +179,13 @@ export class DiaballikRules extends Rules<DiaballikMove, DiaballikState, Diaball
 
     public override applyLegalMove(
         _move: DiaballikMove,
-        state: DiaballikState,
+        _state: DiaballikState,
         _config: EmptyRulesConfig,
         stateAfterSubMoves: DiaballikState,
     ): DiaballikState {
         // All submoves have already been applied and are stored in stateAfterSubMoves
         // We only have to update the turn
-        return new DiaballikState(stateAfterSubMoves.board, state.turn + 1);
+        return stateAfterSubMoves.incrementTurn();
     }
 
     public override getGameStatus(node: DiaballikNode): GameStatus {

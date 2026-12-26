@@ -48,7 +48,7 @@ export class TeekoRules extends ConfigurableRules<TeekoMove, TeekoState, TeekoCo
             },
         }]);
 
-    public static readonly TEEKO_HELPER: NInARowHelper<PlayerOrNone> =
+    public static readonly TEEKO_HELPER: NInARowHelper<PlayerOrNone, TeekoState> =
         new NInARowHelper(Utils.identity, 4);
 
     public override getRulesConfigDescription(): RulesConfigDescription<TeekoConfig> {

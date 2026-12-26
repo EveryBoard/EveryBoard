@@ -1,9 +1,14 @@
 import { Coord } from '../../../jscaip/Coord';
-import { Player } from '../../../jscaip/Player';
+import { Player, PlayerOrNone } from '../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
+import { Table } from '../../../jscaip/TableUtils';
 import { PlayerOrNoneGameStateWithTable } from '../../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
-export class ReversiState extends PlayerOrNoneGameStateWithTable {
+export class ReversiState extends PlayerOrNoneGameStateWithTable<ReversiState> {
+
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ReversiState {
+        return new ReversiState(board, turn);
+    }
 
     public getNeighboringPawnLike(searchedValue: Player, center: Coord): Coord[] {
         let coord: Coord;

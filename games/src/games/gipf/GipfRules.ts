@@ -56,12 +56,7 @@ export class GipfRules extends Rules<GipfMove, GipfState, GipfLegalityInformatio
         _config: EmptyRulesConfig,
         computedState: GipfLegalityInformation,
     ): GipfState {
-        return new GipfState(
-            computedState.board,
-            computedState.turn + 1,
-            computedState.sidePieces,
-            computedState.capturedPieces,
-        );
+        return computedState.incrementTurn();
     }
 
     public static applyCaptures(

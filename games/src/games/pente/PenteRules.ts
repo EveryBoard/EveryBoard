@@ -135,7 +135,7 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
     }
 
-    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone> {
+    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone, PenteState> {
         return new NInARowHelper(Utils.identity, config.nInARow);
     }
 

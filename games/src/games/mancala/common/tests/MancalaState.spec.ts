@@ -18,8 +18,7 @@ describe('MancalaState', () => {
         const differentScore: MancalaState =
             new MancalaState(state.board, state.turn, PlayerNumberMap.of(28, 52));
         // and a state with a different turn
-        const differentTurn: MancalaState =
-            new MancalaState(state.board, state.turn + 1, state.scores);
+        const differentTurn: MancalaState = state.incrementTurn();
 
         // When comparing the three to the original one
         // Then it should all be false, as they are different

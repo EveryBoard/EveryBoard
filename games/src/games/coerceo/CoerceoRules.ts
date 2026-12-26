@@ -107,36 +107,17 @@ export class CoerceoRules extends ConfigurableRules<CoerceoMove, CoerceoState, C
         newCaptures.add(currentPlayer, 1);
         const newTiles: PlayerNumberMap = state.tiles.getCopy();
         newTiles.add(currentPlayer, - 2);
-        const afterCapture: CoerceoState = new CoerceoState(
-            newBoard,
-            state.turn,
-            newTiles,
-            newCaptures,
-        );
-        const afterTileRemoval: CoerceoState = afterCapture.removeTilesIfNeeded(captured, false);
-        const resultingState: CoerceoState = new CoerceoState(
-            afterTileRemoval.getCopiedBoard(),
-            afterTileRemoval.turn + 1,
-            afterTileRemoval.tiles,
-            afterTileRemoval.captures,
-        );
-        return resultingState;
+        return new CoerceoState(newBoard, state.turn, newTiles, newCaptures)
+            .removeTilesIfNeeded(captured, false)
+            .incrementTurn();
     }
 
     public applyLegalMovement(move: CoerceoRegularMove, state: CoerceoState): CoerceoState {
-        // Move the piece
-        const afterMovement: CoerceoState = state.applyLegalMovement(move);
-        // removes emptied tiles
-        const afterTilesRemoved: CoerceoState = afterMovement.removeTilesIfNeeded(move.getStart(), true);
-        // removes captured pieces
-        const afterCaptures: CoerceoState = afterTilesRemoved.doMovementCaptures(move);
-        const resultingState: CoerceoState = new CoerceoState(
-            afterCaptures.board,
-            state.turn + 1,
-            afterCaptures.tiles,
-            afterCaptures.captures,
-        );
-        return resultingState;
+        return state
+            .applyLegalMovement(move)
+            .removeTilesIfNeeded(move.getStart(), true)
+            .doMovementCaptures(move)
+            .incrementTurn();
     }
 
     public override isLegal(move: CoerceoMove, state: CoerceoState): MGPValidation {

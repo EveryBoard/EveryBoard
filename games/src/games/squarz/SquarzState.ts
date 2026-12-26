@@ -2,13 +2,12 @@ import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Table } from '../../jscaip/TableUtils';
-import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
-export class SquarzState extends PlayerOrNoneGameStateWithTable {
+export class SquarzState extends PlayerOrNoneGameStateWithTable<SquarzState> {
 
-    public static of(oldState: SquarzState, newBoard: Table<PlayerOrNone>): SquarzState {
-        return new SquarzState(newBoard, oldState.turn);
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): SquarzState {
+        return new SquarzState(board, turn);
     }
 
     public getDominantPlayer(): PlayerOrNone {
@@ -22,15 +21,6 @@ export class SquarzState extends PlayerOrNoneGameStateWithTable {
         } else {
             return PlayerOrNone.ZERO;
         }
-    }
-
-    public setPieceAt(coord: Coord, value: PlayerOrNone): SquarzState {
-        return GameStateWithTable.setPieceAt(
-            this,
-            coord,
-            value,
-            SquarzState.of,
-        );
     }
 
     public getScores(): PlayerNumberMap {

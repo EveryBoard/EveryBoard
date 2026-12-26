@@ -1,11 +1,11 @@
-import { Utils } from '@everyboard/lib';
+import { ArrayUtils, Utils } from '@everyboard/lib';
 
 import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { DiamPiece } from './DiamPiece';
 
-export class DiamState extends GameStateWithTable<DiamPiece> {
+export class DiamState extends GameStateWithTable<DiamPiece, DiamState> {
 
     public static WIDTH: number = 8;
 
@@ -28,6 +28,7 @@ export class DiamState extends GameStateWithTable<DiamPiece> {
         );
         return new DiamState(board, pieces, turn);
     }
+
     public static pieceIndex(piece: DiamPiece): number {
         switch (piece) {
             case DiamPiece.ZERO_FIRST: return 0;
@@ -46,9 +47,19 @@ export class DiamState extends GameStateWithTable<DiamPiece> {
     ) {
         super(board, turn);
     }
+
+    public override withBoardAndTurn(board: Table<DiamPiece>, turn: number): DiamState {
+        return new DiamState(
+            board,
+            [...this.remainingPieces],
+            turn,
+        );
+    }
+
     public getRemainingPiecesOf(piece: DiamPiece): number {
         return this.remainingPieces[DiamState.pieceIndex(piece)];
     }
+
     public getStackHeight(x: number): number {
         let size: number = 0;
         for (let y: number = 0; y < DiamState.HEIGHT; y++) {
@@ -59,4 +70,5 @@ export class DiamState extends GameStateWithTable<DiamPiece> {
         }
         return size;
     }
+
 }
