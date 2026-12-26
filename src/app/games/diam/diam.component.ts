@@ -1,9 +1,9 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@angular/core';
 
-import { DummyHeuristic, PlayerOrNone } from '@everyboard/games';
+import { DummyHeuristic } from '@everyboard/games';
 import { Coord } from '@everyboard/games';
-import { Player } from '@everyboard/games';
+import { Player, PlayerMap } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
 import { Vector } from '@everyboard/games';
 import { DiamFailure } from '@everyboard/games/diam';
@@ -12,7 +12,7 @@ import { DiamMoveGenerator } from '@everyboard/games/diam';
 import { DiamPiece } from '@everyboard/games/diam';
 import { DiamRules } from '@everyboard/games/diam';
 import { DiamState } from '@everyboard/games/diam';
-import { ArrayUtils, MGPMap, MGPOptional, MGPValidation } from '@everyboard/lib';
+import { ArrayUtils, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
@@ -101,11 +101,8 @@ export class DiamComponent extends GameComponent<DiamRules, DiamMove, DiamState>
 
     protected readonly boardInfo: WritableSignal<ReadonlyArray<SpaceInfo>> = signal([]);
 
-    protected readonly remainingPieces: WritableSignal<MGPMap<PlayerOrNone, ReadonlyArray<PieceInfo>>> = signal(
-        new MGPMap([
-            { key: Player.ZERO, value: [] },
-            { key: Player.ONE, value: [] },
-        ]),
+    protected readonly remainingPieces: WritableSignal<PlayerMap<ReadonlyArray<PieceInfo>>> = signal(
+        PlayerMap.ofValues([], []),
     );
 
     public constructor() {
@@ -317,30 +314,29 @@ export class DiamComponent extends GameComponent<DiamRules, DiamMove, DiamState>
 
     private updateRemainingPiecesInfo(): void {
         const currentPlayer: Player = this.getCurrentPlayer();
-        const remainingPieces: MGPMap<PlayerOrNone, ReadonlyArray<PieceInfo>> = new MGPMap([
-            { key: Player.ZERO, value: [] },
-            { key: Player.ONE, value: [] },
-        ]);
+        const remainingPieces: PlayerMap<ReadonlyArray<PieceInfo>> = PlayerMap.ofValues([], []);
         const isPlayerTurn: boolean = this.isPlayerTurn();
         for (const piece of DiamPiece.PLAYER_PIECES) {
+            Utils.assert(piece.owner.isPlayer(), 'DiamPiece.PLAYER_PIECES cannot contain an empty piece');
+            const owner: Player = piece.owner;
             const remaining: number = this.state().getRemainingPiecesOf(piece);
             for (let y: number = 0; y < remaining; y++) {
                 const foregroundClasses: string[] = [];
                 if (this.isTopPieceOfReserveAndSelected(y, remaining, piece)) {
                     foregroundClasses.push('selected-stroke');
                 }
-                if (isPlayerTurn && y === remaining-1 && piece.owner === currentPlayer) {
+                if (isPlayerTurn && y === remaining-1 && owner === currentPlayer) {
                     // Only let the top piece be clickable
                     foregroundClasses.push('clickable-stroke-hover');
                 }
                 const pieceInfos: PieceInfo[] = ArrayUtils.copy(
-                    remainingPieces.get(piece.owner).get(),
+                    remainingPieces.get(owner),
                 );
                 const backgroundClasses: string[] = [];
                 if (piece.otherPieceType) {
-                    backgroundClasses.push('player' + (piece.owner.getValue()) + '-alternate-fill');
+                    backgroundClasses.push('player' + owner.getValue() + '-alternate-fill');
                 } else {
-                    backgroundClasses.push('player' + (piece.owner.getValue()) + '-fill');
+                    backgroundClasses.push('player' + owner.getValue() + '-fill');
                 }
                 pieceInfos.push({
                     backgroundClasses,
@@ -349,7 +345,7 @@ export class DiamComponent extends GameComponent<DiamRules, DiamMove, DiamState>
                     drawPosition: this.getDrawPositionRemainingPiece(piece, y),
                     actualPiece: piece,
                 });
-                remainingPieces.put(piece.owner, pieceInfos);
+                remainingPieces.put(owner, pieceInfos);
             }
         }
         remainingPieces.makeImmutable();
