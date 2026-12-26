@@ -49,15 +49,20 @@
         </div>
 
         @if (gameInfoDetails.isPresent()) {
-            <div id="gameInfoModal"
-                 class="modal is-active">
+            <dialog #gameInfoModal
+                    id="gameInfoModal"
+                    class="modal is-active m-0 p-0 has-text-inherit"
+                    aria-labelledby="gameInfoTitle"
+                    (cancel)="cancelInfo($event)">
                 <div id="modalBackground"
                      class="modal-background"
                      (click)="closeInfo()"></div>
                 <div class="modal-card">
                     <header class="modal-card-head is-primary">
-                        <p class="modal-card-title">{{ gameInfoDetails.get().name }}</p>
+                        <p id="gameInfoTitle"
+                           class="modal-card-title">{{ gameInfoDetails.get().name }}</p>
                         <button id="closeInfo"
+                                type="button"
                                 class="delete"
                                 aria-label="close"
                                 (click)="closeInfo()"></button>
@@ -75,33 +80,36 @@
                         </div>
                         <div class="columns">
                             <div class="column is-one-third">
-                                <a id="play-online"
-                                   class="button is-fullwidth"
-                                   (click)="createGame(gameInfoDetails.get().urlName)">
+                                <button id="play-online"
+                                        type="button"
+                                        class="button is-fullwidth"
+                                        (click)="createGame(gameInfoDetails.get().urlName)">
                                     <fa-icon [icon]="iconOnlineGame"></fa-icon>&nbsp;
                                     <span i18n>Play online</span>
-                                </a>
+                                </button>
                             </div>
                             <div class="column is-one-third">
-                                <a id="play-offline"
-                                   class="button is-fullwidth"
-                                   (click)="createLocalGame(gameInfoDetails.get().urlName)">
+                                <button id="play-offline"
+                                        type="button"
+                                        class="button is-fullwidth"
+                                        (click)="createLocalGame(gameInfoDetails.get().urlName)">
                                     <fa-icon [icon]="iconLocalGame"></fa-icon>&nbsp;
                                     <span i18n>Play offline</span>
-                                </a>
+                                </button>
                             </div>
                             <div class="column is-one-third">
-                                <a id="play-tutorial"
-                                   class="button is-fullwidth"
-                                   (click)="createTutorial(gameInfoDetails.get().urlName)">
+                                <button id="play-tutorial"
+                                        type="button"
+                                        class="button is-fullwidth"
+                                        (click)="createTutorial(gameInfoDetails.get().urlName)">
                                     <fa-icon [icon]="iconTutorial"></fa-icon>&nbsp;
                                     <span i18n>Learn the rules</span>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </section>
                 </div>
-            </div>
+            </dialog>
         }
 
         <app-pick-game id="foo"

@@ -288,6 +288,23 @@ def launch_scenarios(only_scenarios=None):
     driver2.close()
 
 @scenario('simple')
+def can_pick_game_with_keyboard(user):
+    # Given the welcome page filtered to Four in a Row
+    search = user.wait_for('#search-term')
+    search.send_keys('P4')
+
+    # When moving from the search field to the first result and activating it
+    ActionChains(user.driver).send_keys(Keys.TAB, Keys.ENTER).perform()
+
+    # Then the welcome dialog opens for the selected game
+    title = user.wait_for('#gameInfoModal[open] #gameInfoTitle')
+    assert title.text == 'Four in a Row'
+
+    ActionChains(user.driver).send_keys(Keys.ESCAPE).perform()
+    WebDriverWait(user.driver, MAX_WAIT).until(
+        EC.invisibility_of_element_located((By.CSS_SELECTOR, '#gameInfoModal')))
+
+@scenario('simple')
 def can_play_tutorial(user):
     '''
     Role: I am a visitor

@@ -20,7 +20,7 @@ describe('PickGameComponent', () => {
     it('should emit an event when a game has been selected', fakeAsync(async() => {
         spyOn(testUtils.getComponent().pickGame, 'emit').and.returnValue();
 
-        await testUtils.clickElement('#image-P4');
+        await testUtils.clickElement('button:has(#image-P4)');
 
         expect(testUtils.getComponent().pickGame.emit)
             .toHaveBeenCalledWith('P4');
