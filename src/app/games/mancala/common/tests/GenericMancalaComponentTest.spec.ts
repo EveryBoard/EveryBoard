@@ -245,7 +245,7 @@ export type MancalaTestEntries<C extends MancalaComponent<R>, R extends MancalaR
     capture: MancalaActionAndResult;
     fillThenCapture: MancalaActionAndResult;
     receivedMultiDistributionAnimation?: ReceivedMultiDistributionAnimationTestEntry;
-}
+};
 export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends MancalaRules>(
     entries: MancalaTestEntries<C, R>,
 ): void {
@@ -456,7 +456,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
             expect(hash.split('-')).toEqual([
                 '0',
                 '[[4,4,4,4,4,4],[4,4,4,4,4,4]]',
-                '{"map":{"map":[{"key":{"value":0},"value":0},{"key":{"value":1},"value":0}],"isImmutable":false}}',
+                '{"map":{"map":[{"key":{"value":0},"value":0},{"key":{"value":1},"value":0}],"isImmutable":true}}',
             ]);
         }));
 

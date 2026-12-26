@@ -27,7 +27,7 @@ export type SiamIndicatorArrow = {
     target: Coord;
     direction: Orthogonal;
     move: SiamMove;
-}
+};
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

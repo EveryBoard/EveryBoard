@@ -26,7 +26,7 @@ import { OnlineGameWrapperComponent } from './online-game-wrapper.component';
 export type PreparationResult<T extends AbstractGameComponent> = {
     testUtils: ComponentTestUtils<T, MinimalUser>;
     role: PlayerOrNone;
-}
+};
 
 export type PreparationOptions = {
     shorterGlobalClock: boolean;
@@ -34,7 +34,7 @@ export type PreparationOptions = {
     runClocks: boolean;
     config: MGPOptional<RulesConfig>;
     game?: Game;
-}
+};
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export namespace PreparationOptions {

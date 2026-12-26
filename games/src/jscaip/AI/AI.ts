@@ -25,21 +25,21 @@ export abstract class MoveGenerator<M extends Move, S extends GameState, C exten
  */
 export type AIOptions = {
     readonly name: string;
-}
+};
 
 /**
  * These are options for AIs that have a depth limit, such as minimax.
  */
 export type AIDepthLimitOptions = AIOptions & {
     readonly maxDepth: number;
-}
+};
 
 /**
  * These are options for AI that can be time-constrained, such as MCTS.
  */
 export type AITimeLimitOptions = AIOptions & {
     readonly maxSeconds: number;
-}
+};
 
 export class AIStats {
     public static aiTime: Map<string, number> = new Map();

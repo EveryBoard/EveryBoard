@@ -16,6 +16,8 @@ const googleRules = { ...google.rules };
 // disabled valid-jsdoc and configured require-jsdoc not to require anything.
 delete googleRules['require-jsdoc'];
 delete googleRules['valid-jsdoc'];
+// Use the TypeScript-aware semicolon rule in place of Google's core rule.
+delete googleRules['semi'];
 
 module.exports = [{
     ignores: [
@@ -107,6 +109,7 @@ module.exports = [{
             maxBOF: 0,
             maxEOF: 0,
         }],
+        '@stylistic/ts/semi': ['error', 'always'],
         '@stylistic/ts/member-delimiter-style': [
             'error',
             {

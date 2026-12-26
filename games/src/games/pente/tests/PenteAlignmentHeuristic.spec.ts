@@ -2,7 +2,7 @@
 import { GameNode } from '../../../jscaip/AI/GameNode';
 import { HeuristicUtils } from '../../../jscaip/AI/tests/HeuristicUtils.spec';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { PenteAlignmentHeuristic } from '../PenteAlignmentHeuristic';
 import { PenteConfig } from '../PenteConfig';
 import { PenteRules } from '../PenteRules';
