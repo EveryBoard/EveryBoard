@@ -1,5 +1,5 @@
-export type Localized = () => string
-export type Locale = 'en' | 'fr'
+export type Localized = () => string;
+export type Locale = 'en' | 'fr';
 
 export class LocaleUtils {
     public static getNavigatorLanguage(): string | null {

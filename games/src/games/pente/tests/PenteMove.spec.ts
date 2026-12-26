@@ -41,7 +41,7 @@ describe('PenteMove', () => {
     describe('encoder', () => {
 
         it('should be bijective', () => {
-            EncoderTestUtils.expectToBeBijective(PenteMove.encoder, PenteMove.of(new Coord(2, 3)));
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(PenteMove.encoder, PenteMove.of(new Coord(2, 3)));
         });
 
     });

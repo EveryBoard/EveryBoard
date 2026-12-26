@@ -482,7 +482,9 @@ export class PylosComponent extends GameComponent<PylosRules, PylosMove, PylosSt
             PylosRules.PIECES_PER_PLAYER - repartition.get(Player.ZERO),
             PylosRules.PIECES_PER_PLAYER - repartition.get(Player.ONE),
         ));
-        this.scores = MGPOptional.of(this.remainingPieces());
+        this.scores.set(
+            MGPOptional.of(this.remainingPieces()),
+        );
     }
 
     protected override getScoreName(): ScoreName {

@@ -1,6 +1,6 @@
 import { MGPFallible } from './MGPFallible';
 
-export type MGPValidation = MGPFallible<void>
+export type MGPValidation = MGPFallible<void>;
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export namespace MGPValidation {

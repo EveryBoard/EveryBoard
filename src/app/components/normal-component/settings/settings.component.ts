@@ -8,7 +8,7 @@ import { ArrayUtils, MGPOptional } from '@everyboard/lib';
 import { Theme, ThemeService } from '../../../services/ThemeService';
 import { Language, UserSettingsService } from '../../../services/UserSettingsService';
 
-type SettingOption<T> = { value: T; name: string }
+type SettingOption<T> = { value: T; name: string };
 
 @Component({
     selector: 'app-settings',

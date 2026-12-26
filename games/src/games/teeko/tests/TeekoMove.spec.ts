@@ -99,7 +99,7 @@ describe('TeekoMove', () => {
                 TeekoTranslationMove.from(new Coord(1, 2), new Coord(3, 4)).get(),
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(TeekoMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(TeekoMove.encoder, move);
             }
         });
 

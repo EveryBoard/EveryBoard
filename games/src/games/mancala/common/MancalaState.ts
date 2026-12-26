@@ -1,6 +1,6 @@
 import { Coord } from '../../../jscaip/Coord';
 import { Player } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { Table, TableUtils } from '../../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../../jscaip/state/GameStateWithTable';
 
@@ -20,6 +20,7 @@ export class MancalaState extends GameStateWithTable<number> {
         public readonly scores: PlayerNumberMap,
     ) {
         super(b, turn);
+        this.scores.makeImmutable();
     }
 
     public setPieceAt(coord: Coord, value: number): MancalaState {

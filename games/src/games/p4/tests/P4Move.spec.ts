@@ -39,7 +39,7 @@ describe('P4Move', () => {
 
     it('should have a bijective encoder', () => {
         const move: P4Move = P4Move.of(3);
-        EncoderTestUtils.expectToBeBijective(P4Move.encoder, move);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(P4Move.encoder, move);
     });
 
     describe('toString', () => {

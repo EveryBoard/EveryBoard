@@ -14,7 +14,7 @@ describe('PylosCoord', () => {
             MGPOptional.of(new PylosCoord(0, 0, 0)),
         ];
         for (const value of values) {
-            EncoderTestUtils.expectToBeBijective(PylosCoord.optionalEncoder, value);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(PylosCoord.optionalEncoder, value);
         }
     });
 
