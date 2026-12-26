@@ -16,20 +16,7 @@ import { PickGameComponent } from '../pick-game/pick-game.component';
 @Component({
     selector: 'app-welcome',
     templateUrl: './welcome.component.html',
-    styles: [`
-        dialog {
-            width: auto;
-            max-width: none;
-            height: auto;
-            max-height: none;
-            border: 0;
-            background: transparent;
-        }
-
-        dialog::backdrop {
-            background: transparent;
-        }
-    `],
+    styleUrls: ['./welcome.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, PickGameComponent],
 })
