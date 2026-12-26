@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { MGPValidation } from '@everyboard/lib';
 
 import { CurrentGameService } from '../../../services/CurrentGameService';
+import { Theme, ThemeService } from '../../../services/ThemeService';
 import { expectValidRouting, expectValidRoutingLink, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { LocalGameConfigurationComponent } from '../../wrapper-components/local-game-configuration/local-game-configuration.component';
 import { TutorialGameWrapperComponent } from '../../wrapper-components/tutorial-game-wrapper/tutorial-game-wrapper.component';
@@ -28,6 +29,21 @@ describe('WelcomeComponent', () => {
         expect(testUtils.getComponent()).toBeTruthy();
     });
 
+    it('should update the selected game image when the theme changes', async() => {
+        // Given a welcome page showing details for a game
+        const themeService: ThemeService = TestBed.inject(ThemeService);
+        const newTheme: Theme = themeService.theme() === 'dark' ? 'light' : 'dark';
+        await testUtils.clickElement('#image-Awale');
+
+        // When the active theme changes
+        themeService.loadTheme(newTheme);
+        testUtils.detectChanges();
+
+        // Then the selected game image uses the new theme
+        const image: HTMLImageElement = testUtils.findElement('#gameInfoImage').nativeElement;
+        expect(image.getAttribute('src')).toBe(`assets/images/${newTheme}/Awale.png`);
+    });
+
     it('should redirect to lobby when clicking on the corresponding button', fakeAsync(async() => {
         const button: DebugElement = testUtils.findElement('#seeGameList');
         await expectValidRoutingLink(button, '/lobby', LobbyComponent);
@@ -47,7 +63,7 @@ describe('WelcomeComponent', () => {
             // Given that the page is loaded
 
             // When picking a game (from PickGameComponent)
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
 
             // Then the modal dialog is shown
             testUtils.expectElementToExist('#gameInfoModal');
@@ -55,7 +71,7 @@ describe('WelcomeComponent', () => {
 
         it('should close the modal dialog when clicking anywhere on its background', fakeAsync(async() => {
             // Given that the modal dialog is shown for a game
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
 
             // When clicking on its background
             await testUtils.clickElement('#modalBackground');
@@ -65,7 +81,7 @@ describe('WelcomeComponent', () => {
         }));
         it('should close the modal dialog when clicking anywhere on its close button', fakeAsync(async() => {
             // Given that the modal dialog is shown for a game
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
 
             // When clicking on its close button
             await testUtils.clickElement('#closeInfo');
@@ -83,7 +99,7 @@ describe('WelcomeComponent', () => {
             spyOn(router, 'navigate').and.resolveTo(true);
 
             // When clicking on the button to start a specific game
-            testUtils.getComponent().pickGame('Awale'); // first pick the game
+            await testUtils.clickElement('#image-Awale'); // first pick the game
             await testUtils.clickElement('#play-online'); // then on the button
             testUtils.detectChanges();
 
@@ -102,7 +118,7 @@ describe('WelcomeComponent', () => {
 
             // When clicking on the online-button of one game
             // Then the component should not have changed page and should toast the reason
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
             await testUtils.expectToDisplayCriticalMessage(error, async() => {
                 await testUtils.clickElement('#play-online');
             });
@@ -115,7 +131,7 @@ describe('WelcomeComponent', () => {
             spyOn(router, 'navigate').and.resolveTo(true);
 
             // When picking a game and clicking on the "play offline" button
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
             await testUtils.clickElement('#play-offline');
             testUtils.detectChanges();
 
@@ -129,7 +145,7 @@ describe('WelcomeComponent', () => {
             spyOn(router, 'navigate').and.resolveTo(true);
 
             // When picking a game and clicking on the "learn the rules" button
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
             await testUtils.clickElement('#play-tutorial');
 
             await expectValidRouting(router, ['/tutorial', 'Awale'], TutorialGameWrapperComponent);
@@ -146,7 +162,7 @@ describe('WelcomeComponent', () => {
 
             // When clicking on the online-button of one game
             // Then the component should not have changed page and should toast the reason
-            testUtils.getComponent().pickGame('Awale');
+            await testUtils.clickElement('#image-Awale');
             await testUtils.expectToDisplayCriticalMessage(error, async() => {
                 await testUtils.clickElement('#createOnlineGame');
             });
