@@ -35,12 +35,12 @@ describe('SixHeuristic', () => {
                 [O, _, O, O, X, X],
             ];
             const state: SixState = SixState.ofRepresentation(board, 9);
-            const move: SixMove = SixMove.ofDrop(new Coord(2, 3));
+            const move: SixMove = SixMove.ofDrop(new Coord(5, 3));
             const previousBoard: Table<PlayerOrNone> = [
                 [_, _, X, _, _, X],
                 [_, _, O, _, O, _],
                 [_, _, O, O, _, _],
-                [_, _, _, _, _, O],
+                [_, _, O, _, _, _],
                 [_, O, O, _, O, X],
                 [O, _, O, O, X, X],
             ];
@@ -151,14 +151,14 @@ describe('SixHeuristic', () => {
             const weakerPreviousState: SixState = SixState.ofRepresentation([
                 [_, _, _],
                 [X, _, _],
-                [X, _, O],
                 [X, _, _],
+                [X, O, _],
             ], 6);
             const strongerPreviousState: SixState = SixState.ofRepresentation([
                 [_, _, _],
-                [X, _, X],
-                [X, _, O],
                 [X, _, _],
+                [X, _, O],
+                [X, O, _],
             ], 6);
             HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
