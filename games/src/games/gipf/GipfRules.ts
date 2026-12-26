@@ -18,7 +18,7 @@ import { GipfFailure } from './GipfFailure';
 import { GipfMove, GipfPlacement } from './GipfMove';
 import { GipfState } from './GipfState';
 
-export type GipfLegalityInformation = GipfState
+export type GipfLegalityInformation = GipfState;
 
 export class GipfNode extends GameNode<GipfMove, GipfState> {}
 

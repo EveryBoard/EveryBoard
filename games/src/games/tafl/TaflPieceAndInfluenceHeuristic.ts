@@ -21,7 +21,7 @@ export type PointValue = {
     maxInfluence: number;
     scoreByThreatenedPiece: number;
     scoreBySafePiece: number;
-}
+};
 
 export class TaflPieceAndInfluenceHeuristic<M extends TaflMove> extends TaflPieceHeuristic<M> {
 

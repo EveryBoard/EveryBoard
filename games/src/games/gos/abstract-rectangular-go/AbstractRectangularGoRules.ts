@@ -13,7 +13,7 @@ import { GoState } from '../GoState';
 type ZoomConfig = {
     zoom: number;
     showZooms: boolean;
-}
+};
 
 export type RectangularGoConfig =
     AbstractGoConfig &

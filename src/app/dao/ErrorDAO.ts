@@ -21,7 +21,7 @@ export type MGPError = {
     lastEncounter: FirestoreTime;
     // Number of times the error occured
     occurences: number;
-}
+};
 export type ErrorDocument = FirestoreDocument<MGPError>;
 
 @Injectable({
