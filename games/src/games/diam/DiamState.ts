@@ -1,4 +1,4 @@
-import { ArrayUtils, Utils } from '@everyboard/lib';
+import { Utils } from '@everyboard/lib';
 
 import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
