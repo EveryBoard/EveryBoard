@@ -7,24 +7,26 @@ import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
-export abstract class HexagonalGameState<P extends NonNullable<Comparable>, SELF extends GameStateWithTable<P, SELF>>
-    extends GameStateWithTable<P, SELF> {
+export abstract class HexagonalGameState<
+    Piece extends NonNullable<Comparable>,
+    Self extends GameStateWithTable<Piece, Self>
+> extends GameStateWithTable<Piece, Self> {
 
     public constructor(
         turn: number,
-        board: Table<P>,
+        board: Table<Piece>,
         public readonly width: number,
         public readonly height: number,
         public readonly excludedSpaces: ReadonlyArray<number>,
-        public readonly empty: P,
+        public readonly empty: Piece,
     ) {
         super(board, turn);
         Utils.assert(this.excludedSpaces.length < (this.height / 2) + 1, 'Invalid excluded spaces specification for HexagonalGameState.');
     }
 
-    public abstract setAtUnsafe(coord: Coord, v: P): this;
+    public abstract setAtUnsafe(coord: Coord, v: Piece): this;
 
-    public setAt(coord: Coord, v: P): this {
+    public setAt(coord: Coord, v: Piece): this {
         if (this.isOnBoard(coord)) {
             return this.setAtUnsafe(coord, v);
         } else {
@@ -32,7 +34,7 @@ export abstract class HexagonalGameState<P extends NonNullable<Comparable>, SELF
         }
     }
 
-    public equalsT(other: HexagonalGameState<P, SELF>, equal: (a: P, b: P) => boolean): boolean {
+    public equalsT(other: HexagonalGameState<Piece, Self>, equal: (a: Piece, b: Piece) => boolean): boolean {
         if (this === other) {
             return true;
         }
@@ -53,7 +55,7 @@ export abstract class HexagonalGameState<P extends NonNullable<Comparable>, SELF
                 return false;
             }
         }
-        return this.findMatchingCoord((coord: Coord, content: P) => {
+        return this.findMatchingCoord((coord: Coord, content: Piece) => {
             return equal(content, other.getPieceAt(coord)) === false;
         }).isAbsent();
     }
