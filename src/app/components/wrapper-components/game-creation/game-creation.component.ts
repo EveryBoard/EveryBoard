@@ -168,7 +168,7 @@ export class GameCreationComponent extends BaseWrapperComponent implements OnIni
             case 'unknown-game':
             case 'game-does-not-exist':
                 const message: string = GameCreationComponentMessages.GAME_DOES_NOT_EXIST_OR_UNKNOWN();
-                await this.router.navigate(['/notFound', message], { skipLocationChange: true } );
+                await this.router.navigate(['/notFound', message], { skipLocationChange: true });
                 break;
             default:
                 this.messageDisplayer.criticalMessage($localize`Unexpected error from backend: ${error}`);

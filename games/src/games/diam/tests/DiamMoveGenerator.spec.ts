@@ -48,7 +48,7 @@ describe('DiamMoveGenerator', () => {
             [__, __, __, __, __, __, __, A2],
             [__, __, __, __, __, __, __, B2],
         ], 4);
-        const node: DiamNode = new DiamNode( state);
+        const node: DiamNode = new DiamNode(state);
 
         // Then there are 14 + 4 move
         expect(moveGenerator.getListMoves(node, defaultConfig).length).toBe(18);
