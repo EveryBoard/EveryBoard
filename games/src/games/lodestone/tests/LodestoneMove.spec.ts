@@ -42,7 +42,7 @@ describe('LodestoneMove', () => {
 
     it('should have a bijective encoder', () => {
         const move: LodestoneMove = new LodestoneMove(new Coord(0, 0), 'push', 'diagonal', { top: 1, bottom: 0, left: 0, right: 0 });
-        EncoderTestUtils.expectToBeBijective(LodestoneMove.encoder, move);
+        EncoderTestUtils.expectToHaveInverseEncodeAndDecode(LodestoneMove.encoder, move);
     });
 
 });

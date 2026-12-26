@@ -10,7 +10,7 @@ import { HexaDirection } from '../../jscaip/HexaDirection';
 import { HexaLine } from '../../jscaip/HexaLine';
 import { FlatHexaOrientation } from '../../jscaip/HexaOrientation';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Rules } from '../../jscaip/Rules';
 import { Table } from '../../jscaip/TableUtils';
 
@@ -18,7 +18,7 @@ import { GipfFailure } from './GipfFailure';
 import { GipfMove, GipfPlacement } from './GipfMove';
 import { GipfState } from './GipfState';
 
-export type GipfLegalityInformation = GipfState
+export type GipfLegalityInformation = GipfState;
 
 export class GipfNode extends GameNode<GipfMove, GipfState> {}
 

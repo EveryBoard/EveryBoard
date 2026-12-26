@@ -28,7 +28,7 @@ export class MoveTestUtils {
         const node: GameNode<M, S> = rules.getInitialNode(config);
         const moves: M[] = generator.getListMoves(node, config);
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, move);
         }
     }
 }

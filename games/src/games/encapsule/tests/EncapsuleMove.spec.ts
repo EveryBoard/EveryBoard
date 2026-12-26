@@ -32,7 +32,7 @@ describe('EncapsuleMove', () => {
 
         it('should be bijective for moves', () => {
             const move: EncapsuleMove = EncapsuleMove.ofMove(new Coord(1, 1), new Coord(2, 2));
-            EncoderTestUtils.expectToBeBijective(EncapsuleMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(EncapsuleMove.encoder, move);
         });
 
     });

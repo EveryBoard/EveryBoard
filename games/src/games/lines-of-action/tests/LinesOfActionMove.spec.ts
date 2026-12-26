@@ -52,7 +52,7 @@ describe('LinesOfActionMove', () => {
             someMove,
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(LinesOfActionMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(LinesOfActionMove.encoder, move);
         }
     });
 

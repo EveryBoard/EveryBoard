@@ -56,7 +56,7 @@ describe('HiveMove', () => {
             HiveMove.PASS,
         ];
         for (const sampleMove of moves) {
-            EncoderTestUtils.expectToBeBijective(HiveMove.encoder, sampleMove);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(HiveMove.encoder, sampleMove);
         }
     });
 
@@ -69,7 +69,7 @@ describe('HiveMove', () => {
             HiveMove.drop(new HivePiece(Player.ZERO, 'SoldierAnt'), new Coord(0, 0)),
         ];
         for (const sampleDrop of drops) {
-            EncoderTestUtils.expectToBeBijective(HiveMove.encoder, sampleDrop);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(HiveMove.encoder, sampleDrop);
         }
     });
 
