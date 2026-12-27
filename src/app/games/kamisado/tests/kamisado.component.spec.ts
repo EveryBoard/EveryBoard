@@ -1,7 +1,7 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord } from '@everyboard/games';
+import { Coord, EmptyRulesConfig } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
 import { Table } from '@everyboard/games';
 import { KamisadoColor } from '@everyboard/games/kamisado';
@@ -220,7 +220,8 @@ describe('KamisadoComponent', () => {
         const previousState: KamisadoState =
             new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, board);
         const previousMove: KamisadoMove = KamisadoMove.of(new Coord(0, 7), new Coord(0, 6));
-        const state: KamisadoState = KamisadoRules.get().applyLegalMove(previousMove, previousState, defaultConfig, undefined);
+        const state: KamisadoState =
+            KamisadoRules.get().applyLegalMove(previousMove, previousState, defaultConfig, undefined);
 
         // When displaying it
         await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);

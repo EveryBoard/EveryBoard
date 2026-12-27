@@ -15,7 +15,7 @@ export class GameNodeStats {
 type NodeAndMove<M extends Move, S extends GameState> = {
     readonly parent: GameNode<M, S>;
     readonly move: M;
-}
+};
 
 /**
  * A node of the game tree.
