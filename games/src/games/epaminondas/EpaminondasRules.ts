@@ -141,7 +141,7 @@ export class EpaminondasRules extends ConfigurableRules<
     }
 
     private static getCaptureValidity(
-        oldState: EpaminondasState, // TODO: oldState needed ?
+        oldState: EpaminondasState,
         newState: EpaminondasState,
         move: EpaminondasMove,
         opponent: Player,
