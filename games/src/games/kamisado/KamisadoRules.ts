@@ -185,6 +185,7 @@ export class KamisadoRules extends Rules<KamisadoMove, KamisadoState> {
         _config: EmptyRulesConfig,
         _info: void,
     ): KamisadoState {
+        let resultingState: KamisadoState;
         if (KamisadoMove.isPiece(move)) {
             const start: Coord = move.getStart();
             const end: Coord = move.getEnd();
@@ -198,16 +199,14 @@ export class KamisadoRules extends Rules<KamisadoMove, KamisadoState> {
             const nextCoord: MGPOptional<Coord> = this.nextCoordToPlay(state, newColorToPlay);
 
             // Construct the next state
-            const resultingState: KamisadoState =
-                new KamisadoState(state.turn + 1, newColorToPlay, nextCoord, false, newBoard);
-
-            return resultingState;
+            resultingState = state
+                .withInfos(newColorToPlay, nextCoord, false)
+                .withBoard(newBoard);
         } else {
             const nextCoord: MGPOptional<Coord> = this.nextCoordToPlay(state, state.colorToPlay);
-            const resultingState: KamisadoState =
-                new KamisadoState(state.turn + 1, state.colorToPlay, nextCoord, true, state.board);
-            return resultingState;
+            resultingState = state.withInfos(state.colorToPlay, nextCoord, true);
         }
+        return resultingState.incrementTurn();
     }
 
     public override isLegal(move: KamisadoMove, state: KamisadoState): MGPValidation {

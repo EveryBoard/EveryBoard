@@ -11,13 +11,19 @@ const _: PlayerOrNone = PlayerOrNone.NONE;
 const O: PlayerOrNone = PlayerOrNone.ZERO;
 const X: PlayerOrNone = PlayerOrNone.ONE;
 
-class AbstractState extends PlayerOrNoneGameStateWithTable {}
+class AbstractState extends PlayerOrNoneGameStateWithTable<AbstractState> {
+
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): AbstractState {
+        return new AbstractState(board, turn);
+    }
+
+}
 
 describe('N In A Row Helper', () => {
 
     it('should count exactly one victory', () => {
         // Given a helper
-        const helper: NInARowHelper<PlayerOrNone> = new NInARowHelper(Utils.identity, 4);
+        const helper: NInARowHelper<PlayerOrNone, AbstractState> = new NInARowHelper(Utils.identity, 4);
 
         // When asking it the board value of a board with a victory
         const board: Table<PlayerOrNone> = [

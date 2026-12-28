@@ -7,7 +7,7 @@ import { HexaLine } from '../../HexaLine';
 import { Table, TableUtils } from '../../TableUtils';
 import { HexagonalGameState } from '../HexagonalGameState';
 
-export class TestingHexagonalState extends HexagonalGameState<number> {
+export class TestingHexagonalState extends HexagonalGameState<number, TestingHexagonalState> {
 
     public static readonly UNREACHABLE: number = -1;
 
@@ -57,17 +57,8 @@ export class TestingHexagonalState extends HexagonalGameState<number> {
         }
     }
 
-    public override setAtUnsafe(coord: Coord, value: number): this {
-        const newBoard: number[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new TestingHexagonalState(
-            this.turn,
-            newBoard,
-            this.width,
-            this.height,
-            this.excludedSpaces,
-            this.empty,
-        ) as this;
+    protected override withBoardAndTurn(board: Table<number>, turn: number): TestingHexagonalState {
+        return new TestingHexagonalState(turn, board, this.width, this.height, this.excludedSpaces, this.empty);
     }
 
     public override isOnBoard(coord: Coord): boolean {

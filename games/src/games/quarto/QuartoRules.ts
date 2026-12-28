@@ -370,10 +370,10 @@ export class QuartoRules extends ConfigurableRules<QuartoMove, QuartoState, Quar
         _config: QuartoConfig,
         _info: void,
     ): QuartoState {
-        const newBoard: QuartoPiece[][] = state.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x] = state.pieceInHand;
-        const resultingState: QuartoState = new QuartoState(newBoard, state.turn + 1, move.piece);
-        return resultingState;
+        return state
+            .withPieceAt(move.coord, state.pieceInHand)
+            .withPieceInHand(move.piece)
+            .incrementTurn();
     }
 
     public updateBoardStatus(pattern: VictoryPattern, state: QuartoState, boardStatus: BoardStatus): BoardStatusUpdate {

@@ -5,7 +5,7 @@ import { Coord } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
 import { Table } from '@everyboard/games';
-import { FourStatePieceGameStateWithTable } from '@everyboard/games';
+import { HexodiaState } from '@everyboard/games/hexodia';
 import { HexodiaMove } from '@everyboard/games/hexodia';
 import { HexodiaConfig, HexodiaRules } from '@everyboard/games/hexodia';
 
@@ -82,7 +82,7 @@ describe('HexodiaComponent', () => {
 
         it('should cancel move when clicking on occupied piece from previous turns', fakeAsync(async() => {
             // Given a component with pieces on it, from previous turns
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -112,7 +112,7 @@ describe('HexodiaComponent', () => {
 
         it('should drop the first of two pieces when clicking empty coord', fakeAsync(async() => {
             // Given a component with one move already done
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -144,7 +144,7 @@ describe('HexodiaComponent', () => {
 
         it('should hide last move when doing first click', fakeAsync(async() => {
             // Given a board with a last move
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -166,8 +166,8 @@ describe('HexodiaComponent', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 2);
             const previousMove: HexodiaMove = HexodiaMove.of([new Coord(10, 9), new Coord(11, 9)]);
-            const previousState: FourStatePieceGameStateWithTable =
-                new FourStatePieceGameStateWithTable(boardAfterFirstMove, 1);
+            const previousState: HexodiaState =
+                new HexodiaState(boardAfterFirstMove, 1);
             await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
 
             // When doing a first click
@@ -183,7 +183,7 @@ describe('HexodiaComponent', () => {
 
         it('should deselect piece when clicking a second time on it', fakeAsync(async() => {
             // Given a component where you already dropped your first piece
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -216,7 +216,7 @@ describe('HexodiaComponent', () => {
 
         it('should do move when clicking on a second empty square', fakeAsync(async() => {
             // Given a component where you already dropped your first piece
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -249,7 +249,7 @@ describe('HexodiaComponent', () => {
 
         it('should show last move again when cancelling move', fakeAsync(async() => {
             // Given a component with one move already done, and a first click done
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -286,7 +286,7 @@ describe('HexodiaComponent', () => {
 
         it('should show highlight when victory occur', fakeAsync(async() => {
             // Given a board where current player is about to win
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -325,7 +325,7 @@ describe('HexodiaComponent', () => {
 
         it('should show previous move (first move)', fakeAsync(async() => {
             // Given a board with a last move
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -349,8 +349,8 @@ describe('HexodiaComponent', () => {
 
             // When displaying it
             const previousMove: HexodiaMove = HexodiaMove.of([new Coord(9, 9)]);
-            const previousState: FourStatePieceGameStateWithTable =
-                new FourStatePieceGameStateWithTable(emptyBoard, 0);
+            const previousState: HexodiaState =
+                new HexodiaState(emptyBoard, 0);
             await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
 
             // Then last piece should have the highlight
@@ -359,7 +359,7 @@ describe('HexodiaComponent', () => {
 
         it('should show previous move (next moves)', fakeAsync(async() => {
             // Given a board with a last move
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable([
+            const state: HexodiaState = new HexodiaState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -384,8 +384,8 @@ describe('HexodiaComponent', () => {
                 HexodiaMove.of([new Coord(10, 9), new Coord(11, 9)]);
 
             // When displaying it
-            const previousState: FourStatePieceGameStateWithTable =
-                new FourStatePieceGameStateWithTable(boardAfterFirstMove, 1);
+            const previousState: HexodiaState =
+                new HexodiaState(boardAfterFirstMove, 1);
             await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
 
             // Then last piece should have the highlight
@@ -407,7 +407,7 @@ describe('HexodiaComponent', () => {
             };
             const board: Table<FourStatePiece> =
                 HexodiaRules.get().getInitialState(alternativeConfig).board;
-            const state: FourStatePieceGameStateWithTable = new FourStatePieceGameStateWithTable(board, 1);
+            const state: HexodiaState = new HexodiaState(board, 1);
             await testUtils.setupState(state, alternativeConfig);
 
             // When dropping 3 stones
