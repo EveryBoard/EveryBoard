@@ -145,7 +145,7 @@ describe('ActiveConfigRoomsService', () => {
         createConfigRoom('gameId', configRoom);
 
         // When a config room is updated
-        updateConfigRoom('gameId', { ...configRoom, firstPlayer: FirstPlayer.RANDOM } );
+        updateConfigRoom('gameId', { ...configRoom, firstPlayer: FirstPlayer.RANDOM });
 
         // Then there should be one config room left
         expect(seenRooms.size()).toBe(1);
