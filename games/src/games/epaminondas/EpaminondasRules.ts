@@ -27,7 +27,7 @@ export type EpaminondasConfig = RulesConfig & {
 
 };
 
-export type EpaminondasLegalityInformation = Table<PlayerOrNone>;
+export type EpaminondasLegalityInformation = EpaminondasState;
 
 export class EpaminondasNode extends GameNode<EpaminondasMove, EpaminondasState> {}
 
@@ -75,10 +75,9 @@ export class EpaminondasRules extends ConfigurableRules<
         if (landingStatus.isFailure()) {
             return landingStatus;
         }
-        const newBoard: PlayerOrNone[][] = TableUtils.copy(landingStatus.get());
         const opponent: Player = state.getCurrentOpponent();
         const captureValidity: MGPFallible<EpaminondasLegalityInformation> =
-            EpaminondasRules.getCaptureValidity(state, newBoard, move, opponent);
+            EpaminondasRules.getCaptureValidity(state, landingStatus.get(), move, opponent);
         if (captureValidity.isFailure()) {
             return captureValidity;
         }
@@ -111,14 +110,14 @@ export class EpaminondasRules extends ConfigurableRules<
         state: EpaminondasState,
         move: EpaminondasMove,
     ): MGPFallible<EpaminondasLegalityInformation> {
-        const newBoard: PlayerOrNone[][] = state.getCopiedBoard();
+        let resultingState: EpaminondasState = state;
         const currentPlayer: Player = state.getCurrentPlayer();
         let emptied: Coord = move.coord;
         let landingCoord: Coord = move.coord.getNext(move.direction, move.phalanxSize);
         let landingIndex: number = 0;
         while (landingIndex + 1 < move.stepSize) {
-            newBoard[emptied.y][emptied.x] = PlayerOrNone.NONE;
-            newBoard[landingCoord.y][landingCoord.x] = currentPlayer;
+            resultingState = resultingState.withPieceAt(emptied, PlayerOrNone.NONE);
+            resultingState = resultingState.withPieceAt(landingCoord, currentPlayer);
             if (state.isNotOnBoard(landingCoord)) {
                 return MGPFallible.failure(EpaminondasFailure.PHALANX_IS_LEAVING_BOARD());
             }
@@ -135,14 +134,14 @@ export class EpaminondasRules extends ConfigurableRules<
         if (state.getPieceAt(landingCoord) === currentPlayer) {
             return MGPFallible.failure(RulesFailure.SHOULD_LAND_ON_EMPTY_OR_OPPONENT_SPACE());
         }
-        newBoard[emptied.y][emptied.x] = PlayerOrNone.NONE;
-        newBoard[landingCoord.y][landingCoord.x] = currentPlayer;
-        return MGPFallible.success(newBoard);
+        resultingState = resultingState.withPieceAt(emptied, PlayerOrNone.NONE);
+        resultingState = resultingState.withPieceAt(landingCoord, currentPlayer);
+        return MGPFallible.success(resultingState);
     }
 
     private static getCaptureValidity(
         oldState: EpaminondasState,
-        board: PlayerOrNone[][],
+        newState: EpaminondasState,
         move: EpaminondasMove,
         opponent: Player,
     ): MGPFallible<EpaminondasLegalityInformation> {
@@ -151,7 +150,7 @@ export class EpaminondasRules extends ConfigurableRules<
         while (oldState.hasPieceAt(capturedSoldier, opponent)) {
             // Capture
             if (captured > 0) {
-                board[capturedSoldier.y][capturedSoldier.x] = PlayerOrNone.NONE;
+                newState = newState.withPieceAt(capturedSoldier, PlayerOrNone.NONE);
             }
             captured++;
             if (move.phalanxSize <= captured) {
@@ -159,7 +158,7 @@ export class EpaminondasRules extends ConfigurableRules<
             }
             capturedSoldier = capturedSoldier.getNext(move.direction, 1);
         }
-        return MGPFallible.success(board);
+        return MGPFallible.success(newState);
     }
 
     public override getInitialState(config: EpaminondasConfig): EpaminondasState {
@@ -186,11 +185,11 @@ export class EpaminondasRules extends ConfigurableRules<
 
     public override applyLegalMove(
         _move: EpaminondasMove,
-        state: EpaminondasState,
+        _state: EpaminondasState,
         _config: EpaminondasConfig,
-        newBoard: EpaminondasLegalityInformation,
+        resultingState: EpaminondasLegalityInformation,
     ): EpaminondasState {
-        return new EpaminondasState(newBoard, state.turn + 1);
+        return resultingState.incrementTurn();
     }
 
     public override getGameStatus(node: EpaminondasNode, _config: EpaminondasConfig): GameStatus {

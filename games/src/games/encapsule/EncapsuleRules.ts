@@ -203,12 +203,11 @@ export class EncapsuleRules extends ConfigurableRules<
         _config: EncapsuleConfig,
         newLandingSpace: EncapsuleLegalityInformation,
     ): EncapsuleState {
-        const newBoard: EncapsuleSpace[][] = state.getCopiedBoard();
+        let resultingState: EncapsuleState = state;
         const currentPlayer: Player = state.getCurrentPlayer();
         const newRemainingPiecesMap: EncapsuleRemainingPieces = state.getRemainingPiecesCopy();
         const newRemainingPiece: EncapsuleSizeToNumberMap = newRemainingPiecesMap.get(currentPlayer).getCopy();
-        const newTurn: number = state.turn + 1;
-        newBoard[move.landingCoord.y][move.landingCoord.x] = newLandingSpace;
+        resultingState = resultingState.withPieceAt(move.landingCoord, newLandingSpace);
         let movingPiece: EncapsulePiece;
         if (move.isDropping()) {
             movingPiece = move.piece.get();
@@ -216,13 +215,15 @@ export class EncapsuleRules extends ConfigurableRules<
             newRemainingPiecesMap.put(currentPlayer, newRemainingPiece);
         } else {
             const startingCoord: Coord = move.startingCoord.get();
-            const oldStartingSpace: EncapsuleSpace = newBoard[startingCoord.y][startingCoord.x];
+            const oldStartingSpace: EncapsuleSpace = resultingState.getPieceAt(startingCoord);
             const removalResult: {removedSpace: EncapsuleSpace; removedPiece: EncapsulePiece} =
                 oldStartingSpace.removeBiggest();
-            newBoard[startingCoord.y][startingCoord.x] = removalResult.removedSpace;
+            resultingState = resultingState.withPieceAt(startingCoord, removalResult.removedSpace);
             movingPiece = removalResult.removedPiece;
         }
-        return new EncapsuleState(newBoard, newTurn, newRemainingPiecesMap, state.nbOfPieceSize);
+        return resultingState
+            .incrementTurn()
+            .withRemainingPieces(newRemainingPiecesMap);
     }
 
     public override getGameStatus(node: EncapsuleNode, config: EncapsuleConfig): GameStatus {

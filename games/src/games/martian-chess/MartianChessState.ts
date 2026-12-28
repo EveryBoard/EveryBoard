@@ -2,6 +2,7 @@ import { MGPMap, MGPOptional, Set } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { Player } from '../../jscaip/Player';
+import { PlayerMap } from '../../jscaip/PlayerMap';
 import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
@@ -64,28 +65,38 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
         return MartianChessState.isOnBoard(coord) === false;
     }
 
-    public readonly captured: MGPMap<Player, MartianChessCapture>;
+    public readonly captured: PlayerMap<MartianChessCapture>;
 
     public constructor(
         board: Table<MartianChessPiece>,
         turn: number,
         public readonly lastMove: MGPOptional<MartianChessMove> = MGPOptional.empty(),
         public readonly countDown: MGPOptional<number> = MGPOptional.empty(),
-        captured?: MGPMap<Player, MartianChessCapture>,
+        captured?: PlayerMap<MartianChessCapture>,
     ) {
         super(board, turn);
         if (captured == null) {
-            captured = new MGPMap([
-                { key: Player.ZERO, value: MartianChessCapture.of([]) },
-                { key: Player.ONE, value: MartianChessCapture.of([]) },
-            ]);
+            captured = PlayerMap.ofValues(MartianChessCapture.of([]), MartianChessCapture.of([]));
         }
         captured.makeImmutable();
         this.captured = captured;
     }
 
     public override withBoardAndTurn(board: Table<MartianChessPiece>, turn: number): MartianChessState {
-        return new MartianChessState(board, turn);
+        return new MartianChessState(board, turn, this.lastMove, this.countDown, this.captured);
+    }
+
+
+    public withLastMove(lastMove: MGPOptional<MartianChessMove>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, lastMove, this.countDown, this.captured);
+    }
+
+    public withCountDown(countDown: MGPOptional<number>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, countDown, this.captured);
+    }
+
+    public withCaptured(captured: PlayerMap<MartianChessCapture>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, this.countDown, captured);
     }
 
     public getPlayerTerritory(player: Player): Set<number> {
@@ -110,7 +121,7 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
     }
 
     public getScoreOf(player: Player): number {
-        return this.captured.get(player).get().toValue();
+        return this.captured.get(player).toValue();
     }
 
     public getEmptyTerritory(): MGPOptional<Player> {
@@ -148,7 +159,7 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
     }
 
     public getCapturesOf(player: Player): [number, number, number] {
-        const capture: MartianChessCapture = this.captured.get(player).get();
+        const capture: MartianChessCapture = this.captured.get(player);
         return [
             capture.captures.get(MartianChessPiece.PAWN).getOrElse(0),
             capture.captures.get(MartianChessPiece.DRONE).getOrElse(0),

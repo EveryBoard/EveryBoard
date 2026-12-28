@@ -807,7 +807,7 @@ describe('LocalGameWrapperComponent (game phase)', () => {
             testUtils.selectAIPlayer(Player.ZERO);
             expect(testUtils.getGameComponent().state().turn).toBe(0);
             testUtils.expectElementNotToExist('#take-back');
-            tick( LocalGameWrapperComponent.AI_TIMEOUT);
+            tick(LocalGameWrapperComponent.AI_TIMEOUT);
             expect(testUtils.getGameComponent().state().turn).toBe(1);
             testUtils.expectElementNotToExist('#take-back');
 

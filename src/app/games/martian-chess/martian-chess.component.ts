@@ -26,7 +26,7 @@ import { MartianChessQueenComponent } from './martian-chess-queen.component';
 type SelectedPieceInfo = {
     selectedPiece: Coord;
     legalLandings: Coord[];
-}
+};
 export type MartianChessFace = {
     readonly shape: MartianChessShape;
     readonly points: MartianChessPoint;

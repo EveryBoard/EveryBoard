@@ -61,19 +61,6 @@ export class TestingHexagonalState extends HexagonalGameState<number, TestingHex
         return new TestingHexagonalState(turn, board, this.width, this.height, this.excludedSpaces, this.empty);
     }
 
-    public override setAtUnsafe(coord: Coord, value: number): this {
-        const newBoard: number[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new TestingHexagonalState(
-            this.turn,
-            newBoard,
-            this.width,
-            this.height,
-            this.excludedSpaces,
-            this.empty,
-        ) as this;
-    }
-
     public override isOnBoard(coord: Coord): boolean {
         if (coord.isNotInRange(this.width, this.height)) {
             return false;

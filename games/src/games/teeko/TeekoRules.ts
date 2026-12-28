@@ -8,7 +8,7 @@ import { Coord, CoordFailure } from '../../jscaip/Coord';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { Table, TableUtils } from '../../jscaip/TableUtils';
@@ -117,9 +117,9 @@ export class TeekoRules extends ConfigurableRules<TeekoMove, TeekoState, TeekoCo
     }
 
     private applyLegalDrop(move: TeekoDropMove, state: TeekoState): TeekoState {
-        const newBoard: PlayerOrNone[][] = state.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x] = state.getCurrentPlayer();
-        return new TeekoState(newBoard, state.turn + 1);
+        return state
+            .withPieceAt(move.coord, state.getCurrentPlayer())
+            .incrementTurn();
     }
 
     private applyLegalTranslation(move: TeekoTranslationMove, state: TeekoState): TeekoState {

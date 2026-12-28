@@ -2,7 +2,7 @@ import { MGPOptional } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { HexagonalUtils } from '../../jscaip/HexagonalUtils';
-import { Table, TableUtils } from '../../jscaip/TableUtils';
+import { Table } from '../../jscaip/TableUtils';
 import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
 import { DvonnPieceStack } from './DvonnPieceStack';
@@ -76,12 +76,6 @@ export class DvonnState extends HexagonalGameState<DvonnPieceStack, DvonnState> 
         const occupiedNeighbors: Coord[] = neighbors.filter((c: Coord): boolean =>
             this.coordHasPieces(c));
         return occupiedNeighbors.length;
-    }
-
-    public override setAtUnsafe(coord: Coord, value: DvonnPieceStack): this {
-        const newBoard: DvonnPieceStack[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new DvonnState(newBoard, this.turn, this.alreadyPassed) as this;
     }
 
     public override isOnBoard(coord: Coord): boolean {

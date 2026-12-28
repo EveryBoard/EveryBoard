@@ -36,6 +36,14 @@ export class QuartoState extends GameStateWithTable<QuartoPiece, QuartoState> {
         );
     }
 
+    public withPieceInHand(pieceInHand: QuartoPiece): QuartoState {
+        return new QuartoState(
+            this.board,
+            this.turn,
+            pieceInHand,
+        );
+    }
+
     public getRemainingPieces(): Array<QuartoPiece> {
         // return the piece that are nor on the board nor the one that you have in your hand
         // (hence, the one that your about to put on the board)

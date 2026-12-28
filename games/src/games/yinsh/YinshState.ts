@@ -1,6 +1,6 @@
 import { Coord } from '../../jscaip/Coord';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Table, TableUtils } from '../../jscaip/TableUtils';
 import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
@@ -63,12 +63,6 @@ export class YinshState extends HexagonalGameState<YinshPiece, YinshState> {
         } else {
             return this.getUnsafe(coord) !== YinshPiece.UNREACHABLE;
         }
-    }
-
-    public override setAtUnsafe(coord: Coord, value: YinshPiece): this {
-        const newBoard: YinshPiece[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new YinshState(newBoard, this.sideRings, this.turn) as this;
     }
 
 }

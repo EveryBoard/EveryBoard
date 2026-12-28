@@ -35,6 +35,15 @@ export class EncapsuleState extends GameStateWithTable<EncapsuleSpace, Encapsule
         );
     }
 
+    public withRemainingPieces(remainingPieces: EncapsuleRemainingPieces): EncapsuleState {
+        return new EncapsuleState(
+            this.board,
+            this.turn,
+            remainingPieces,
+            this.nbOfPieceSize,
+        );
+    }
+
     public getRemainingPiecesCopy(): EncapsuleRemainingPieces {
         const playerZeroValue: EncapsuleSizeToNumberMap = this.remainingPieces.get(Player.ZERO).getCopy();
         const playerOneValue: EncapsuleSizeToNumberMap = this.remainingPieces.get(Player.ONE).getCopy();

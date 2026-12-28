@@ -37,6 +37,14 @@ export class KamisadoState extends GameStateWithTable<KamisadoPiece, KamisadoSta
         );
     }
 
+    public withInfos(
+        colorToPlay: KamisadoColor,
+        coordToPlay: MGPOptional<Coord>,
+        alreadyPassed: boolean,
+    ): KamisadoState {
+        return new KamisadoState(this.turn, colorToPlay, coordToPlay, alreadyPassed, this.board);
+    }
+
     public isEmptyAt(coord: Coord): boolean {
         return this.hasPieceAt(coord, KamisadoPiece.EMPTY);
     }

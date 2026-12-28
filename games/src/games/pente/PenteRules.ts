@@ -9,7 +9,7 @@ import { GameStatus } from '../../jscaip/GameStatus';
 import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { Ordinal } from '../../jscaip/Ordinal';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { TableUtils } from '../../jscaip/TableUtils';
@@ -89,7 +89,10 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
         const captures: PlayerNumberMap = state.captures.getCopy();
         captures.add(player, capturedPieces.length);
-        return new PenteState(newBoard, captures, state.turn + 1);
+        return state
+            .withBoard(newBoard)
+            .withCaptures(captures)
+            .incrementTurn();
     }
 
     public getCaptures(coord: Coord, state: PenteState, config: PenteConfig, player: Player): Coord[] {

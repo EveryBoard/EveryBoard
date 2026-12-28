@@ -155,13 +155,6 @@ export class HiveState extends OpenHexagonalGameState<HivePieceStack> implements
     ) {
         super(pieces, turn);
         this.queenBees = queenBees.getCopy();
-        for (const player of queenBees.getKeyList()) {
-            // If the offset computed by the parent's constructor is not (0, 0),
-            // We will need to adapt the position of the queen bees.
-            // The position of the pieces has already been adapted by the parent's constructor
-            const oldCoord: Coord = queenBees.get(player).get();
-            this.queenBees.replace(player, oldCoord);
-        }
         this.queenBees.makeImmutable();
     }
 
