@@ -37,7 +37,14 @@ describe('SixHeuristic', () => {
             ];
             const previousState: SixState = SixState.ofRepresentation(previousBoard, 20, new Vector(-5, -3));
             const move: SixMove = SixMove.ofDrop(new Coord(-3, 0));
-            const state: SixState = previousState.applyLegalDrop(move.landing);
+            const state: SixState = SixState.ofRepresentation([
+                [_, _, X, X, _, X],
+                [_, X, O, _, O, _],
+                [_, X, O, O, _, _],
+                [_, X, O, X, _, O],
+                [_, O, O, X, O, X],
+                [O, _, O, O, X, X],
+            ], 21, new Vector(-5, -3));
             const node: SixNode = SixNode.child(state, SixNode.root(previousState), move);
 
             // When evaluating its value
@@ -139,8 +146,18 @@ describe('SixHeuristic', () => {
                 [X, _, X, O, _],
                 [X, _, O, _, _],
             ], 7);
-            const weakerState: SixState = weakerPreviousState.applyLegalDrop(move.landing);
-            const strongerState: SixState = strongerPreviousState.applyLegalDrop(move.landing);
+            const weakerState: SixState = SixState.ofRepresentation([
+                [O, O, X, O, X],
+                [X, _, _, O, _],
+                [X, _, O, _, _],
+                [X, _, _, _, _],
+            ], 8);
+            const strongerState: SixState = SixState.ofRepresentation([
+                [O, O, X, O, _],
+                [X, _, X, O, _],
+                [X, _, O, _, _],
+                [X, _, _, _, _],
+            ], 8);
             HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
                 SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),

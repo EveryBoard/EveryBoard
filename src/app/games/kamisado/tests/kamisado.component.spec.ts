@@ -1,13 +1,12 @@
 /* eslint-disable max-lines-per-function */
 import { fakeAsync } from '@angular/core/testing';
 
-import { Coord, EmptyRulesConfig } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
 import { Table } from '@everyboard/games';
 import { KamisadoColor } from '@everyboard/games/kamisado';
 import { KamisadoMove } from '@everyboard/games/kamisado';
 import { KamisadoPiece } from '@everyboard/games/kamisado';
-import { KamisadoRules } from '@everyboard/games/kamisado';
 import { KamisadoState } from '@everyboard/games/kamisado';
 import { KamisadoFailure } from '@everyboard/games/kamisado';
 import { MGPOptional } from '@everyboard/lib';
@@ -28,8 +27,6 @@ describe('KamisadoComponent', () => {
 
     const o: KamisadoPiece = KamisadoPiece.ONE.ORANGE;
     const p: KamisadoPiece = KamisadoPiece.ONE.PURPLE;
-
-    const defaultConfig: EmptyRulesConfig = KamisadoRules.get().getDefaultRulesConfig();
 
     beforeEach(fakeAsync(async() => {
         testUtils = await ComponentTestUtils.forGame<KamisadoComponent>('Kamisado');
@@ -207,7 +204,7 @@ describe('KamisadoComponent', () => {
 
     it('should show last move when it is not a PASS', fakeAsync(async() => {
         // Given a board that has a last move
-        const board: Table<KamisadoPiece> = [
+        const previousBoard: Table<KamisadoPiece> = [
             [_, o, p, _, _, _, _, _],
             [_, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _],
@@ -218,10 +215,20 @@ describe('KamisadoComponent', () => {
             [R, B, _, _, _, _, _, _],
         ];
         const previousState: KamisadoState =
-            new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, board);
+            new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, previousBoard);
         const previousMove: KamisadoMove = KamisadoMove.of(new Coord(0, 7), new Coord(0, 6));
+        const board: Table<KamisadoPiece> = [
+            [_, o, p, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [R, _, _, _, _, _, _, _],
+            [_, B, _, _, _, _, _, _],
+        ];
         const state: KamisadoState =
-            KamisadoRules.get().applyLegalMove(previousMove, previousState, defaultConfig, undefined);
+            new KamisadoState(1, KamisadoColor.PURPLE, MGPOptional.of(new Coord(2, 0)), false, board);
 
         // When displaying it
         await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
