@@ -20,7 +20,7 @@ import { HexagonalGameComponent } from '../../components/game-components/game-co
 type CoordAndContent = {
     coord: Coord;
     spaceContent: DvonnPieceStack;
-}
+};
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

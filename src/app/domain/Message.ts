@@ -5,4 +5,4 @@ export type Message = {
     content: string; // the content of the message
     sender: MinimalUser; // the sender of the message
     timestamp: number; // publication time
-}
+};

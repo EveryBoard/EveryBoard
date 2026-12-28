@@ -51,7 +51,7 @@ export type MinimaxTestOptions<
     options: O;
     config: C;
     shouldFinish: boolean;
-}
+};
 
 export type BoundedMinimaxTestOptions<
     R extends SuperRules<M, S, C, L>,
@@ -69,7 +69,7 @@ export type BoundedMinimaxTestOptions<
     config: C;
     maxPlies: number;
     maxDurationMillis: number;
-}
+};
 
 /* Run a minimax test by battling it against itself for a number of turns */
 export function minimaxTest<

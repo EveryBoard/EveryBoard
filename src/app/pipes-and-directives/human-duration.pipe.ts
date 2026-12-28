@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-export type Duration = number
+export type Duration = number;
 
 @Pipe({ name: 'humanDuration' })
 export class HumanDurationPipe implements PipeTransform {

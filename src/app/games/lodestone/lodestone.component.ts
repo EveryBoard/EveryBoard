@@ -81,7 +81,7 @@ type ViewInfo = {
 type PreCaptureInfo = {
     preCaptureState: LodestoneState;
     preCaptureMove: LodestoneMove;
-}
+};
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
