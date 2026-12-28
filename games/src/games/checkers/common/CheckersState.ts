@@ -138,14 +138,8 @@ export class CheckersState extends GameStateWithTable<CheckersStack, CheckersSta
         return stackCoords;
     }
 
-    public set(coord: Coord, value: CheckersStack): CheckersState {
-        const newBoard: CheckersStack[][] = this.getCopiedBoard();
-        newBoard[coord.y][coord.x] = value;
-        return new CheckersState(newBoard, this.turn);
-    }
-
     public remove(coord: Coord): CheckersState {
-        return this.set(coord, CheckersStack.EMPTY);
+        return this.withPieceAt(coord, CheckersStack.EMPTY);
     }
 
     public getFinishLineOf(player: Player): number {

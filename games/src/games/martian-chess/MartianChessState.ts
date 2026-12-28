@@ -86,6 +86,19 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
         return new MartianChessState(board, turn, this.lastMove, this.countDown, this.captured);
     }
 
+
+    public withLastMove(lastMove: MGPOptional<MartianChessMove>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, lastMove, this.countDown, this.captured);
+    }
+
+    public withCountDown(countDown: MGPOptional<number>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, countDown, this.captured);
+    }
+
+    public withCaptured(captured: PlayerMap<MartianChessCapture>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, this.countDown, captured);
+    }
+
     public getPlayerTerritory(player: Player): Set<number> {
         if (player === Player.ZERO) {
             return MartianChessState.PLAYER_ZERO_TERRITORY;

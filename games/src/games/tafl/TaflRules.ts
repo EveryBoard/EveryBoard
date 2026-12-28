@@ -307,8 +307,6 @@ export abstract class TaflRules<M extends TaflMove> extends ConfigurableRules<M,
         config: TaflConfig,
         _info: void,
     ): TaflState {
-        const turn: number = state.turn;
-
         const board: TaflPawn[][] = state.getCopiedBoard();
         const player: Player = state.getCurrentPlayer();
         const start: Coord = move.getStart();
@@ -321,7 +319,9 @@ export abstract class TaflRules<M extends TaflMove> extends ConfigurableRules<M,
                 board[captured.get().y][captured.get().x] = TaflPawn.UNOCCUPIED;
             }
         }
-        return new TaflState(board, turn + 1);
+        return state
+            .withBoard(board)
+            .incrementTurn();
     }
 
     public override getGameStatus(node: TaflNode<M>, config: TaflConfig): GameStatus {

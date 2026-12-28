@@ -72,9 +72,7 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable<PentagoState> {
     }
 
     public applyLegalDrop(move: PentagoMove): PentagoState {
-        const newBoard: PlayerOrNone[][] = this.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x] = this.getCurrentPlayer();
-        return new PentagoState(newBoard, this.turn);
+        return this.withPieceAt(move.coord, this.getCurrentPlayer());
     }
 
     public applyLegalMove(move: PentagoMove): PentagoState {
@@ -99,7 +97,7 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable<PentagoState> {
                 }
             }
         }
-        return new PentagoState(newBoard, this.turn + 1);
+        return this.withBoard(newBoard).incrementTurn();
     }
 
     public blockIsNeutral(blockIndex: number): boolean {

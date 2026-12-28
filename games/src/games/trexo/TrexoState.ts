@@ -104,10 +104,9 @@ export class TrexoState extends GameStateWithTable<TrexoPieceStack, TrexoState> 
     }
 
     public drop(coord: Coord, player: Player): TrexoState {
-        const newBoard: TrexoPieceStack[][] = this.getCopiedBoard();
         const droppedPiece: TrexoPiece = new TrexoPiece(player, this.turn);
-        newBoard[coord.y][coord.x] = newBoard[coord.y][coord.x].add(droppedPiece);
-        return new TrexoState(newBoard, this.turn);
+        const resultingStack: TrexoPieceStack = this.getPieceAt(coord).add(droppedPiece);
+        return this.withPieceAt(coord, resultingStack);
     }
 
     public override toString(): string {

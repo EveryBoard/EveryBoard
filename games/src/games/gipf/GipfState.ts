@@ -39,12 +39,6 @@ export class GipfState extends HexagonalGameState<FourStatePiece, GipfState> {
         return this.capturedPieces.get(player);
     }
 
-    public override setAtUnsafe(coord: Coord, v: FourStatePiece): this {
-        const newBoard: FourStatePiece[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = v;
-        return new GipfState(newBoard, this.turn, this.sidePieces, this.capturedPieces) as this;
-    }
-
     public override isOnBoard(coord: Coord): boolean {
         if (coord.isNotInRange(this.width, this.height)) {
             return false;

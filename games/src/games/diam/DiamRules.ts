@@ -61,17 +61,20 @@ export class DiamRules extends Rules<DiamMove, DiamState> {
     }
 
     private applyLegalShift(shift: DiamMoveShift, state: DiamState): DiamState {
-        const newBoard: DiamPiece[][] = TableUtils.copy(state.board);
+        let resultingState: DiamState = state;
         const targetX: number = shift.getTarget();
         let targetY: number = state.getStackHeight(targetX);
         let sourceY: number = shift.start.y;
         while (sourceY < DiamState.HEIGHT && state.getPieceAtXY(shift.start.x, sourceY) !== DiamPiece.EMPTY) {
-            newBoard[targetY][targetX] = state.getPieceAtXY(shift.start.x, sourceY);
-            newBoard[sourceY][shift.start.x] = DiamPiece.EMPTY;
+            const target: Coord = new Coord(targetX, targetY);
+            const source: Coord = new Coord(shift.start.x, sourceY);
+            resultingState = resultingState
+                .withPieceAt(target, state.getPieceAt(source))
+                .withPieceAt(source, DiamPiece.EMPTY);
             targetY++;
             sourceY++;
         }
-        return new DiamState(newBoard, state.remainingPieces, state.turn + 1);
+        return resultingState.incrementTurn();
     }
 
     public override isLegal(move: DiamMove, state: DiamState): MGPValidation {
@@ -126,7 +129,7 @@ export class DiamRules extends Rules<DiamMove, DiamState> {
         if (highestAlignment.isPresent()) {
             const winningPiece: DiamPiece = node.gameState.getPieceAt(highestAlignment.get());
             Utils.assert(winningPiece.owner.isPlayer(), 'highest alignment is owned by a player');
-            return GameStatus.getVictory(winningPiece.owner as Player);
+            return GameStatus.getVictory(winningPiece.owner);
         } else {
             return GameStatus.ONGOING;
         }

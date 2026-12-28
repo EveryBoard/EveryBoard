@@ -44,19 +44,19 @@ export class ConspirateursRules extends Rules<ConspirateursMove, ConspirateursSt
         _config: EmptyRulesConfig,
         _info: void,
     ): ConspirateursState {
-        const updatedBoard: PlayerOrNone[][] = state.getCopiedBoard();
+        let resultingState: ConspirateursState = state;
         if (ConspirateursMove.isDrop(move)) {
-            updatedBoard[move.coord.y][move.coord.x] = state.getCurrentPlayer();
+            resultingState = resultingState.withPieceAt(move.coord, state.getCurrentPlayer());
         } else if (ConspirateursMove.isSimple(move)) {
-            updatedBoard[move.getStart().y][move.getStart().x] = PlayerOrNone.NONE;
-            updatedBoard[move.getEnd().y][move.getEnd().x] = state.getCurrentPlayer();
+            resultingState = resultingState.withPieceAt(move.getStart(), PlayerOrNone.NONE);
+            resultingState = resultingState.withPieceAt(move.getEnd(), state.getCurrentPlayer());
         } else {
             const start: Coord = move.getStartingCoord();
             const end: Coord = move.getEndingCoord();
-            updatedBoard[start.y][start.x] = PlayerOrNone.NONE;
-            updatedBoard[end.y][end.x] = state.getCurrentPlayer();
+            resultingState = resultingState.withPieceAt(start, PlayerOrNone.NONE);
+            resultingState = resultingState.withPieceAt(end, state.getCurrentPlayer());
         }
-        return new ConspirateursState(updatedBoard, state.turn + 1);
+        return resultingState.incrementTurn();
     }
 
     public override isLegal(move: ConspirateursMove, state: ConspirateursState): MGPValidation {

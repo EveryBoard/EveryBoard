@@ -65,10 +65,4 @@ export class YinshState extends HexagonalGameState<YinshPiece, YinshState> {
         }
     }
 
-    public override setAtUnsafe(coord: Coord, value: YinshPiece): this {
-        const newBoard: YinshPiece[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new YinshState(newBoard, this.sideRings, this.turn) as this;
-    }
-
 }

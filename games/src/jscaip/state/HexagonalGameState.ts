@@ -24,11 +24,9 @@ export abstract class HexagonalGameState<
         Utils.assert(this.excludedSpaces.length < (this.height / 2) + 1, 'Invalid excluded spaces specification for HexagonalGameState.');
     }
 
-    public abstract setAtUnsafe(coord: Coord, v: Piece): this;
-
-    public setAt(coord: Coord, v: Piece): this {
+    public setAt(coord: Coord, v: Piece): Self {
         if (this.isOnBoard(coord)) {
-            return this.setAtUnsafe(coord, v);
+            return this.withPieceAt(coord, v);
         } else {
             throw new Error('Setting coord not on board: ' + coord + '.');
         }

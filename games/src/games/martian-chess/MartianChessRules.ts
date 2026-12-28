@@ -78,7 +78,11 @@ export class MartianChessRules extends Rules<MartianChessMove, MartianChessState
         if (move.calledTheClock) {
             countDown = MartianChessRules.STARTING_COUNT_DOWN;
         }
-        return new MartianChessState(newBoard, state.turn + 1, MGPOptional.of(move), countDown, captured);
+        return state.withBoard(newBoard)
+            .withLastMove(MGPOptional.of(move))
+            .withCountDown(countDown)
+            .withCaptured(captured)
+            .incrementTurn();
     }
     public override isLegal(move: MartianChessMove, state: MartianChessState): MGPFallible<MartianChessMoveResult> {
         this.assertNonDoubleClockCall(move, state);
