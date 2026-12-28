@@ -13,10 +13,14 @@
                 </div>
                 <div class="card-image game-card">
                     <figure class="image">
-                        <img id="image-{{ game.urlName }}"
-                             class="is-clickable"
-                             src="assets/images/{{ theme }}/{{ game.urlName }}.png"
-                             (click)="selectGame(game.urlName)"/>
+                        <button type="button"
+                                class="button is-text is-fullwidth p-0"
+                                [attr.aria-label]="game.name"
+                                (click)="selectGame(game.urlName)">
+                            <img id="image-{{ game.urlName }}"
+                                 src="assets/images/{{ theme }}/{{ game.urlName }}.png"
+                                 alt=""/>
+                        </button>
                     </figure>
                 </div>
             </div>
