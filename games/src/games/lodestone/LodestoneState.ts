@@ -201,6 +201,14 @@ export class LodestoneState extends GameStateWithTable<LodestonePiece, Lodestone
         return new LodestoneState(board, turn, this.lodestones, this.pressurePlates);
     }
 
+    public withLodestones(lodestones: LodestonePositions): LodestoneState {
+        return new LodestoneState(this.board, this.turn, lodestones, this.pressurePlates);
+    }
+
+    public withPressurePlates(pressurePlates: LodestonePressurePlates): LodestoneState {
+        return new LodestoneState(this.board, this.turn, this.lodestones, pressurePlates);
+    }
+
     public remainingSpaces(): number {
         const remaining: LodestoneCaptures = this.remainingSpacesDetails();
         return remaining.top + remaining.bottom + remaining.left + remaining.right;
