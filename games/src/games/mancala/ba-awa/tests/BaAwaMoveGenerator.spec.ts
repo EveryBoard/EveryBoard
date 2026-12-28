@@ -1,4 +1,5 @@
 import { MancalaConfig } from '../../common/MancalaConfig';
+import { MancalaMove } from '../../common/MancalaMove';
 import { MancalaNode } from '../../common/MancalaRules';
 import { MancalaState } from '../../common/MancalaState';
 import { BaAwaMoveGenerator } from '../BaAwaMoveGenerator';
@@ -18,8 +19,11 @@ describe('BaAwaMoveGenerator', () => {
         const initialState: MancalaState = BaAwaRules.get().getInitialState(defaultConfig);
         const initialNode: MancalaNode = new MancalaNode(initialState);
 
+        // When getting the list of moves
+        const moves: MancalaMove[] = moveGenerator.getListMoves(initialNode, defaultConfig);
+
         // Then we should have one move per house
-        expect(moveGenerator.getListMoves(initialNode, defaultConfig).length).toEqual(defaultConfig.width);
+        expect(moves.length).toEqual(defaultConfig.width);
     });
 
 });

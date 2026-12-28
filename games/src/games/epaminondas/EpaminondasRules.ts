@@ -75,7 +75,6 @@ export class EpaminondasRules extends ConfigurableRules<
         if (landingStatus.isFailure()) {
             return landingStatus;
         }
-        // const newBoard: PlayerOrNone[][] = TableUtils.copy(landingStatus.get());
         const opponent: Player = state.getCurrentOpponent();
         const captureValidity: MGPFallible<EpaminondasLegalityInformation> =
             EpaminondasRules.getCaptureValidity(state, landingStatus.get(), move, opponent);
