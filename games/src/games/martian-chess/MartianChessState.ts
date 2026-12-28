@@ -47,7 +47,7 @@ export class MartianChessCapture {
     }
 }
 
-export class MartianChessState extends GameStateWithTable<MartianChessPiece> {
+export class MartianChessState extends GameStateWithTable<MartianChessPiece, MartianChessState> {
 
     public static readonly WIDTH: number = 4;
 
@@ -80,6 +80,23 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece> {
         }
         captured.makeImmutable();
         this.captured = captured;
+    }
+
+    public override withBoardAndTurn(board: Table<MartianChessPiece>, turn: number): MartianChessState {
+        return new MartianChessState(board, turn, this.lastMove, this.countDown, this.captured);
+    }
+
+
+    public withLastMove(lastMove: MGPOptional<MartianChessMove>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, lastMove, this.countDown, this.captured);
+    }
+
+    public withCountDown(countDown: MGPOptional<number>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, countDown, this.captured);
+    }
+
+    public withCaptured(captured: PlayerMap<MartianChessCapture>): MartianChessState {
+        return new MartianChessState(this.board, this.turn, this.lastMove, this.countDown, captured);
     }
 
     public getPlayerTerritory(player: Player): Set<number> {

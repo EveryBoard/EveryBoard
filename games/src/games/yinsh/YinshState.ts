@@ -6,7 +6,7 @@ import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
 import { YinshPiece } from './YinshPiece';
 
-export class YinshState extends HexagonalGameState<YinshPiece> {
+export class YinshState extends HexagonalGameState<YinshPiece, YinshState> {
 
     public static SIZE: number = 11;
 
@@ -16,6 +16,10 @@ export class YinshState extends HexagonalGameState<YinshPiece> {
         turn: number,
     ) {
         super(turn, board, YinshState.SIZE, YinshState.SIZE, [6, 4, 3, 2, 1], YinshPiece.EMPTY);
+    }
+
+    protected override withBoardAndTurn(board: Table<YinshPiece>, turn: number): YinshState {
+        return new YinshState(board, this.sideRings, turn);
     }
 
     public isInitialPlacementPhase(): boolean {
@@ -59,12 +63,6 @@ export class YinshState extends HexagonalGameState<YinshPiece> {
         } else {
             return this.getUnsafe(coord) !== YinshPiece.UNREACHABLE;
         }
-    }
-
-    public override setAtUnsafe(coord: Coord, value: YinshPiece): this {
-        const newBoard: YinshPiece[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = value;
-        return new YinshState(newBoard, this.sideRings, this.turn) as this;
     }
 
 }

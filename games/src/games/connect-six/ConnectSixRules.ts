@@ -31,7 +31,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove, ConnectSi
         return ConnectSixRules.singleton.get();
     }
 
-    public static readonly CONNECT_SIX_HELPER: NInARowHelper<PlayerOrNone> =
+    public static readonly CONNECT_SIX_HELPER: NInARowHelper<PlayerOrNone, ConnectSixState> =
         new NInARowHelper(Utils.identity, 6);
 
     public static getVictoriousSpaces(state: ConnectSixState): Coord[] {
@@ -68,17 +68,17 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove, ConnectSi
         const player: Player = state.getCurrentPlayer();
         const first: Coord = move.getFirst();
         const second: Coord = move.getSecond();
-        const newBoard: PlayerOrNone[][] = state.getCopiedBoard();
-        newBoard[first.y][first.x] = player;
-        newBoard[second.y][second.x] = player;
-        return new ConnectSixState(newBoard, state.turn + 1);
+        return state
+            .withPieceAt(first, player)
+            .withPieceAt(second, player)
+            .incrementTurn();
     }
 
     private applyLegalFirstMove(move: ConnectSixFirstMove, state: ConnectSixState): ConnectSixState {
         const player: Player = state.getCurrentPlayer();
-        const newBoard: PlayerOrNone[][] = state.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x] = player;
-        return new ConnectSixState(newBoard, state.turn + 1);
+        return state
+            .withPieceAt(move.coord, player)
+            .incrementTurn();
     }
 
     public override isLegal(move: ConnectSixMove, state: ConnectSixState): MGPValidation {

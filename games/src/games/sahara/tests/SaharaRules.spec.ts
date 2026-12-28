@@ -86,6 +86,26 @@ describe('SaharaRules', () => {
         RulesUtils.expectMoveFailure(rules, state, move, reason, defaultConfig);
     });
 
+    it('should allow simple move', () => {
+        // Given any state
+        const state: SaharaState = SaharaRules.get().getInitialState();
+
+        // When doing one simple move
+        const move: SaharaMove = SaharaMove.from(new Coord(2, 0), new Coord(2, 1)).get();
+
+        // Then it should be legal
+        const expectedBoard: FourStatePiece[][] = [
+            [N, N, _, X, _, _, _, O, X, N, N, N],
+            [N, _, O, _, _, _, _, _, _, _, N, N],
+            [X, _, _, _, _, _, _, _, _, _, O, N],
+            [O, _, _, _, _, _, _, _, _, _, X, N],
+            [N, _, _, _, _, _, _, _, _, _, N, N],
+            [N, N, O, X, _, _, _, O, X, N, N, N],
+        ];
+        const expectedState: SaharaState = new SaharaState(expectedBoard, 1);
+        RulesUtils.expectMoveSuccess(rules, state, move, expectedState, defaultConfig);
+    });
+
     it('should see that Player.ONE won', () => {
         const board: FourStatePiece[][] = [
             [N, N, O, _, _, _, X, O, X, N, N],
