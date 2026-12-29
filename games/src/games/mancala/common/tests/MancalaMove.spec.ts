@@ -84,7 +84,7 @@ describe('MancalaMove', () => {
                 MancalaMove.of(MancalaDistribution.of(1, 1), [MancalaDistribution.of(2, 1)]),
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(MancalaMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(MancalaMove.encoder, move);
             }
         });
 

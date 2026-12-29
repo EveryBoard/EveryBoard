@@ -14,7 +14,7 @@ import { GameNode } from './GameNode';
 type NodeAndPath<M extends Move, S extends GameState> = {
     node: GameNode<M, S>;
     path: GameNode<M, S>[];
-}
+};
 
 /**
  * Implement Monte-Carlo Tree Search

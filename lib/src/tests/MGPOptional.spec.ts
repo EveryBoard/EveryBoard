@@ -31,8 +31,8 @@ describe('MGPOptional', () => {
     describe('getEncoder', () => {
         it('should provide a bijective encoder', () => {
             const encoder: Encoder<MGPOptional<number>> = MGPOptional.getEncoder(Encoder.identity());
-            EncoderTestUtils.expectToBeBijective(encoder, MGPOptional.empty());
-            EncoderTestUtils.expectToBeBijective(encoder, MGPOptional.of(5));
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, MGPOptional.empty());
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(encoder, MGPOptional.of(5));
         });
     });
 

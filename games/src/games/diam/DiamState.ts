@@ -5,7 +5,7 @@ import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { DiamPiece } from './DiamPiece';
 
-export class DiamState extends GameStateWithTable<DiamPiece> {
+export class DiamState extends GameStateWithTable<DiamPiece, DiamState> {
 
     public static WIDTH: number = 8;
 
@@ -47,6 +47,15 @@ export class DiamState extends GameStateWithTable<DiamPiece> {
     ) {
         super(board, turn);
     }
+
+    public override withBoardAndTurn(board: Table<DiamPiece>, turn: number): DiamState {
+        return new DiamState(
+            board,
+            [...this.remainingPieces],
+            turn,
+        );
+    }
+
     public getRemainingPiecesOf(piece: DiamPiece): number {
         return this.remainingPieces[DiamState.pieceIndex(piece)];
     }

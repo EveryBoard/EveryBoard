@@ -36,7 +36,7 @@ import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 type AIChoice = {
     id: string;
     name: string;
-}
+};
 
 @Component({
     selector: 'app-local-game-wrapper',

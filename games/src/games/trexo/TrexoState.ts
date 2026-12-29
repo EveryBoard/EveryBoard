@@ -2,6 +2,7 @@ import { Utils } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
+import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 /**
@@ -82,7 +83,7 @@ export class TrexoPieceStack {
     }
 }
 
-export class TrexoState extends GameStateWithTable<TrexoPieceStack> {
+export class TrexoState extends GameStateWithTable<TrexoPieceStack, TrexoState> {
 
     public static readonly SIZE: number = 10;
 
@@ -98,18 +99,14 @@ export class TrexoState extends GameStateWithTable<TrexoPieceStack> {
         return new TrexoState(board, turn);
     }
 
-    public drop(coord: Coord, player: Player): TrexoState {
-        const newBoard: TrexoPieceStack[][] = this.getCopiedBoard();
-        const droppedPiece: TrexoPiece = new TrexoPiece(player, this.turn);
-        newBoard[coord.y][coord.x] = newBoard[coord.y][coord.x].add(droppedPiece);
-        return new TrexoState(newBoard, this.turn);
+    protected override withBoardAndTurn(board: Table<TrexoPieceStack>, turn: number): TrexoState {
+        return new TrexoState(board, turn);
     }
 
-    public override incrementTurn(): TrexoState {
-        return new TrexoState(
-            this.getCopiedBoard(),
-            this.turn + 1,
-        );
+    public drop(coord: Coord, player: Player): TrexoState {
+        const droppedPiece: TrexoPiece = new TrexoPiece(player, this.turn);
+        const resultingStack: TrexoPieceStack = this.getPieceAt(coord).add(droppedPiece);
+        return this.withPieceAt(coord, resultingStack);
     }
 
     public override toString(): string {

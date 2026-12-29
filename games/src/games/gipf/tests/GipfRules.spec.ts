@@ -6,7 +6,7 @@ import { Coord } from '../../../jscaip/Coord';
 import { FourStatePiece } from '../../../jscaip/FourStatePiece';
 import { GipfCapture } from '../../../jscaip/GipfProjectHelper';
 import { Player } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { Table } from '../../../jscaip/TableUtils';
 import { HexaDirection } from '../../../jscaip/direction/HexaDirection';
 import { RulesUtils } from '../../../jscaip/tests/RulesUtils.spec';

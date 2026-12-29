@@ -24,7 +24,7 @@ describe('GoMove', () => {
                 GoMove.ACCEPT,
             ];
             for (const move of passAndAccept) {
-                EncoderTestUtils.expectToBeBijective(GoMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(GoMove.encoder, move);
             }
             MoveTestUtils.testFirstTurnMovesBijectivity(rule, moveGenerator, GoMove.encoder);
         });

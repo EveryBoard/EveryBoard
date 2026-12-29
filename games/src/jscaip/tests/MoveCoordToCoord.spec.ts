@@ -41,7 +41,7 @@ describe('MoveCoordToCoord', () => {
     });
     describe('encoder', () => {
         it('should have a bijective encoder', () => {
-            EncoderTestUtils.expectToBeBijective(
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(
                 MoveWithTwoCoords.getFallibleEncoder(myMoveConstructor),
                 new ConcreteMoveCoordToCoord(new Coord(2, 3), new Coord(5, 9)),
             );

@@ -104,11 +104,10 @@ export class SaharaRules extends Rules<SaharaMove, SaharaState> {
         _config: EmptyRulesConfig,
         _info: void,
     ): SaharaState {
-        const board: FourStatePiece[][] = state.getCopiedBoard();
-        board[move.getEnd().y][move.getEnd().x] = board[move.getStart().y][move.getStart().x];
-        board[move.getStart().y][move.getStart().x] = FourStatePiece.EMPTY;
-        const resultingState: SaharaState = new SaharaState(board, state.turn + 1);
-        return resultingState;
+        return state
+            .withPieceAt(move.getEnd(), state.getPieceAt(move.getStart()))
+            .withPieceAt(move.getStart(), FourStatePiece.EMPTY)
+            .incrementTurn();
     }
 
     public override isLegal(move: SaharaMove, state: SaharaState): MGPValidation {

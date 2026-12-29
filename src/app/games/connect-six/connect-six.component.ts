@@ -11,8 +11,8 @@ import { ConnectSixAlignmentHeuristic } from '@everyboard/games/connect-six';
 import { ConnectSixMove } from '@everyboard/games/connect-six';
 import { ConnectSixMoveGenerator } from '@everyboard/games/connect-six';
 import { ConnectSixConfig } from '@everyboard/games/connect-six';
-import { MGPValidation, Set } from '@everyboard/lib';
 import { ConnectSixRules } from '@everyboard/games/connect-six';
+import { MGPValidation, Set } from '@everyboard/lib';
 
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
 import { TopologicGameComponent } from '../../components/game-components/topologic-game-component/TopologicGameComponent';
@@ -22,6 +22,7 @@ import { TopologicGameComponent } from '../../components/game-components/topolog
     templateUrl: './connect-six.component.html',
     styleUrls: ['../../components/game-components/game-component/game-component.scss'],
     imports: [NgClass],
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConnectSixComponent extends TopologicGameComponent<
     ConnectSixRules,

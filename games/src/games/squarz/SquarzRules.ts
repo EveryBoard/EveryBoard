@@ -104,7 +104,7 @@ export class SquarzRules extends ConfigurableRules<SquarzMove, SquarzState, Squa
                 resultingState = resultingState.withPieceAt(neighbor, player);
             }
         }
-        return new SquarzState(resultingState.board, resultingState.turn + 1);
+        return resultingState.incrementTurn();
     }
 
     public override getGameStatus(node: SquarzNode, config: SquarzConfig): GameStatus {

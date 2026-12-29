@@ -67,7 +67,7 @@ describe('DiamMove', () => {
             new DiamMoveShift(new Coord(3, 3), 'counterclockwise'),
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(DiamMoveEncoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(DiamMoveEncoder, move);
         }
     });
 

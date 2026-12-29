@@ -4,7 +4,7 @@ import { GameNode } from '../../../jscaip/AI/GameNode';
 import { Coord } from '../../../jscaip/Coord';
 import { GameStatus } from '../../../jscaip/GameStatus';
 import { Player } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { ConfigurableRules } from '../../../jscaip/Rules';
 import { Table, TableUtils } from '../../../jscaip/TableUtils';
 import { Orthogonal } from '../../../jscaip/direction/Orthogonal';
@@ -37,7 +37,7 @@ export type MancalaDistributionResult = {
     resultingState: MancalaState;
 
     endsUpInStore: boolean;
-}
+};
 
 export type MancalaDropResult = {
 
@@ -46,7 +46,7 @@ export type MancalaDropResult = {
     capturedSum: number;
 
     resultingState: MancalaState;
-}
+};
 
 export class MancalaNode extends GameNode<MancalaMove, MancalaState> {}
 
@@ -294,11 +294,7 @@ export abstract class MancalaRules<C extends MancalaConfig = MancalaConfig>
             const monsoonResult: MancalaCaptureResult = this.sharedMonsoon(captureResult);
             resultingState = monsoonResult.resultingState;
         }
-        return new MancalaState(
-            resultingState.board,
-            resultingState.turn + 1,
-            resultingState.scores,
-        );
+        return resultingState.incrementTurn();
     }
 
     /**

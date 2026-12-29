@@ -5,10 +5,9 @@ import { RulesConfigDescription } from '../../config/RulesConfigDescription';
 import { RulesConfigDescriptionLocalizable } from '../../config/RulesConfigDescriptionLocalizable';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord, CoordFailure } from '../../jscaip/Coord';
-import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { TableUtils } from '../../jscaip/TableUtils';
@@ -18,6 +17,7 @@ import { MGPValidators } from '../../utils/MGPValidator';
 import { PenteConfig } from './PenteConfig';
 import { PenteMove } from './PenteMove';
 import { PenteState } from './PenteState';
+import { NInARowHelper } from '../../jscaip/NInARowHelper';
 
 export class PenteNode extends GameNode<PenteMove, PenteState> {}
 
@@ -82,14 +82,17 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
     ): PenteState {
         const player: Player = state.getCurrentPlayer();
         const newBoard: PlayerOrNone[][] = state.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x]= player;
+        newBoard[move.coord.y][move.coord.x] = player;
         const capturedPieces: Coord[] = this.getCaptures(move.coord, state, config, player);
         for (const captured of capturedPieces) {
             newBoard[captured.y][captured.x] = PlayerOrNone.NONE;
         }
         const captures: PlayerNumberMap = state.captures.getCopy();
         captures.add(player, capturedPieces.length);
-        return new PenteState(newBoard, captures, state.turn + 1);
+        return state
+            .withBoard(newBoard)
+            .withCaptures(captures)
+            .incrementTurn();
     }
 
     public getCaptures(coord: Coord, state: PenteState, config: PenteConfig, player: Player): Coord[] {
@@ -135,8 +138,8 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
     }
 
-    public getHelper(config: PenteConfig): EightDirectionNInARowHelper<PlayerOrNone> {
-        return new EightDirectionNInARowHelper(Utils.identity, config.nInARow);
+    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone, PenteState> {
+        return new NInARowHelper(Utils.identity, config.nInARow);
     }
 
     private stillHaveEmptySquare(state: PenteState): boolean {

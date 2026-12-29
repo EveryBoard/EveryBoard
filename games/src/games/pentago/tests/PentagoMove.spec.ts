@@ -56,7 +56,7 @@ describe('PentagoMove', () => {
             PentagoMove.withRotation(2, 3, 0, false),
         ];
         for (const move of moves) {
-            EncoderTestUtils.expectToBeBijective(PentagoMove.encoder, move);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(PentagoMove.encoder, move);
         }
     });
 

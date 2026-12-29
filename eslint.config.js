@@ -16,6 +16,8 @@ const googleRules = { ...google.rules };
 // disabled valid-jsdoc and configured require-jsdoc not to require anything.
 delete googleRules['require-jsdoc'];
 delete googleRules['valid-jsdoc'];
+// Use the TypeScript-aware semicolon rule in place of Google's core rule.
+delete googleRules['semi'];
 
 module.exports = [{
     ignores: [
@@ -102,6 +104,7 @@ module.exports = [{
         '@angular-eslint/no-output-rename': ['warn'],
         '@angular-eslint/component-class-suffix': ['warn'],
         '@angular-eslint/prefer-on-push-component-change-detection': ['off'],
+        '@stylistic/ts/semi': ['error', 'always'],
         '@stylistic/ts/member-delimiter-style': [
             'error',
             {
@@ -127,7 +130,16 @@ module.exports = [{
                 },
             },
         ],
-        '@stylistic/ts/function-paren-newline': ['error', 'multiline-arguments'],
+        '@stylistic/ts/list-style': ['error', {
+            overrides: {
+                '[]': 'off',
+                '{}': 'off',
+                '<>': 'off',
+                IfStatement: 'off',
+                TSDeclareFunction: 'off',
+                TSFunctionType: 'off',
+            },
+        }],
         '@typescript-eslint/no-unnecessary-condition': ['warn'],
         '@typescript-eslint/no-unnecessary-type-arguments': ['warn'],
         '@typescript-eslint/no-unnecessary-type-assertion': ['warn'],

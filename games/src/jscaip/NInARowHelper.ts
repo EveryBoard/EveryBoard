@@ -4,14 +4,19 @@ import { BoardValue } from './AI/BoardValue';
 import { Coord } from './Coord';
 import { Player, PlayerOrNone } from './Player';
 import { Direction } from './direction/Direction';
-import { GameStateWithCoords } from './state/GameStateWithCoords';
+import { EightDirection } from './direction/EightDirection';
+import { GameStateWithTable } from './state/GameStateWithTable';
 
-export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Direction> {
+export class AbstractNInARowHelper<
+    T extends NonNullable<unknown>,
+    S extends GameStateWithTable<T, S>,
+    D extends Direction = EightDirection,
+> {
 
     private readonly axes: ReadonlyArray<D>;
 
     public constructor(
-        private readonly getOwner: (piece: T, state?: GameStateWithCoords<T>) => PlayerOrNone,
+        private readonly getOwner: (piece: T, state?: S) => PlayerOrNone,
         private readonly N: number,
         private readonly directions: ReadonlyArray<D>,
     ) {
@@ -27,7 +32,7 @@ export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Di
         this.axes = axes;
     }
 
-    public getBoardValue(state: GameStateWithCoords<T>): BoardValue {
+    public getBoardValue(state: S): BoardValue {
         let score: number = 0;
         for (const coordAndContent of state.getCoordsAndContents()) {
             const piece: T = coordAndContent.content;
@@ -44,7 +49,7 @@ export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Di
         return BoardValue.of(score);
     }
 
-    public getSquareScore(state: GameStateWithCoords<T>, coord: Coord): number {
+    public getSquareScore(state: S, coord: Coord): number {
         const piece: T = state.getPieceAt(coord);
         const player: Player = this.getOwner(piece, state) as Player;
         Utils.assert(player.isPlayer(), 'getSquareScore should not be called with PlayerOrNone.NONE piece');
@@ -92,7 +97,8 @@ export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Di
     }
 
     private getNumberOfFreeSpacesAndPlayers(
-        state: GameStateWithCoords<T>,
+        // public getNumberOfFreeSpacesAndAllies(
+        state: S,
         i: Coord,
         dir: D,
         player: Player,
@@ -139,7 +145,7 @@ export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Di
         return MGPOptional.of(coord.getNext(dir, distance));
     }
 
-    public getVictoriousCoord(state: GameStateWithCoords<T>): Coord[] {
+    public getVictoriousCoord(state: S): Coord[] {
         const coords: Coord[] = [];
         for (const coordAndContents of state.getCoordsAndContents()) {
             if (this.getOwner(coordAndContents.content, state).isPlayer()) {
@@ -151,6 +157,18 @@ export abstract class NInARowHelper<T extends NonNullable<unknown>, D extends Di
             }
         }
         return coords;
+    }
+
+}
+
+export class NInARowHelper<T extends NonNullable<unknown>, S extends GameStateWithTable<T, S>>
+    extends AbstractNInARowHelper<T, S> {
+
+    public constructor(
+        getOwner: (piece: T, state?: S) => PlayerOrNone,
+        N: number,
+    ) {
+        super(getOwner, N, EightDirection.EIGHT_DIRECTIONS);
     }
 
 }

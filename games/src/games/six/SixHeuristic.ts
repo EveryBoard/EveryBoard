@@ -4,7 +4,7 @@ import { AlignmentHeuristic, AlignmentStatus, BoardInfo } from '../../jscaip/AI/
 import { BoardValue } from '../../jscaip/AI/BoardValue';
 import { Coord } from '../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { HexaDirection } from '../../jscaip/direction/HexaDirection';
 
 import { SixMove } from './SixMove';

@@ -10,7 +10,7 @@ export type LodestoneCaptures = {
     bottom: number;
     left: number;
     right: number;
-}
+};
 
 export class LodestoneMove extends MoveCoord {
 

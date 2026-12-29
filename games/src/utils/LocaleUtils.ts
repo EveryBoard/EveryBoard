@@ -1,4 +1,4 @@
-export type Localized = () => string
+export type Localized = () => string;
 
 export class LocaleUtils {
     public static getNavigatorLanguage(): string | null {

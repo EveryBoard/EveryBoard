@@ -2,18 +2,14 @@ import { MGPOptional } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Table, TableUtils } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
 import { GoPhase } from './GoPhase';
 import { GoPiece } from './GoPiece';
 
-export class GoState extends GameStateWithTable<GoPiece> {
-
-    public static of(oldState: GoState, newBoard: Table<GoPiece>): GoState {
-        return oldState.withBoard(newBoard);
-    }
+export class GoState extends GameStateWithTable<GoPiece, GoState> {
 
     public static getStartingBoard(width: number, height: number): GoPiece[][] {
         return TableUtils.create(width, height, GoPiece.EMPTY);
@@ -39,6 +35,16 @@ export class GoState extends GameStateWithTable<GoPiece> {
         this.phase = phase;
     }
 
+    public override withBoardAndTurn(board: Table<GoPiece>, turn: number): GoState {
+        return new GoState(
+            board,
+            this.captured,
+            turn,
+            this.koCoord,
+            this.phase,
+        );
+    }
+
     public getCapturedCopy(): PlayerNumberMap {
         return this.captured.getCopy();
     }
@@ -49,26 +55,6 @@ export class GoState extends GameStateWithTable<GoPiece> {
 
     public isTerritory(coord: Coord): boolean {
         return this.getPieceAt(coord).isTerritory();
-    }
-
-    public withBoard(board: Table<GoPiece>): GoState {
-        return new GoState(
-            board,
-            this.captured,
-            this.turn,
-            this.koCoord,
-            this.phase,
-        );
-    }
-
-    public incrementTurn(): GoState {
-        return new GoState(
-            this.board,
-            this.captured,
-            this.turn + 1,
-            this.koCoord,
-            this.phase,
-        );
     }
 
     public withCaptures(newCaptured: PlayerNumberMap): GoState {
@@ -104,15 +90,6 @@ export class GoState extends GameStateWithTable<GoPiece> {
             this.turn,
             this.koCoord,
             newPhase,
-        );
-    }
-
-    public withPieceAt(coord: Coord, value: GoPiece): GoState {
-        return GameStateWithTable.withPieceAt(
-            this,
-            coord,
-            value,
-            GoState.of,
         );
     }
 

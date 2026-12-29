@@ -1,8 +1,9 @@
-import { ArrayUtils, MGPMap, MGPOptional, Utils } from '@everyboard/lib';
+import { ArrayUtils, MGPOptional, Utils } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Table } from '../../jscaip/TableUtils';
 import { GameStateWithTable } from '../../jscaip/state/GameStateWithTable';
 
@@ -159,9 +160,26 @@ export namespace LodestonePressurePlates {
 
 }
 
-export type LodestonePositions = MGPMap<Player, Coord>;
+export type LodestonePositions = PlayerMap<MGPOptional<Coord>>;
 
-export class LodestoneState extends GameStateWithTable<LodestonePiece> {
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export namespace LodestonePositions {
+
+    export function empty(): LodestonePositions {
+        return PlayerMap.ofValues(MGPOptional.empty(), MGPOptional.empty());
+    }
+
+    export function from(entries: ReadonlyArray<{ key: Player; value: Coord }>): LodestonePositions {
+        const positions: LodestonePositions = empty();
+        for (const entry of entries) {
+            positions.put(entry.key, MGPOptional.of(entry.value));
+        }
+        return positions;
+    }
+
+}
+
+export class LodestoneState extends GameStateWithTable<LodestonePiece, LodestoneState> {
 
     public static readonly SIZE: number = 8;
 
@@ -179,8 +197,16 @@ export class LodestoneState extends GameStateWithTable<LodestonePiece> {
         super(board, turn);
     }
 
-    public withBoard(board: Table<LodestonePiece>): LodestoneState {
-        return new LodestoneState(board, this.turn, this.lodestones, this.pressurePlates);
+    public override withBoardAndTurn(board: Table<LodestonePiece>, turn: number): LodestoneState {
+        return new LodestoneState(board, turn, this.lodestones, this.pressurePlates);
+    }
+
+    public withLodestones(lodestones: LodestonePositions): LodestoneState {
+        return new LodestoneState(this.board, this.turn, lodestones, this.pressurePlates);
+    }
+
+    public withPressurePlates(pressurePlates: LodestonePressurePlates): LodestoneState {
+        return new LodestoneState(this.board, this.turn, this.lodestones, pressurePlates);
     }
 
     public remainingSpaces(): number {

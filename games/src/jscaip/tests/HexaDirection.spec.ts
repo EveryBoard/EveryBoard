@@ -33,7 +33,7 @@ describe('HexaDirection', () => {
     it('should have a bijective encoder', () => {
         for (let i: number = 0; i < 6; i++) {
             const dir: HexaDirection = HexaDirection.factory.all[i];
-            EncoderTestUtils.expectToBeBijective(HexaDirection.encoder, dir);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(HexaDirection.encoder, dir);
         }
     });
 

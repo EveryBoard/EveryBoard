@@ -1,11 +1,11 @@
 import { Coord } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Table, TableUtils } from '../../jscaip/TableUtils';
 import { HexagonalGameState } from '../../jscaip/state/HexagonalGameState';
 
-export class GipfState extends HexagonalGameState<FourStatePiece> {
+export class GipfState extends HexagonalGameState<FourStatePiece, GipfState> {
 
     public constructor(
         board: Table<FourStatePiece>,
@@ -14,6 +14,10 @@ export class GipfState extends HexagonalGameState<FourStatePiece> {
         public readonly capturedPieces: PlayerNumberMap,
     ) {
         super(turn, board, 7, 7, [3, 2, 1], FourStatePiece.EMPTY);
+    }
+
+    protected override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): GipfState {
+        return new GipfState(board, turn, this.sidePieces, this.capturedPieces);
     }
 
     public getScores(): PlayerNumberMap {
@@ -33,12 +37,6 @@ export class GipfState extends HexagonalGameState<FourStatePiece> {
 
     public getNumberOfPiecesCaptured(player: Player): number {
         return this.capturedPieces.get(player);
-    }
-
-    public override setAtUnsafe(coord: Coord, v: FourStatePiece): this {
-        const newBoard: FourStatePiece[][] = TableUtils.copy(this.board);
-        newBoard[coord.y][coord.x] = v;
-        return new GipfState(newBoard, this.turn, this.sidePieces, this.capturedPieces) as this;
     }
 
     public override isOnBoard(coord: Coord): boolean {

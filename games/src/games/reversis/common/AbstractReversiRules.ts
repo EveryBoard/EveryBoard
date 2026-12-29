@@ -5,7 +5,7 @@ import { GameNode } from '../../../jscaip/AI/GameNode';
 import { Coord } from '../../../jscaip/Coord';
 import { GameStatus } from '../../../jscaip/GameStatus';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';
-import { PlayerNumberMap } from '../../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { ConfigurableRules } from '../../../jscaip/Rules';
 import { RulesFailure } from '../../../jscaip/RulesFailure';
 import { TableUtils } from '../../../jscaip/TableUtils';
@@ -198,9 +198,7 @@ export abstract class AbstractReversiRules extends ConfigurableRules<
     }
 
     public nextPlayerCanOnlyPass(reversiState: ReversiState, config: ReversiConfig): boolean {
-        const nextBoard: PlayerOrNone[][] = reversiState.getCopiedBoard();
-        const nextTurn: number = reversiState.turn + 1;
-        const nextState: ReversiState = new ReversiState(nextBoard, nextTurn);
+        const nextState: ReversiState = reversiState.incrementTurn();
         return this.playerCanOnlyPass(nextState, config);
     }
 

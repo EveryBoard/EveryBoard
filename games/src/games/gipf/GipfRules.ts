@@ -9,7 +9,7 @@ import { GipfCapture } from '../../jscaip/GipfProjectHelper';
 import { HexaLine } from '../../jscaip/HexaLine';
 import { FlatHexaOrientation } from '../../jscaip/HexaOrientation';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Rules } from '../../jscaip/Rules';
 import { Table } from '../../jscaip/TableUtils';
 import { HexaDirection } from '../../jscaip/direction/HexaDirection';
@@ -18,7 +18,7 @@ import { GipfFailure } from './GipfFailure';
 import { GipfMove, GipfPlacement } from './GipfMove';
 import { GipfState } from './GipfState';
 
-export type GipfLegalityInformation = GipfState
+export type GipfLegalityInformation = GipfState;
 
 export class GipfNode extends GameNode<GipfMove, GipfState> {}
 
@@ -56,12 +56,7 @@ export class GipfRules extends Rules<GipfMove, GipfState, GipfLegalityInformatio
         _config: EmptyRulesConfig,
         computedState: GipfLegalityInformation,
     ): GipfState {
-        return new GipfState(
-            computedState.board,
-            computedState.turn + 1,
-            computedState.sidePieces,
-            computedState.capturedPieces,
-        );
+        return computedState.incrementTurn();
     }
 
     public static applyCaptures(

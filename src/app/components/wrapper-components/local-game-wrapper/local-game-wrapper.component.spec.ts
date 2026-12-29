@@ -184,11 +184,11 @@ describe('LocalGameWrapperComponent (game phase)', () => {
     }));
 
     it('should show score if needed', fakeAsync(async() => {
-        testUtils.getGameComponent().scores = MGPOptional.empty();
+        testUtils.getGameComponent().scores.set(MGPOptional.empty());
         testUtils.expectElementNotToExist('#score-0');
         testUtils.expectElementNotToExist('#score-1');
 
-        testUtils.getGameComponent().scores = MGPOptional.of(PlayerNumberMap.of(0, 0));
+        testUtils.getGameComponent().scores.set(MGPOptional.of(PlayerNumberMap.of(0, 0)));
         testUtils.forceChangeDetection();
 
         testUtils.expectElementToExist('#score-0');
@@ -807,7 +807,7 @@ describe('LocalGameWrapperComponent (game phase)', () => {
             testUtils.selectAIPlayer(Player.ZERO);
             expect(testUtils.getGameComponent().state().turn).toBe(0);
             testUtils.expectElementNotToExist('#take-back');
-            tick( LocalGameWrapperComponent.AI_TIMEOUT);
+            tick(LocalGameWrapperComponent.AI_TIMEOUT);
             expect(testUtils.getGameComponent().state().turn).toBe(1);
             testUtils.expectElementNotToExist('#take-back');
 

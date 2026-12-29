@@ -8,11 +8,13 @@ import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord } from '../../jscaip/Coord';
 import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
+import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { PlayerMap } from '../../jscaip/PlayerMap';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { TableUtils } from '../../jscaip/TableUtils';
+import { EightDirection } from '../../jscaip/direction/EightDirection';
 import { Debug } from '../../utils/Debug';
 import { MGPValidators } from '../../utils/MGPValidator';
 
@@ -49,6 +51,7 @@ export class EncapsuleRules extends ConfigurableRules<
     private static singleton: MGPOptional<EncapsuleRules> = MGPOptional.empty();
 
     private static readonly helpers: MGPMap<number, EightDirectionNInARowHelper<EncapsuleSpace>> = new MGPMap();
+    private static readonly _helpers: MGPMap<number, NInARowHelper<EncapsuleSpace, EightDirection>> = new MGPMap();
 
     public static readonly RULES_CONFIG_DESCRIPTION: RulesConfigDescription<EncapsuleConfig> =
         new RulesConfigDescription<EncapsuleConfig>({
@@ -100,12 +103,13 @@ export class EncapsuleRules extends ConfigurableRules<
         return PlayerMap.ofValues(playerZero, playerOne);
     }
 
-    public getHelper(config: EncapsuleConfig): EightDirectionNInARowHelper<EncapsuleSpace> {
+    public getHelper(config: EncapsuleConfig): NInARowHelper<EncapsuleSpace, EncapsuleState> {
         if (EncapsuleRules.helpers.containsKey(config.nInARow) === false) {
-            const helper: EightDirectionNInARowHelper<EncapsuleSpace> = new EightDirectionNInARowHelper<EncapsuleSpace>(
-                (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
-                config.nInARow,
-            );
+            const helper: NInARowHelper<EncapsuleSpace, EncapsuleState> =
+                new NInARowHelper<EncapsuleSpace, EncapsuleState>(
+                    (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
+                    config.nInARow,
+                );
             EncapsuleRules.helpers.set(config.nInARow, helper);
         }
         return EncapsuleRules.helpers.get(config.nInARow).get();
@@ -202,12 +206,11 @@ export class EncapsuleRules extends ConfigurableRules<
         _config: EncapsuleConfig,
         newLandingSpace: EncapsuleLegalityInformation,
     ): EncapsuleState {
-        const newBoard: EncapsuleSpace[][] = state.getCopiedBoard();
+        let resultingState: EncapsuleState = state;
         const currentPlayer: Player = state.getCurrentPlayer();
         const newRemainingPiecesMap: EncapsuleRemainingPieces = state.getRemainingPiecesCopy();
         const newRemainingPiece: EncapsuleSizeToNumberMap = newRemainingPiecesMap.get(currentPlayer).getCopy();
-        const newTurn: number = state.turn + 1;
-        newBoard[move.landingCoord.y][move.landingCoord.x] = newLandingSpace;
+        resultingState = resultingState.withPieceAt(move.landingCoord, newLandingSpace);
         let movingPiece: EncapsulePiece;
         if (move.isDropping()) {
             movingPiece = move.piece.get();
@@ -215,13 +218,15 @@ export class EncapsuleRules extends ConfigurableRules<
             newRemainingPiecesMap.put(currentPlayer, newRemainingPiece);
         } else {
             const startingCoord: Coord = move.startingCoord.get();
-            const oldStartingSpace: EncapsuleSpace = newBoard[startingCoord.y][startingCoord.x];
+            const oldStartingSpace: EncapsuleSpace = resultingState.getPieceAt(startingCoord);
             const removalResult: {removedSpace: EncapsuleSpace; removedPiece: EncapsulePiece} =
                 oldStartingSpace.removeBiggest();
-            newBoard[startingCoord.y][startingCoord.x] = removalResult.removedSpace;
+            resultingState = resultingState.withPieceAt(startingCoord, removalResult.removedSpace);
             movingPiece = removalResult.removedPiece;
         }
-        return new EncapsuleState(newBoard, newTurn, newRemainingPiecesMap, state.nbOfPieceSize);
+        return resultingState
+            .incrementTurn()
+            .withRemainingPieces(newRemainingPiecesMap);
     }
 
     public override getGameStatus(node: EncapsuleNode, config: EncapsuleConfig): GameStatus {

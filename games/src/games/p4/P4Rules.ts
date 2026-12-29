@@ -49,7 +49,7 @@ export class P4Rules extends ConfigurableRules<P4Move, P4State, P4Config> {
         return P4Rules.singleton.get();
     }
 
-    public readonly P4_HELPER: EightDirectionNInARowHelper<PlayerOrNone>;
+    public readonly P4_HELPER: NInARowHelper<PlayerOrNone, P4State>;
 
     private constructor() {
         super();
@@ -71,15 +71,11 @@ export class P4Rules extends ConfigurableRules<P4Move, P4State, P4Config> {
 
     public override applyLegalMove(move: P4Move, state: P4State, _config: P4Config, _info: void): P4State {
         const x: number = move.x;
-        const board: PlayerOrNone[][] = state.getCopiedBoard();
-        const y: number = P4Rules.get().getLowestUnoccupiedSpace(board, x);
-
-        const turn: number = state.turn;
-
-        board[y][x] = state.getCurrentPlayer();
-
-        const resultingState: P4State = new P4State(board, turn + 1);
-        return resultingState;
+        const y: number = P4Rules.get().getLowestUnoccupiedSpace(state.board, x);
+        const player: PlayerOrNone = state.getCurrentPlayer();
+        return state
+            .withPieceAt(new Coord(x, y), player)
+            .incrementTurn();
     }
 
     public override isLegal(move: P4Move, state: P4State): MGPValidation {

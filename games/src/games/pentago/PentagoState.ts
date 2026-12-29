@@ -7,7 +7,7 @@ import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneG
 
 import { PentagoMove } from './PentagoMove';
 
-export class PentagoState extends PlayerOrNoneGameStateWithTable {
+export class PentagoState extends PlayerOrNoneGameStateWithTable<PentagoState> {
 
     public static readonly SIZE: number = 6;
 
@@ -31,6 +31,10 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable {
     public constructor(board: Table<PlayerOrNone>, turn: number) {
         super(board, turn);
         this.neutralBlocks = this.getBlocksNeutralities();
+    }
+
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): PentagoState {
+        return new PentagoState(board, turn);
     }
 
     private getBlocksNeutralities(): number[] {
@@ -68,9 +72,7 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable {
     }
 
     public applyLegalDrop(move: PentagoMove): PentagoState {
-        const newBoard: PlayerOrNone[][] = this.getCopiedBoard();
-        newBoard[move.coord.y][move.coord.x] = this.getCurrentPlayer();
-        return new PentagoState(newBoard, this.turn);
+        return this.withPieceAt(move.coord, this.getCurrentPlayer());
     }
 
     public applyLegalMove(move: PentagoMove): PentagoState {
@@ -95,7 +97,7 @@ export class PentagoState extends PlayerOrNoneGameStateWithTable {
                 }
             }
         }
-        return new PentagoState(newBoard, this.turn + 1);
+        return this.withBoard(newBoard).incrementTurn();
     }
 
     public blockIsNeutral(blockIndex: number): boolean {

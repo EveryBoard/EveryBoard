@@ -6,7 +6,7 @@ import { Coord } from '../../jscaip/Coord';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { HexaLine } from '../../jscaip/HexaLine';
 import { Player } from '../../jscaip/Player';
-import { PlayerNumberMap } from '../../jscaip/PlayerMap';
+import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
 import { Rules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { Table } from '../../jscaip/TableUtils';
@@ -63,8 +63,7 @@ export class YinshRules extends Rules<YinshMove, YinshState, YinshLegalityInform
         _config: EmptyRulesConfig,
         info: YinshState,
     ): YinshState {
-        const stateWithoutTurn: YinshState = info;
-        return new YinshState(stateWithoutTurn.board, stateWithoutTurn.sideRings, stateWithoutTurn.turn + 1);
+        return info.incrementTurn();
     }
 
     public applyCaptures(captures: ReadonlyArray<YinshCapture>, state: YinshState): YinshState {

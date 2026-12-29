@@ -58,7 +58,7 @@ export type ConnectSixConfig = {
 
     boardSize: number;
 
-}
+};
 
 type HelperMap = MGPMap<ConnectSixConfig, TopologicNInARowHelper<FourStatePiece, Direction>>;
 
@@ -116,6 +116,13 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         }
         return ConnectSixRules.helpers.get(config).get();
     }
+
+    // public static readonly CONNECT_SIX_HELPER: TopologicNInARowHelper<PlayerOrNone, ConnectSixState> =
+    //     new TopologicNInARowHelper(Utils.identity, 6);
+
+    // public static getVictoriousSpaces(state: ConnectSixState, config: ConnectSixConfig): Coord[] {
+    //     return ConnectSixRules.getHelper(config).getVictoriousCoord(state);
+    // }
 
     private static getTopology(config: ConnectSixConfig): Topology<Direction> {
         return TopologyMap.get(config.topology);

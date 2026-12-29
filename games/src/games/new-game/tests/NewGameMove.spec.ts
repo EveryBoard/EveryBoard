@@ -28,12 +28,12 @@ describe('NewGameMove', () => {
 
         it('should be bijective', () => {
             // We want to ensure that decoding an encoded move returns the same move.
-            // Use `EncoderTestUtils.expectToBeBijective` for this.
+            // Use `EncoderTestUtils.expectToHaveInverseEncodeAndDecode` for this.
             const moves: NewGameMove[] = [
                 // Some of your moves
             ];
             for (const move of moves) {
-                EncoderTestUtils.expectToBeBijective(NewGameMove.encoder, move);
+                EncoderTestUtils.expectToHaveInverseEncodeAndDecode(NewGameMove.encoder, move);
             }
         });
 
