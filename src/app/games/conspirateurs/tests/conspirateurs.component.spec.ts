@@ -125,9 +125,25 @@ describe('ConspirateursComponent', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 40);
             const lastDrop: ConspirateursMoveDrop = ConspirateursMoveDrop.of(new Coord(7, 9));
-            const previousBoard: PlayerOrNone[][] = state.getCopiedBoard();
-            previousBoard[lastDrop.coord.y][lastDrop.coord.x] = _;
-            const previousState: ConspirateursState = new ConspirateursState(previousBoard, 39);
+            const previousState: ConspirateursState = new ConspirateursState([
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, O, X, O, _, X, _, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, O, X, _, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, _, O, X, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, _, X, O, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, _, O, X, O, X, O, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+            ], 39);
             await testUtils.setupStateWithPreviousMove(state, previousState, lastDrop);
         });
 

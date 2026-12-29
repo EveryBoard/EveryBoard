@@ -332,10 +332,23 @@ describe('PylosComponent', () => {
 
         it('should hide the last move during a move attempt and restore it when cancelling', fakeAsync(async() => {
             // Given a board displaying the previous move
-            const previousBoard: PlayerOrNone[][][] = climbableBoard.map(
-                (level: PlayerOrNone[][]) => level.map((row: PlayerOrNone[]) => [...row]),
-            );
-            previousBoard[0][0][1] = _;
+            const previousBoard: PlayerOrNone[][][] = [
+                [
+                    [O, _, _, _],
+                    [X, O, _, _],
+                    [_, _, _, _],
+                    [_, _, _, O],
+                ], [
+                    [_, _, _],
+                    [_, _, _],
+                    [_, _, _],
+                ], [
+                    [_, _],
+                    [_, _],
+                ], [
+                    [_],
+                ],
+            ];
             const previousState: PylosState = new PylosState(previousBoard, 1);
             const state: PylosState = new PylosState(climbableBoard, 2);
             const previousMove: PylosMove = PylosMove.ofDrop(new PylosCoord(1, 0, 0), []);
