@@ -18,7 +18,6 @@ import { NotFoundComponent } from '../../normal-component/not-found/not-found.co
 import { OnlineGameCreationComponent } from '../../normal-component/online-game-creation/online-game-creation.component';
 import { GameWrapperMessages } from '../GameWrapper';
 import { LocalGameConfigurationComponent } from '../local-game-configuration/local-game-configuration.component';
-import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 
 import { TutorialFailure } from './TutorialFailure';
 import { TutorialStep, TutorialStepAnyMove } from './TutorialStep';
@@ -1359,7 +1358,7 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
         it('should provide initial default config to game component when no config is provided', fakeAsync(async() => {
             // Given any tutorial for a game that has a specific default config
             const defaultRulesConfig: RulesConfig = { maisQuellesBellesChaussettes: 42 };
-            spyOn(RulesConfigUtils, 'getGameDefaultConfig').and.returnValue(defaultRulesConfig);
+            spyOn(testUtils.getGameComponent().rules, 'getDefaultRulesConfig').and.returnValue(defaultRulesConfig as QuartoConfig);
 
             // When calling getConfig
             const actualDefaultRulesConfig: RulesConfig = testUtils.getComponent().getConfig();
@@ -1371,7 +1370,6 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
         it('should provide custom config to game component when providen', fakeAsync(async() => {
             // Given any tutorial for a game that has a specific default config
             const customConfig: QuartoConfig = { playerOneLevel: 2, playerZeroLevel: 2 };
-            spyOn(RulesConfigUtils, 'getGameDefaultConfig').and.returnValue(customConfig);
             const state: QuartoState = QuartoRules.get().getInitialState(customConfig);
             const tutorial: TutorialStep[] = [
                 TutorialStep.forClick(

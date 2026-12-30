@@ -18,7 +18,6 @@ import { ConnectedUserServiceMock } from '../../../services/tests/ConnectedUserS
 import { GameServiceMock } from '../../../services/tests/GameServiceMock.spec';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { AbstractGameComponent } from '../../game-components/game-component/AbstractGameComponent';
-import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 
 import { OGWCTimeManagerService } from './OGWCTimeManagerService';
 import { OnlineGameWrapperComponent } from './online-game-wrapper.component';
@@ -75,11 +74,11 @@ export async function prepareStartedGameFor<T extends AbstractGameComponent>(
     game: string,
     preparationOptions: PreparationOptions = PreparationOptions.defaultOptions,
 ): Promise<PreparationResult<T>> {
-    const defaultConfig: RulesConfig = RulesConfigUtils.getGameDefaultConfig(game);
-    const rulesConfig: RulesConfig = preparationOptions.config.getOrElse(defaultConfig);
     const testUtils: ComponentTestUtils<T, MinimalUser> = await ComponentTestUtils.basic(game);
     ConnectedUserServiceMock.setUser(user);
     testUtils.prepareFixture(OnlineGameWrapperComponent);
+    const defaultConfig: RulesConfig = testUtils.getComponent().getRulesConfigDescription().getDefaultConfig().config;
+    const rulesConfig: RulesConfig = preparationOptions.config.getOrElse(defaultConfig);
     if (preparationOptions.runClocks === false) {
         spyOn(TestBed.inject(OGWCTimeManagerService), 'resumeTimers').and.callFake(async() => {});
     }

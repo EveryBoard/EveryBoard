@@ -420,7 +420,7 @@ describe('TutorialGameWrapperComponent (games)', () => {
                         .getGameComponent();
                 const rules: SuperRules<Move, GameState, RulesConfig, unknown> = gameComponent.rules;
                 const steps: TutorialStep[] = gameComponent.tutorial;
-                const gameInfoConfig: RulesConfig = gameInfo.getRulesConfig();
+                const gameInfoConfig: RulesConfig = rules.getDefaultRulesConfig();
                 for (const step of steps) {
                     const config: RulesConfig = step.config.getOrElse(gameInfoConfig);
                     const state: GameState = step.state;

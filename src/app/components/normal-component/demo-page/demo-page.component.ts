@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { GameNode } from '@everyboard/games';
 import { AbstractNode } from '@everyboard/games';
@@ -11,7 +12,7 @@ import { MGPFallible, MGPOptional } from '@everyboard/lib';
 
 import { DemoNodeInfo, DemoCardWrapperComponent } from '../../wrapper-components/demo-card-wrapper/demo-card-wrapper.component';
 import { TutorialStep } from '../../wrapper-components/tutorial-game-wrapper/TutorialStep';
-import { GameInfo } from '../pick-game/GameInfo';
+import { GameDefinition } from '../pick-game/GameInfo';
 
 @Component({
     selector: 'app-demo-page',
@@ -21,6 +22,7 @@ import { GameInfo } from '../pick-game/GameInfo';
 })
 export class DemoPageComponent {
 
+    private readonly definitions: ReadonlyMap<string, GameDefinition> = inject(ActivatedRoute).snapshot.data['definitions'];
     private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
     public numberOfColumns: FormControl = new FormControl(5);
@@ -53,16 +55,15 @@ export class DemoPageComponent {
     }
 
     public getDemoNodes(): DemoNodeInfo[] {
-        const allGames: GameInfo[] = GameInfo.getAllGames();
         // Create a game card for each demo node of each game
         const demoNodes: DemoNodeInfo[] = [];
-        for (const gameInfo of allGames) {
-            const steps: TutorialStep[] = gameInfo.tutorial.tutorial;
-            const rules: AbstractRules = gameInfo.rules;
-            const defaultConfig: RulesConfig = gameInfo.getRulesConfig();
+        for (const [urlName, definition] of this.definitions) {
+            const steps: TutorialStep[] = definition.tutorial.tutorial;
+            const rules: AbstractRules = definition.rules;
+            const defaultConfig: RulesConfig = definition.getRulesConfig();
             for (const step of steps) {
                 const nodeFromStep: DemoNodeInfo =
-                    this.getNodeFromStep(step, rules, defaultConfig, gameInfo.urlName);
+                    this.getNodeFromStep(step, rules, defaultConfig, urlName);
                 demoNodes.push(nodeFromStep);
             }
         }

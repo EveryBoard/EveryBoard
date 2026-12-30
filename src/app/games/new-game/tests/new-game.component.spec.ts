@@ -4,7 +4,7 @@ import { NewGameMove } from '@everyboard/games/new-game';
 import { NewGameRules } from '@everyboard/games/new-game';
 import { NewGameState } from '@everyboard/games/new-game';
 
-import { GameInfo } from '../../../components/normal-component/pick-game/GameInfo';
+import { GameDefinition, GameInfo } from '../../../components/normal-component/pick-game/GameInfo';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { NewGameTutorial } from '../NewGameTutorial';
 import { NewGameComponent } from '../new-game.component';
@@ -16,7 +16,7 @@ describe('NewGameComponent', () => {
         // This next statement *should be removed for any real game*.
         // Instead, you should look at the README at how to add your game to the project.
         spyOn(GameInfo, 'getAllGames').and.returnValue([
-            new GameInfo('New Game', 'NewGame', NewGameComponent, new NewGameTutorial(), NewGameRules.get(), new Date('2018-08-28'), 'This is the one-line description of the game'),
+            new GameInfo('New Game', 'NewGame', async() => new GameDefinition(NewGameComponent, new NewGameTutorial(), NewGameRules.get()), new Date('2018-08-28'), 'This is the one-line description of the game'),
         ]);
         // This `testUtils` will be used throughout the test suites as a matcher for various test conditions
         testUtils = await ComponentTestUtils.forGame<NewGameComponent>('NewGame');

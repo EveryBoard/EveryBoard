@@ -27,7 +27,8 @@ import {
     ComponentTestUtils,
     ConfigureTestingModuleUtils,
 } from '../../../../utils/tests/TestUtils.spec';
-import { GameInfo } from '../../../normal-component/pick-game/GameInfo';
+import { GameDefinition, GameInfo } from '../../../normal-component/pick-game/GameInfo';
+import { Tutorial } from '../../../wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { AbstractGameComponent } from '../AbstractGameComponent';
 
 describe('GameComponent', () => {
@@ -59,6 +60,16 @@ describe('GameComponent', () => {
         expect(result.isFailure()).toBeTrue();
         expect(result.getReason()).toEqual('GameComponent: ' + errorMessage);
         expect(Utils.logError).toHaveBeenCalledWith('GameComponent', errorMessage, errorData);
+    }));
+
+    it('should use the tutorial supplied by the resolved definition', fakeAsync(async() => {
+        const game: GameInfo = GameInfo.getByUrlName('Abalone').get();
+        const definition: GameDefinition = await game.load();
+        const tutorial: Tutorial = { tutorial: definition.tutorial.tutorial.slice(0, 1) };
+        spyOn(game, 'load').and.resolveTo(new GameDefinition(definition.component, tutorial, definition.rules));
+
+        const testUtils: ComponentTestUtils<AbaloneComponent> = await ComponentTestUtils.forGame('Abalone');
+        expect(testUtils.getGameComponent().tutorial).toEqual(tutorial.tutorial);
     }));
 
     for (const gameInfo of GameInfo.getAllGames()) {

@@ -10,7 +10,6 @@ import { TaflState } from '@everyboard/games/families/tafl';
 import { Encoder, MGPFallible } from '@everyboard/lib';
 import { EncoderTestUtils } from '@everyboard/lib/testing';
 
-import { RulesConfigUtils } from '../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { TaflComponent } from '../tafl.component';
 
@@ -207,7 +206,7 @@ export function DoTaflTests<C extends TaflComponent<R, M>, R extends TaflRules<M
             const rules: R = testUtils.getGameComponent().rules;
             const encoder: Encoder<M> = testUtils.getGameComponent().encoder;
             const moveGenerator: TaflMoveGenerator<M> = new TaflMoveGenerator(rules);
-            const defaultConfig: TaflConfig = RulesConfigUtils.getGameDefaultConfig(entries.gameName);
+            const defaultConfig: TaflConfig = rules.getDefaultRulesConfig();
             const firstTurnMoves: M[] = moveGenerator
                 .getListMoves(rules.getInitialNode(defaultConfig), defaultConfig)
                 .map((move: TaflMove) => {
