@@ -29,6 +29,7 @@ import {
 } from '../../../../utils/tests/TestUtils.spec';
 import { GameDefinition, GameInfo } from '../../../normal-component/pick-game/GameInfo';
 import { Tutorial } from '../../../wrapper-components/tutorial-game-wrapper/TutorialStep';
+import { TutorialGameWrapperComponent } from '../../../wrapper-components/tutorial-game-wrapper/tutorial-game-wrapper.component';
 import { AbstractGameComponent } from '../AbstractGameComponent';
 
 describe('GameComponent', () => {
@@ -68,8 +69,10 @@ describe('GameComponent', () => {
         const tutorial: Tutorial = { tutorial: definition.tutorial.tutorial.slice(0, 1) };
         spyOn(game, 'load').and.resolveTo(new GameDefinition(definition.component, tutorial, definition.rules));
 
-        const testUtils: ComponentTestUtils<AbaloneComponent> = await ComponentTestUtils.forGame('Abalone');
-        expect(testUtils.getGameComponent().tutorial).toEqual(tutorial.tutorial);
+        const testUtils: ComponentTestUtils<AbaloneComponent> =
+            await ComponentTestUtils.forGameWithWrapper('Abalone', TutorialGameWrapperComponent);
+        testUtils.detectChanges();
+        testUtils.expectTextToBe('#infos .content .title', `${tutorial.tutorial[0].title} [1/1]`);
     }));
 
     for (const gameInfo of GameInfo.getAllGames()) {

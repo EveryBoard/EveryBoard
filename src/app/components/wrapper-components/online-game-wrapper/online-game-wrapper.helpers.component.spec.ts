@@ -77,7 +77,7 @@ export async function prepareStartedGameFor<T extends AbstractGameComponent>(
     const testUtils: ComponentTestUtils<T, MinimalUser> = await ComponentTestUtils.basic(game);
     ConnectedUserServiceMock.setUser(user);
     testUtils.prepareFixture(OnlineGameWrapperComponent);
-    const defaultConfig: RulesConfig = testUtils.getComponent().getRulesConfigDescription().getDefaultConfig().config;
+    const defaultConfig: RulesConfig = testUtils.getDefaultConfig();
     const rulesConfig: RulesConfig = preparationOptions.config.getOrElse(defaultConfig);
     if (preparationOptions.runClocks === false) {
         spyOn(TestBed.inject(OGWCTimeManagerService), 'resumeTimers').and.callFake(async() => {});

@@ -1,3 +1,4 @@
+import { DebugElement } from '@angular/core';
 import { fakeAsync, tick } from '@angular/core/testing';
 
 import { ActivatedRouteStub, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
@@ -8,21 +9,20 @@ import { DemoPageComponent } from './demo-page.component';
 
 describe('DemoPageComponent', () => {
 
+    let expectedTitles: string[];
     let testUtils: SimpleComponentTestUtils<DemoPageComponent>;
 
     beforeEach(fakeAsync(async() => {
         const route: ActivatedRouteStub = new ActivatedRouteStub();
         route.snapshot.data.definitions = await GameInfo.resolveAll();
+        expectedTitles = [];
+        for (const definition of route.snapshot.data.definitions.values()) {
+            for (const step of definition.tutorial.tutorial) {
+                expectedTitles.push(step.title);
+            }
+        }
         testUtils = await SimpleComponentTestUtils.create(DemoPageComponent, route);
         testUtils.detectChanges();
-    }));
-
-    it('should keep displaying every resolved game when the layout changes', fakeAsync(() => {
-        const games: string[] = GameInfo.getAllGames().map((game: GameInfo) => game.urlName);
-        spyOn(GameInfo, 'getAllGames').and.returnValue([]);
-        testUtils.getComponent().numberOfColumns.setValue(3);
-        const nodes: DemoNodeInfo[] = testUtils.getComponent().columns.flat();
-        expect(new Set(nodes.map((node: DemoNodeInfo) => node.name))).toEqual(new Set(games));
     }));
 
     it('should create', fakeAsync(() => {
@@ -47,16 +47,16 @@ describe('DemoPageComponent', () => {
             .toBeFalse();
     });
 
-    it('should adapt the number of columns upon change', fakeAsync(() => {
-        // Given a demo page component
-        // When changing the number of columns
-        const newNumberOfColumns: number = 3;
-        testUtils.getComponent().numberOfColumns.setValue(newNumberOfColumns);
+    it('should keep all resolved demo cards when changing the column count', fakeAsync(() => {
+        spyOn(GameInfo, 'getAllGames').and.returnValue([]);
+        testUtils.fillInput('input[type=range]', '3');
         testUtils.detectChanges();
         tick(1);
 
-        // Then the right number of columns should have been regenerated
-        expect(testUtils.findElements('.column').length).toBe(newNumberOfColumns);
+        expect(testUtils.findElements('.column').length).toBe(3);
+        const titles: string[] = testUtils.findElements('.card-header-title')
+            .map((element: DebugElement) => element.nativeElement.textContent);
+        expect(titles.sort()).toEqual(expectedTitles.sort());
     }));
 
 });

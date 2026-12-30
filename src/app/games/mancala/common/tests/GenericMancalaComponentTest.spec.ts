@@ -267,7 +267,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
         beforeEach(fakeAsync(async() => {
             const testUtils: ComponentTestUtils<C> = await ComponentTestUtils.forGame<C>(entries.gameName);
             mancalaTestUtils = new MancalaComponentTestUtils(testUtils, entries.moveGenerator);
-            defaultConfig = testUtils.getGameComponent().rules.getDefaultRulesConfig();
+            defaultConfig = testUtils.getDefaultConfig();
         }));
 
         it('should create', () => {

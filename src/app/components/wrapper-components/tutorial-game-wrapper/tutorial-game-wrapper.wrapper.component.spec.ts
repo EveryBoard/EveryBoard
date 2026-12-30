@@ -1355,16 +1355,16 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
 
     describe('getConfig', () => {
 
-        it('should provide initial default config to game component when no config is provided', fakeAsync(async() => {
-            // Given any tutorial for a game that has a specific default config
-            const defaultRulesConfig: RulesConfig = { maisQuellesBellesChaussettes: 42 };
-            spyOn(testUtils.getGameComponent().rules, 'getDefaultRulesConfig').and.returnValue(defaultRulesConfig as QuartoConfig);
+        it('should use the game defaults when the tutorial step has no configuration', fakeAsync(async() => {
+            // Given a Quarto step with no configuration override
+            const state: QuartoState = QuartoRules.get().getInitialState(defaultConfig);
+            const step: TutorialStep = TutorialStep.informational('Initial board', 'Observe the board', state);
 
-            // When calling getConfig
-            const actualDefaultRulesConfig: RulesConfig = testUtils.getComponent().getConfig();
+            // When the tutorial starts on that step
+            await wrapper.startTutorial([step]);
 
-            // Then the return should be the default game config
-            expect(actualDefaultRulesConfig).toBe(defaultRulesConfig);
+            // Then the wrapper uses Quarto's default configuration
+            expect(wrapper.getConfig()).toEqual(defaultConfig);
         }));
 
         it('should provide custom config to game component when providen', fakeAsync(async() => {

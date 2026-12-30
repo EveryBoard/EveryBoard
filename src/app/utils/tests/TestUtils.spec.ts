@@ -486,7 +486,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
             config?: RulesConfig;
         } = {},
     ): Promise<void> {
-        const config: RulesConfig = this.getConfigFrom(params.config);
+        const config: RulesConfig = params.config ?? this.getDefaultConfig();
         if (Object.keys(config).length > 0) {
             // If the game is configurable, set its config
             const wrapper: LocalGameWrapperComponent = this.getWrapper() as unknown as LocalGameWrapperComponent;
@@ -512,12 +512,9 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         this.forceChangeDetection();
     }
 
-    private getConfigFrom(config?: RulesConfig): RulesConfig {
-        if (config === undefined) {
-            return this.gameComponent.rules.getDefaultRulesConfig();
-        } else {
-            return config;
-        }
+    public getDefaultConfig(): ReturnType<C['config']> {
+        // Online games need the defaults before the board is created.
+        return this.component.getRulesConfigDescription().getDefaultConfig().config as ReturnType<C['config']>;
     }
 
     public getWrapper(): GameWrapper<P> {

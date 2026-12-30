@@ -103,7 +103,7 @@ export function DoCheckersTests<
             // bind test utils, which we cannot take as a parameter from DoCheckersTests,
             // as it is not instantiated outside beforeEach/it
             testUtils = getTestUtils();
-            defaultConfig = testUtils.getGameComponent().rules.getDefaultRulesConfig();
+            defaultConfig = testUtils.getDefaultConfig();
         }));
 
         it('should create', () => {
