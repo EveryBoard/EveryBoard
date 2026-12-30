@@ -21,11 +21,11 @@ export class SettingsComponent {
     private readonly userSettingsService: UserSettingsService = inject(UserSettingsService);
     private readonly themeService: ThemeService = inject(ThemeService);
 
-    public readonly availableLanguages: SettingOption<Language>[] = [
+    public readonly availableLanguages: ReadonlyArray<SettingOption<Language>> = [
         { value: 'fr', name: 'Français' },
         { value: 'en', name: 'English' },
     ];
-    public readonly availableThemes: SettingOption<Theme>[] = [
+    public readonly availableThemes: ReadonlyArray<SettingOption<Theme>> = [
         { value: 'light', name: $localize`Light` },
         { value: 'dark', name: $localize`Dark` },
     ];

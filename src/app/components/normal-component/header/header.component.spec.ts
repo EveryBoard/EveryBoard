@@ -69,7 +69,6 @@ describe('HeaderComponent', () => {
     describe('settings', () => {
         it('should open and close settings without navigating', fakeAsync(async() => {
             // Given a header with closed settings
-            testUtils.detectChanges();
             testUtils.expectElementNotToExist('#settings-modal');
             const router: Router = TestBed.inject(Router);
             spyOn(router, 'navigate');
@@ -91,7 +90,6 @@ describe('HeaderComponent', () => {
 
         it('should close settings from its close button', fakeAsync(async() => {
             // Given a header with open settings
-            testUtils.detectChanges();
             await testUtils.clickElement('#settings');
             testUtils.expectElementToExist('#settings-modal');
 
@@ -104,7 +102,6 @@ describe('HeaderComponent', () => {
 
         it('should close settings from its backdrop', fakeAsync(async() => {
             // Given a header with open settings
-            testUtils.detectChanges();
             await testUtils.clickElement('#settings');
             testUtils.expectElementToExist('#settings-modal');
 
@@ -120,7 +117,6 @@ describe('HeaderComponent', () => {
             const userSettingsService: UserSettingsService = TestBed.inject(UserSettingsService);
             spyOn(userSettingsService, 'activateLanguage').and.callThrough();
             spyOn(userSettingsService, 'scheduleLanguageChange').and.callThrough();
-            testUtils.detectChanges();
             await testUtils.clickElement('#settings');
             const activeLanguage: Language = userSettingsService.getLanguage();
             const candidateLanguage: Language = activeLanguage === 'en' ? 'fr' : 'en';
@@ -140,7 +136,6 @@ describe('HeaderComponent', () => {
             // Given settings are open with a candidate language awaiting confirmation
             const userSettingsService: UserSettingsService = TestBed.inject(UserSettingsService);
             spyOn(userSettingsService, 'scheduleLanguageChange').and.callThrough();
-            testUtils.detectChanges();
             await testUtils.clickElement('#settings');
             const activeLanguage: Language = userSettingsService.getLanguage();
             const candidateLanguage: Language = activeLanguage === 'en' ? 'fr' : 'en';

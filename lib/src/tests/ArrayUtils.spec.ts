@@ -314,22 +314,21 @@ describe('ArrayUtils', () => {
             );
 
             // Then it should return the element wrapped in an MGPOptional
-            expect(result.isPresent()).toBeTrue();
-            expect(result.get()).toBe(2);
+            expect(result).toEqual(MGPOptional.of(2));
         });
 
         it('should return MGPOptional.empty when no result match', () => {
             // Given an array
             const array: number[] = [1, 2, 3];
 
-            // When finding an element that is not present in the array
+            // When looking for an element that is not present in the array
             const result: MGPOptional<number> = ArrayUtils.find(
                 array,
                 (n: number): boolean => n > 4,
             );
 
             // Then it should return MGPOptional.empty
-            expect(result.isAbsent()).toBeTrue();
+            expect(result).toEqual(MGPOptional.empty());
         });
     });
 
