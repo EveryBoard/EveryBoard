@@ -93,8 +93,9 @@ export class LinesOfActionRules extends Rules<LinesOfActionMove, LinesOfActionSt
         const board: PlayerOrNone[][] = state.getCopiedBoard();
         board[move.getStart().y][move.getStart().x] = PlayerOrNone.NONE;
         board[move.getEnd().y][move.getEnd().x] = state.getCurrentPlayer();
-
-        return new LinesOfActionState(board, state.turn + 1);
+        return state
+            .withBoard(board)
+            .incrementTurn();
     }
 
     public static isLegal(move: LinesOfActionMove, state: LinesOfActionState): MGPValidation {

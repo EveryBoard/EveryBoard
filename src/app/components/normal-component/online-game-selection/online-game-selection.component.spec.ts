@@ -25,7 +25,7 @@ describe('OnlineGameSelectionComponent', () => {
         spyOn(router, 'navigate').and.resolveTo(true);
 
         // When picking a game
-        await testUtils.clickElement('#image-Awale');
+        await testUtils.clickElement('button:has(#image-Awale)');
 
         // Then the user is redirected to the game
         await expectValidRouting(router, ['/play', 'Awale'], OnlineGameCreationComponent);
@@ -41,7 +41,7 @@ describe('OnlineGameSelectionComponent', () => {
         const reason: string = 'some refusal reason from the service';
         spyOn(TestBed.inject(CurrentGameService), 'canUserCreate').and.returnValue(MGPValidation.failure(reason));
         await testUtils.expectToDisplayCriticalMessage(reason, async() => {
-            await testUtils.clickElement('#image-Awale');
+            await testUtils.clickElement('button:has(#image-Awale)');
         });
         expect(router.navigate).not.toHaveBeenCalled();
     }));

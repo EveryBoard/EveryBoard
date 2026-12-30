@@ -11,7 +11,7 @@ import { Orthogonal } from '../../jscaip/Orthogonal';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
-import { Table, TableUtils } from '../../jscaip/TableUtils';
+import { TableUtils } from '../../jscaip/TableUtils';
 import { Debug } from '../../utils/Debug';
 import { MGPValidators } from '../../utils/MGPValidator';
 
@@ -23,7 +23,7 @@ import { SiamState } from './SiamState';
 export class SiamLegalityInformation {
 
     public constructor(
-        public readonly resultingBoard: Table<SiamPiece>,
+        public readonly resultingState: SiamState,
         public readonly moved: Coord[],
     ) {
     }
@@ -220,9 +220,9 @@ export class SiamRules extends ConfigurableRules<SiamMove, SiamState, SiamConfig
         let currentDirection: MGPOptional<Orthogonal> = MGPOptional.of(pushingDir);
         const resistingDir: Orthogonal = pushingDir.getOpposite();
         let totalForce: number = 0;
-        const resultingBoard: SiamPiece[][] = state.getCopiedBoard();
+        let resultingState: SiamState = state;
         if (state.isOnBoard(move.coord)) {
-            resultingBoard[move.coord.y][move.coord.x] = SiamPiece.EMPTY;
+            resultingState = resultingState.withPieceAt(move.coord, SiamPiece.EMPTY);
             movedPieces.push(move.coord);
         }
         let pushingPossible: boolean = state.isOnBoard(landingCoord) &&
@@ -230,9 +230,9 @@ export class SiamRules extends ConfigurableRules<SiamMove, SiamState, SiamConfig
         while (pushingPossible) {
             if (currentDirection.equalsValue(pushingDir)) totalForce++;
             else if (currentDirection.equalsValue(resistingDir)) totalForce--;
-            const tmpPiece: SiamPiece = resultingBoard[landingCoord.y][landingCoord.x];
+            const tmpPiece: SiamPiece = resultingState.getPieceAt(landingCoord);
             if (tmpPiece === SiamPiece.MOUNTAIN) totalForce -= 0.9;
-            resultingBoard[landingCoord.y][landingCoord.x] = movingPiece;
+            resultingState = resultingState.withPieceAt(landingCoord, movingPiece);
             movedPieces.push(landingCoord);
             movingPiece = tmpPiece;
             landingCoord = landingCoord.getNext(pushingDir);
@@ -249,7 +249,7 @@ export class SiamRules extends ConfigurableRules<SiamMove, SiamState, SiamConfig
             return MGPFallible.failure(SiamFailure.NOT_ENOUGH_FORCE_TO_PUSH());
         }
 
-        return MGPFallible.success(new SiamLegalityInformation(resultingBoard, movedPieces));
+        return MGPFallible.success(new SiamLegalityInformation(resultingState, movedPieces));
     }
 
     private isStraight(piece: SiamPiece, move: SiamMove): boolean {
@@ -265,21 +265,18 @@ export class SiamRules extends ConfigurableRules<SiamMove, SiamState, SiamConfig
         if (currentPiece.getDirection() === rotation.landingOrientation) {
             return MGPFallible.failure(SiamFailure.MUST_MOVE_OR_ROTATE());
         }
-        const resultingBoard: SiamPiece[][] = state.getCopiedBoard();
-        resultingBoard[coord.y][coord.x] = SiamPiece.of(rotation.landingOrientation, currentPlayer);
-        return MGPFallible.success(new SiamLegalityInformation(resultingBoard, [coord]));
+        const piece: SiamPiece = SiamPiece.of(rotation.landingOrientation, currentPlayer);
+        const resultingState: SiamState = state.withPieceAt(coord, piece);
+        return MGPFallible.success(new SiamLegalityInformation(resultingState, [coord]));
     }
 
     public override applyLegalMove(
         _move: SiamMove,
-        state: SiamState,
+        _state: SiamState,
         _config: SiamConfig,
         info: SiamLegalityInformation,
     ): SiamState {
-        const newBoard: Table<SiamPiece> = TableUtils.copy(info.resultingBoard);
-        const newTurn: number = state.turn + 1;
-        const resultingState: SiamState = new SiamState(newBoard, newTurn);
-        return resultingState;
+        return info.resultingState.incrementTurn();
     }
 
     public getScoreFromShortestDistances(

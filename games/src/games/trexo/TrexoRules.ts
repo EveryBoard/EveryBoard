@@ -29,7 +29,7 @@ export class TrexoRules extends Rules<TrexoMove, TrexoState> {
     private static getOwner(piece: TrexoPieceStack): PlayerOrNone {
         return piece.getOwner();
     }
-    public static readonly TREXO_HELPER: NInARowHelper<TrexoPieceStack> =
+    public static readonly TREXO_HELPER: NInARowHelper<TrexoPieceStack, TrexoState> =
         new NInARowHelper(TrexoRules.getOwner, 5);
 
     public static getSquareScore(state: TrexoState, coord: Coord): number {

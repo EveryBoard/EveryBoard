@@ -21,7 +21,7 @@ describe('TutorialGameCreationComponent', () => {
         spyOn(router, 'navigate').and.resolveTo(true);
 
         // When picking a game
-        await testUtils.clickElement('#image-Awale');
+        await testUtils.clickElement('button:has(#image-Awale)');
 
         // Then the user is redirected to its tutorial
         expect(router.navigate).toHaveBeenCalledOnceWith(['/tutorial/', 'Awale']);

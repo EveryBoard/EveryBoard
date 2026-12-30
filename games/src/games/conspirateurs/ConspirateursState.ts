@@ -1,10 +1,12 @@
 import { Set } from '@everyboard/lib';
 
 import { Coord } from '../../jscaip/Coord';
+import { PlayerOrNone } from '../../jscaip/Player';
 import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
+import { Table } from '../../jscaip/TableUtils';
 import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
 
-export class ConspirateursState extends PlayerOrNoneGameStateWithTable {
+export class ConspirateursState extends PlayerOrNoneGameStateWithTable<ConspirateursState> {
 
     public static readonly WIDTH: number = 17;
 
@@ -23,6 +25,10 @@ export class ConspirateursState extends PlayerOrNoneGameStateWithTable {
             new Coord(0, xOrY),
             new Coord(ConspirateursState.WIDTH-1, xOrY),
         ])).toList();
+
+    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ConspirateursState {
+        return new ConspirateursState(board, turn);
+    }
 
     public isShelter(coord: Coord): boolean {
         if (this.isVerticalEdge(coord)) {

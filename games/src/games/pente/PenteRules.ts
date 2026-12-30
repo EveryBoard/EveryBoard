@@ -89,7 +89,10 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
         const captures: PlayerNumberMap = state.captures.getCopy();
         captures.add(player, capturedPieces.length);
-        return new PenteState(newBoard, captures, state.turn + 1);
+        return state
+            .withBoard(newBoard)
+            .withCaptures(captures)
+            .incrementTurn();
     }
 
     public getCaptures(coord: Coord, state: PenteState, config: PenteConfig, player: Player): Coord[] {
@@ -135,7 +138,7 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
     }
 
-    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone> {
+    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone, PenteState> {
         return new NInARowHelper(Utils.identity, config.nInARow);
     }
 

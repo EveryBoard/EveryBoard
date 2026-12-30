@@ -115,13 +115,17 @@ export class CheckersStack {
     }
 }
 
-export class CheckersState extends GameStateWithTable<CheckersStack> {
+export class CheckersState extends GameStateWithTable<CheckersStack, CheckersState> {
 
     public static readonly SIZE: number = 7;
 
     protected constructor(board: Table<CheckersStack>, turn: number) {
         // Constructor is protected so that we use Even/OddCheckersState instead to check the validity at construction
         super(board, turn);
+    }
+
+    public override withBoardAndTurn(board: Table<CheckersStack>, turn: number): CheckersState {
+        return new CheckersState(board, turn);
     }
 
     public getStacksOf(player: Player): Coord[] {
@@ -134,18 +138,8 @@ export class CheckersState extends GameStateWithTable<CheckersStack> {
         return stackCoords;
     }
 
-    public set(coord: Coord, value: CheckersStack): CheckersState {
-        const newBoard: CheckersStack[][] = this.getCopiedBoard();
-        newBoard[coord.y][coord.x] = value;
-        return new CheckersState(newBoard, this.turn);
-    }
-
     public remove(coord: Coord): CheckersState {
-        return this.set(coord, CheckersStack.EMPTY);
-    }
-
-    public incrementTurn(): CheckersState {
-        return new CheckersState(this.getCopiedBoard(), this.turn + 1);
+        return this.withPieceAt(coord, CheckersStack.EMPTY);
     }
 
     public getFinishLineOf(player: Player): number {

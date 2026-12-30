@@ -107,7 +107,11 @@ export class LodestoneRules extends Rules<LodestoneMove, LodestoneState, Lodesto
         lodestones.put(currentPlayer, MGPOptional.of(move.coord));
         const pressurePlates: LodestonePressurePlates = { ...state.pressurePlates };
         this.updatePressurePlates(board, pressurePlates, lodestones, opponent, move.captures);
-        return new LodestoneState(board, state.turn + 1, lodestones, pressurePlates);
+        return state
+            .withBoard(board)
+            .withLodestones(lodestones)
+            .withPressurePlates(pressurePlates)
+            .incrementTurn();
     }
 
     public updatePressurePlates(

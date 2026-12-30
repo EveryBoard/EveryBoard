@@ -20,7 +20,7 @@ describe('LocalGameCreationComponent', () => {
         spyOn(router, 'navigate');
 
         // When picking a game
-        await testUtils.clickElement('#image-Awale');
+        await testUtils.clickElement('button:has(#image-Awale)');
 
         // Then we should navigate to that game
         expect(router.navigate).toHaveBeenCalledOnceWith(['/local', 'Awale', 'config']);

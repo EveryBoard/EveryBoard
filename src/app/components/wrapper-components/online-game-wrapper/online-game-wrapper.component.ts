@@ -121,7 +121,7 @@ export class OnlineGameWrapperComponent extends GameWrapper<MinimalUser> impleme
         const gameExists: boolean = GameInfo.getByUrlName(urlName).isPresent();
         if (gameExists === false) {
             const message: string = GameWrapperMessages.NO_MATCHING_GAME(urlName);
-            await this.router.navigate(['/notFound', message], { skipLocationChange: true } );
+            await this.router.navigate(['/notFound', message], { skipLocationChange: true });
         }
     }
 

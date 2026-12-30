@@ -34,7 +34,7 @@ export class QuixoRules extends ConfigurableRules<QuixoMove, QuixoState, QuixoCo
             },
         });
 
-    public static readonly QUIXO_HELPER: NInARowHelper<PlayerOrNone> =
+    public static readonly QUIXO_HELPER: NInARowHelper<PlayerOrNone, QuixoState> =
         new NInARowHelper(Utils.identity, 5);
 
     public static getVerticalCoords(node: QuixoNode): Coord[] {
