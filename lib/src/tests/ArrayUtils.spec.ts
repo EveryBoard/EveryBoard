@@ -303,11 +303,11 @@ describe('ArrayUtils', () => {
     });
 
     describe('find', () => {
-        it('should return the result wrapped in MGPOptional there is a match', () => {
+        it('should return the result wrapped in MGPOptional when there is a match', () => {
             // Given an array
             const array: number[] = [1, 2, 3];
 
-            // When finding an element that is present in the array
+            // When looking for an element that is present in the array
             const result: MGPOptional<number> = ArrayUtils.find(
                 array,
                 (n: number): boolean => n === 2,

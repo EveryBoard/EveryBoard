@@ -183,7 +183,7 @@ export class ArrayUtils {
     }
 
     /**
-     * Finds an element in the array. Like array.find, but wraps the result in an optional instead of a nullable
+     * Finds an element in the array. Like Array.find, but wraps the result in an optional instead of a nullable
     */
     public static find<T>(list: ReadonlyArray<T>, predicate: (element: T) => boolean): MGPOptional<T> {
         const element: T | undefined = list.find(predicate);
