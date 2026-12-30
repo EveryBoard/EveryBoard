@@ -5,7 +5,7 @@ import { FirebaseError } from '@firebase/app';
 import * as FireAuth from '@firebase/auth';
 import { ReplaySubject, Subscription } from 'rxjs';
 
-import { LocaleUtils } from '@everyboard/games';
+import { Locale, LocaleUtils } from '@everyboard/games';
 import { MGPFallible, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { UserDAO } from '../../dao/UserDAO';
@@ -285,7 +285,8 @@ describe('ConnectedUserService', () => {
 
         describe('should use the current locale when sending the email verification', () => {
 
-            for (const locale of ['fr', 'en']) {
+            const locales: ReadonlyArray<Locale> = ['fr', 'en'];
+            for (const locale of locales) {
                 it(`${locale} variant`, async() => {
                     // Given a user that just registered and hence is not verified
                     const userRegistrationResult: MGPFallible<FireAuth.User> =

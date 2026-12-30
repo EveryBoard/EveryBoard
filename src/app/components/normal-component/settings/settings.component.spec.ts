@@ -1,10 +1,6 @@
 /* eslint-disable max-lines-per-function */
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { fakeAsync } from '@angular/core/testing';
 
-import { LocaleUtils } from '@everyboard/games';
-import { MGPOptional } from '@everyboard/lib';
-
-import { UserSettingsService } from '../../../services/UserSettingsService';
 import { SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 
 import { SettingsComponent } from './settings.component';
@@ -13,53 +9,104 @@ describe('SettingsComponent', () => {
 
     let testUtils: SimpleComponentTestUtils<SettingsComponent>;
 
-    let userSettingsService: UserSettingsService;
-
     beforeEach(fakeAsync(async() => {
+        localStorage.setItem('locale', 'en');
+        localStorage.setItem('theme', 'light');
+        spyOn(window, 'open').and.returnValue(null);
         testUtils = await SimpleComponentTestUtils.create(SettingsComponent);
-        userSettingsService = TestBed.inject(UserSettingsService);
+        testUtils.detectChanges();
+    }));
+    afterEach(() => {
+        localStorage.clear();
+    });
+
+    it('should show the saved language and theme without a warning', fakeAsync(() => {
+        testUtils.expectDropdownOptionToBeSelected('#language', 'en');
+        testUtils.expectDropdownOptionToBeSelected('#theme', 'light');
+        testUtils.expectElementNotToExist('#language-change-warning');
     }));
 
-    it('should be created', fakeAsync(async() => {
-        testUtils.detectChanges();
-        expect(testUtils.getComponent()).toBeTruthy();
+    it('should warn before saving a different language or reloading', fakeAsync(() => {
+        // When selecting another language
+        testUtils.selectChildElementOfDropDown('#language', 'language_fr');
+
+        // Then the selection awaits confirmation
+        testUtils.expectDropdownOptionToBeSelected('#language', 'fr');
+        testUtils.expectElementToExist('#language-change-warning');
+        expect(localStorage.getItem('locale')).toBe('en');
+        expect(localStorage.getItem('pendingLocale')).toBeNull();
+        expect(window.open).not.toHaveBeenCalled();
     }));
 
-    it('should update user setting and redirect when a language change is made', fakeAsync(async() => {
-        // Given that the language is set to english
-        spyOn(LocaleUtils, 'getNavigatorLanguage').and.returnValue('en-US');
-        spyOn(userSettingsService, 'changeLanguage').and.callThrough();
-        spyOn(window, 'open').and.returnValue(null);
-        testUtils.detectChanges();
+    it('should save the selected language and reload the current page when choosing reload now', fakeAsync(async() => {
+        // Given a deferred language change and a new selection
+        localStorage.setItem('pendingLocale', 'en');
+        testUtils.selectChildElementOfDropDown('#language', 'language_fr');
 
-        // When another language is selected
-        await testUtils.selectChildElementOfDropDown('#language', 'language_fr');
+        // When choosing to reload now
+        await testUtils.clickElement('#reload-with-language');
 
-        // Then the language is changed and the page is reloaded
-        expect(userSettingsService.changeLanguage).toHaveBeenCalledWith('fr');
-        expect(window.open).toHaveBeenCalledWith(window.location.href, '_self');
-
-        localStorage.clear(); // clean up local storage
+        // Then the new language replaces the deferred change
+        expect(localStorage.getItem('locale')).toBe('fr');
+        expect(localStorage.getItem('pendingLocale')).toBeNull();
+        expect(window.open).toHaveBeenCalledOnceWith(window.location.href, '_self');
     }));
 
-    it('should update user setting and redirect when a theme change is made', fakeAsync(async() => {
-        // Given that the dark theme is selected
-        spyOn(userSettingsService, 'getTheme').and.returnValue(MGPOptional.of('dark'));
-        spyOn(userSettingsService, 'changeTheme').and.callThrough();
-        spyOn(window, 'open').and.returnValue(null);
-        testUtils.detectChanges();
+    it('should defer the selected language without reloading when choosing apply next time', fakeAsync(async() => {
+        // Given another language has been selected
+        testUtils.selectChildElementOfDropDown('#language', 'language_fr');
 
-        // When another theme is selected
-        const themeSelection: HTMLSelectElement = testUtils.findElement('#theme').nativeElement;
-        themeSelection.value = 'light';
-        themeSelection.dispatchEvent(new Event('change'));
-        testUtils.detectChanges();
+        // When choosing to apply the language next time
+        await testUtils.clickElement('#apply-language-next-time');
 
-        // Then the language is changed and the page is reloaded
-        expect(userSettingsService.changeTheme).toHaveBeenCalledWith('light');
-        expect(window.open).toHaveBeenCalledWith(window.location.href, '_self');
+        // Then the current language remains active until the next visit
+        testUtils.expectElementNotToExist('#language-change-warning');
+        expect(localStorage.getItem('locale')).toBe('en');
+        expect(localStorage.getItem('pendingLocale')).toBe('fr');
+        expect(window.open).not.toHaveBeenCalled();
+    }));
 
-        localStorage.clear(); // clean up local storage
+    it('should restore the active language when cancelling the change', fakeAsync(async() => {
+        // Given another language has been selected
+        testUtils.selectChildElementOfDropDown('#language', 'language_fr');
+
+        // When cancelling the language change
+        await testUtils.clickElement('#cancel-language-change');
+
+        // Then the original selection is restored without saving or reloading
+        testUtils.expectElementNotToExist('#language-change-warning');
+        testUtils.expectDropdownOptionToBeSelected('#language', 'en');
+        expect(localStorage.getItem('locale')).toBe('en');
+        expect(localStorage.getItem('pendingLocale')).toBeNull();
+        expect(window.open).not.toHaveBeenCalled();
+    }));
+
+    it('should dismiss the warning when switching back to the active language', fakeAsync(() => {
+        // Given a pending selection
+        testUtils.selectChildElementOfDropDown('#language', 'language_fr');
+        testUtils.expectElementToExist('#language-change-warning');
+
+        // When selecting the active language again
+        testUtils.selectChildElementOfDropDown('#language', 'language_en');
+
+        // Then the warning disappears without saving or reloading
+        testUtils.expectElementNotToExist('#language-change-warning');
+        expect(localStorage.getItem('locale')).toBe('en');
+        expect(localStorage.getItem('pendingLocale')).toBeNull();
+        expect(window.open).not.toHaveBeenCalled();
+    }));
+
+    it('should save and apply the selected theme without reloading', fakeAsync(() => {
+        // Given the light theme is active
+        expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+        // When selecting the dark theme
+        testUtils.selectChildElementOfDropDown('#theme', 'theme_dark');
+
+        // Then the page uses the saved theme immediately
+        expect(localStorage.getItem('theme')).toBe('dark');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+        expect(window.open).not.toHaveBeenCalled();
     }));
 
 });
