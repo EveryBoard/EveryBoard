@@ -5,7 +5,7 @@ import { UserSettingsService } from './services/UserSettingsService';
 export type LocaleBootstrapConfiguration = {
     locale: Locale;
     translationUrl: string | null;
-}
+};
 
 export function prepareLocaleBootstrap(
     root: string,
