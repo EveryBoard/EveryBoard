@@ -8,7 +8,6 @@ import { checkGameBundles, Registry, Stats } from './game-bundles';
 
 // Remove each group as it migrates. A reverted registration must still fail the check.
 const pending: Set<string> = new Set([
-    'Bashni', 'InternationalCheckers', 'Lasca', 'Awale', 'BaAwa', 'Kalah', 'Brandhub', 'Hnefatafl', 'Tablut',
     'Abalone', 'Apagos', 'Coerceo', 'ConnectSix', 'Conspirateurs', 'Diaballik', 'Diam', 'Dvonn',
     'Encapsule', 'Epaminondas', 'Gipf', 'Hexodia', 'Kamisado', 'LinesOfAction', 'Lodestone',
     'MartianChess', 'P4', 'Pentago', 'Pente', 'Pylos', 'Quarto', 'QuebecCastles', 'Quixo',

@@ -5,14 +5,23 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
+import { BashniComponent } from './games/checkers/bashni/bashni.component';
+import { InternationalCheckersComponent } from './games/checkers/international-checkers/international-checkers.component';
+import { LascaComponent } from './games/checkers/lasca/lasca.component';
 import { GoComponent } from './games/gos/go/go.component';
 import { HexagonalGoComponent } from './games/gos/hexagonal-go/hexagonal-go.component';
 import { TriangularGoComponent } from './games/gos/triangular-go/triangular-go.component';
 import { ZoomedGoComponent } from './games/gos/zoomed-go/zoomed-go.component';
 import { HiveComponent } from './games/hive/hive.component';
+import { AwaleComponent } from './games/mancala/awale/awale.component';
+import { BaAwaComponent } from './games/mancala/ba-awa/ba-awa.component';
+import { KalahComponent } from './games/mancala/kalah/kalah.component';
 import { P4Component } from './games/p4/p4.component';
 import { ReversiComponent } from './games/reversis/reversi/reversi.component';
 import { ToricReversiComponent } from './games/reversis/toric-reversi/toric-reversi.component';
+import { BrandhubComponent } from './games/tafl/brandhub/brandhub.component';
+import { HnefataflComponent } from './games/tafl/hnefatafl/hnefatafl.component';
+import { TablutComponent } from './games/tafl/tablut/tablut.component';
 
 @Component({ template: '' })
 class DestinationComponent {}
@@ -53,6 +62,15 @@ describe('Game resolution', () => {
         ZoomedGo: ZoomedGoComponent,
         Reversi: ReversiComponent,
         ToricReversi: ToricReversiComponent,
+        Bashni: BashniComponent,
+        InternationalCheckers: InternationalCheckersComponent,
+        Lasca: LascaComponent,
+        Awale: AwaleComponent,
+        BaAwa: BaAwaComponent,
+        Kalah: KalahComponent,
+        Brandhub: BrandhubComponent,
+        Hnefatafl: HnefataflComponent,
+        Tablut: TablutComponent,
     })) {
         for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
             it(`should resolve only ${game} for ${url}`, async() => {

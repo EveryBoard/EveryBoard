@@ -4,10 +4,6 @@ import { AbstractRules } from '@everyboard/games';
 import { RulesConfig } from '@everyboard/games';
 import { AbaloneRules } from '@everyboard/games/abalone';
 import { ApagosRules } from '@everyboard/games/apagos';
-import { AwaleRules } from '@everyboard/games/awale';
-import { BaAwaRules } from '@everyboard/games/ba-awa';
-import { BashniRules } from '@everyboard/games/bashni';
-import { BrandhubRules } from '@everyboard/games/brandhub';
 import { CoerceoRules } from '@everyboard/games/coerceo';
 import { ConnectSixRules } from '@everyboard/games/connect-six';
 import { ConspirateursRules } from '@everyboard/games/conspirateurs';
@@ -18,11 +14,7 @@ import { EncapsuleRules } from '@everyboard/games/encapsule';
 import { EpaminondasRules } from '@everyboard/games/epaminondas';
 import { GipfRules } from '@everyboard/games/gipf';
 import { HexodiaRules } from '@everyboard/games/hexodia';
-import { HnefataflRules } from '@everyboard/games/hnefatafl';
-import { InternationalCheckersRules } from '@everyboard/games/international-checkers';
-import { KalahRules } from '@everyboard/games/kalah';
 import { KamisadoRules } from '@everyboard/games/kamisado';
-import { LascaRules } from '@everyboard/games/lasca';
 import { LinesOfActionRules } from '@everyboard/games/lines-of-action';
 import { LodestoneRules } from '@everyboard/games/lodestone';
 import { MartianChessRules } from '@everyboard/games/martian-chess';
@@ -37,7 +29,6 @@ import { SaharaRules } from '@everyboard/games/sahara';
 import { SiamRules } from '@everyboard/games/siam';
 import { SixRules } from '@everyboard/games/six';
 import { SquarzRules } from '@everyboard/games/squarz';
-import { TablutRules } from '@everyboard/games/tablut';
 import { TeekoRules } from '@everyboard/games/teeko';
 import { TrexoRules } from '@everyboard/games/trexo';
 import { YinshRules } from '@everyboard/games/yinsh';
@@ -47,12 +38,6 @@ import { AbaloneTutorial } from '../../../games/abalone/AbaloneTutorial';
 import { AbaloneComponent } from '../../../games/abalone/abalone.component';
 import { ApagosTutorial } from '../../../games/apagos/ApagosTutorial';
 import { ApagosComponent } from '../../../games/apagos/apagos.component';
-import { BashniTutorial } from '../../../games/checkers/bashni/BashniTutorial';
-import { BashniComponent } from '../../../games/checkers/bashni/bashni.component';
-import { InternationalCheckersTutorial } from '../../../games/checkers/international-checkers/InternationalCheckersTutorial';
-import { InternationalCheckersComponent } from '../../../games/checkers/international-checkers/international-checkers.component';
-import { LascaTutorial } from '../../../games/checkers/lasca/LascaTutorial';
-import { LascaComponent } from '../../../games/checkers/lasca/lasca.component';
 import { CoerceoTutorial } from '../../../games/coerceo/CoerceoTutorial';
 import { CoerceoComponent } from '../../../games/coerceo/coerceo.component';
 import { ConnectSixTutorial } from '../../../games/connect-six/ConnectSixTutorial';
@@ -79,12 +64,6 @@ import { LinesOfActionTutorial } from '../../../games/lines-of-action/LinesOfAct
 import { LinesOfActionComponent } from '../../../games/lines-of-action/lines-of-action.component';
 import { LodestoneTutorial } from '../../../games/lodestone/LodestoneTutorial';
 import { LodestoneComponent } from '../../../games/lodestone/lodestone.component';
-import { AwaleTutorial } from '../../../games/mancala/awale/AwaleTutorial';
-import { AwaleComponent } from '../../../games/mancala/awale/awale.component';
-import { BaAwaTutorial } from '../../../games/mancala/ba-awa/BaAwaTutorial';
-import { BaAwaComponent } from '../../../games/mancala/ba-awa/ba-awa.component';
-import { KalahTutorial } from '../../../games/mancala/kalah/KalahTutorial';
-import { KalahComponent } from '../../../games/mancala/kalah/kalah.component';
 import { MartianChessTutorial } from '../../../games/martian-chess/MartianChessTutorial';
 import { MartianChessComponent } from '../../../games/martian-chess/martian-chess.component';
 import { P4Tutorial } from '../../../games/p4/P4Tutorial';
@@ -109,12 +88,6 @@ import { SixTutorial } from '../../../games/six/SixTutorial';
 import { SixComponent } from '../../../games/six/six.component';
 import { SquarzTutorial } from '../../../games/squarz/SquarzTutorial';
 import { SquarzComponent } from '../../../games/squarz/squarz.component';
-import { BrandhubTutorial } from '../../../games/tafl/brandhub/BrandhubTutorial';
-import { BrandhubComponent } from '../../../games/tafl/brandhub/brandhub.component';
-import { HnefataflTutorial } from '../../../games/tafl/hnefatafl/HnefataflTutorial';
-import { HnefataflComponent } from '../../../games/tafl/hnefatafl/hnefatafl.component';
-import { TablutTutorial } from '../../../games/tafl/tablut/TablutTutorial';
-import { TablutComponent } from '../../../games/tafl/tablut/tablut.component';
 import { TeekoTutorial } from '../../../games/teeko/TeekoTutorial';
 import { TeekoComponent } from '../../../games/teeko/teeko.component';
 import { TrexoTutorial } from '../../../games/trexo/TrexoTutorial';
@@ -174,9 +147,9 @@ export class GameInfo {
     private static fillAllGames(): void {
         GameInfo.ALL_GAMES = [
             new GameInfo($localize`Four in a Row`,          'P4',                    eager(P4Component, P4Tutorial, P4Rules),                                                         new Date('2018-08-28'), GameDescription.P4()),                     //  0:                             * Martin
-            new GameInfo($localize`Awalé`,                  'Awale',                 eager(AwaleComponent, AwaleTutorial, AwaleRules),                                                new Date('2018-11-29'), GameDescription.AWALE()),                  //  1: 93 days after P4            * Martin
+            new GameInfo($localize`Awalé`,                  'Awale',                 lazy(() => import('../../../games/mancala/awale/AwaleDefinition')),                              new Date('2018-11-29'), GameDescription.AWALE()),                  //  1: 93 days after P4            * Martin
             new GameInfo($localize`Quarto`,                 'Quarto',                eager(QuartoComponent, QuartoTutorial, QuartoRules),                                             new Date('2018-12-09'), GameDescription.QUARTO()),                 //  2: 10 days after Awale         * Martin
-            new GameInfo($localize`Tablut`,                 'Tablut',                eager(TablutComponent, TablutTutorial, TablutRules),                                             new Date('2018-12-27'), GameDescription.TABLUT()),                 //  3: 26 days after Quarto        * Martin
+            new GameInfo($localize`Tablut`,                 'Tablut',                lazy(() => import('../../../games/tafl/tablut/TablutDefinition')),                               new Date('2018-12-27'), GameDescription.TABLUT()),                 //  3: 26 days after Quarto        * Martin
 
             new GameInfo($localize`Reversi`,                'Reversi',               lazy(() => import('../../../games/reversis/reversi/ReversiDefinition')),                         new Date('2019-01-16'), GameDescription.REVERSI()),                //  4: 20 days after Tablut        * Martin
             new GameInfo($localize`Go`,                     'Go',                    lazy(() => import('../../../games/gos/go/GoDefinition')),                                        new Date('2019-12-21'), GameDescription.GO()),                     //  5: 11 months after Reversi     * Martin
@@ -199,33 +172,33 @@ export class GameInfo {
             new GameInfo($localize`Yinsh`,                  'Yinsh',                 eager(YinshComponent, YinshTutorial, YinshRules),                                                new Date('2021-07-31'), GameDescription.YINSH()),                  // 20: 94 days after LinesOfAction * Quentin
             new GameInfo($localize`Apagos`,                 'Apagos',                eager(ApagosComponent, ApagosTutorial, ApagosRules),                                             new Date('2021-11-04'), GameDescription.APAGOS()),                 // 21: 4 month after Abalone       * Martin
             new GameInfo($localize`Diam`,                   'Diam',                  eager(DiamComponent, DiamTutorial, DiamRules),                                                   new Date('2021-11-30'), GameDescription.DIAM()),                   // 22: 4 months after Yinsh        * Quentin
-            new GameInfo($localize`Brandhub`,               'Brandhub',              eager(BrandhubComponent, BrandhubTutorial, BrandhubRules),                                       new Date('2021-12-07'), GameDescription.BRANDHUB()),               // 23: 33 days after Apagos        * Martin
+            new GameInfo($localize`Brandhub`,               'Brandhub',              lazy(() => import('../../../games/tafl/brandhub/BrandhubDefinition')),                           new Date('2021-12-07'), GameDescription.BRANDHUB()),               // 23: 33 days after Apagos        * Martin
             new GameInfo($localize`Conspirateurs`,          'Conspirateurs',         eager(ConspirateursComponent, ConspirateursTutorial, ConspirateursRules),                        new Date('2021-12-30'), GameDescription.CONSPIRATEURS()),          // 24: 30 days after Diam          * Quentin
 
             new GameInfo($localize`Lodestone`,              'Lodestone',             eager(LodestoneComponent, LodestoneTutorial, LodestoneRules),                                    new Date('2022-06-24'), GameDescription.LODESTONE()),              // 25:                             * Quentin
             new GameInfo($localize`Martian Chess`,          'MartianChess',          eager(MartianChessComponent, MartianChessTutorial, MartianChessRules),                           new Date('2022-07-01'), GameDescription.MARTIAN_CHESS()),          // 26:                             * Martin
-            new GameInfo($localize`Hnefatafl`,              'Hnefatafl',             eager(HnefataflComponent, HnefataflTutorial, HnefataflRules),                                    new Date('2022-09-21'), GameDescription.HNEFATAFL()),              // 27:                             * Martin
+            new GameInfo($localize`Hnefatafl`,              'Hnefatafl',             lazy(() => import('../../../games/tafl/hnefatafl/HnefataflDefinition')),                         new Date('2022-09-21'), GameDescription.HNEFATAFL()),              // 27:                             * Martin
 
             new GameInfo($localize`Hive`,                   'Hive',                  lazy(() => import('../../../games/hive/HiveDefinition')),                                        new Date('2023-04-02'), GameDescription.HIVE()),                   // 28:                             * Quentin
             new GameInfo($localize`Trexo`,                  'Trexo',                 eager(TrexoComponent, TrexoTutorial, TrexoRules),                                                new Date('2023-04-23'), GameDescription.TREXO()),                  // 29:                             * Martin
-            new GameInfo($localize`Lasca`,                  'Lasca',                 eager(LascaComponent, LascaTutorial, LascaRules),                                                new Date('2023-05-11'), GameDescription.LASCA()),                  // 30:                             * Martin
+            new GameInfo($localize`Lasca`,                  'Lasca',                 lazy(() => import('../../../games/checkers/lasca/LascaDefinition')),                             new Date('2023-05-11'), GameDescription.LASCA()),                  // 30:                             * Martin
             new GameInfo($localize`Connect Six`,            'ConnectSix',            eager(ConnectSixComponent, ConnectSixTutorial, ConnectSixRules),                                 new Date('2023-05-13'), GameDescription.CONNECT_SIX()),            // 31:                             * Martin
             new GameInfo($localize`Pente`,                  'Pente',                 eager(PenteComponent, PenteTutorial, PenteRules),                                                new Date('2023-05-20'), GameDescription.PENTE()),                  // 32:                             * Quentin
             new GameInfo($localize`Teeko`,                  'Teeko',                 eager(TeekoComponent, TeekoTutorial, TeekoRules),                                                new Date('2023-07-30'), GameDescription.TEEKO()),                  // 33:                             * Martin
-            new GameInfo($localize`Kalah`,                  'Kalah',                 eager(KalahComponent, KalahTutorial, KalahRules),                                                new Date('2023-09-07'), GameDescription.KALAH()),                  // 34:                             * Martin
+            new GameInfo($localize`Kalah`,                  'Kalah',                 lazy(() => import('../../../games/mancala/kalah/KalahDefinition')),                              new Date('2023-09-07'), GameDescription.KALAH()),                  // 34:                             * Martin
             new GameInfo($localize`Diaballik`,              'Diaballik',             eager(DiaballikComponent, DiaballikTutorial, DiaballikRules),                                    new Date('2023-11-18'), GameDescription.DIABALLIK()),              // 35:                             * Quentin
 
-            new GameInfo($localize`Ba-awa`,                 'BaAwa',                 eager(BaAwaComponent, BaAwaTutorial, BaAwaRules),                                                new Date('2024-01-28'), GameDescription.BA_AWA()),                 // 36:                             * Martin
+            new GameInfo($localize`Ba-awa`,                 'BaAwa',                 lazy(() => import('../../../games/mancala/ba-awa/BaAwaDefinition')),                             new Date('2024-01-28'), GameDescription.BA_AWA()),                 // 36:                             * Martin
             new GameInfo($localize`Squarz`,                 'Squarz',                eager(SquarzComponent, SquarzTutorial, SquarzRules),                                             new Date('2024-05-08'), GameDescription.SQUARZ()),                 // 37:                             * Martin
             new GameInfo($localize`Hexodia`,                'Hexodia',               eager(HexodiaComponent, HexodiaTutorial, HexodiaRules),                                          new Date('2024-06-26'), GameDescription.HEXODIA()),                // 38:                             * Martin
             new GameInfo($localize`Triangular Go`,          'TriangularGo',          lazy(() => import('../../../games/gos/triangular-go/TriangularGoDefinition')),                   new Date('2024-06-29'), GameDescription.TRIANGULAR_GO()),          // 39:                             * Martin
 
-            new GameInfo($localize`International Checkers`, 'InternationalCheckers', eager(InternationalCheckersComponent, InternationalCheckersTutorial, InternationalCheckersRules),      new Date('2025-02-03'), GameDescription.INTERNATIONAL_CHECKERS()), // 40:                             * Martin
+            new GameInfo($localize`International Checkers`, 'InternationalCheckers', lazy(() => import('../../../games/checkers/international-checkers/InternationalCheckersDefinition')),  new Date('2025-02-03'), GameDescription.INTERNATIONAL_CHECKERS()), // 40:                             * Martin
             new GameInfo($localize`Quebec Castles`,         'QuebecCastles',         eager(QuebecCastlesComponent, QuebecCastlesTutorial, QuebecCastlesRules),                        new Date('2025-09-29'), GameDescription.QUEBEC_CASTLES()),         // 41:                             * Martin
 
             new GameInfo($localize`Hexagonal Go`,           'HexagonalGo',           lazy(() => import('../../../games/gos/hexagonal-go/HexagonalGoDefinition')),                     new Date('2026-02-14'), GameDescription.HEXAGONAL_GO()),           // 42:                             * Martin
             new GameInfo($localize`Toric Reversi`,          'ToricReversi',          lazy(() => import('../../../games/reversis/toric-reversi/ToricReversiDefinition')),              new Date('2026-08-10'), GameDescription.TORIC_REVERSI()),          // 43:                             * Martin
-            new GameInfo($localize`Bashni`,                 'Bashni',                eager(BashniComponent, BashniTutorial, BashniRules),                                             new Date('2026-08-17'), GameDescription.BASHNI()),                 // 44:                             * Quentin
+            new GameInfo($localize`Bashni`,                 'Bashni',                lazy(() => import('../../../games/checkers/bashni/BashniDefinition')),                           new Date('2026-08-17'), GameDescription.BASHNI()),                 // 44:                             * Quentin
             new GameInfo($localize`Zoomed Go`,              'ZoomedGo',              lazy(() => import('../../../games/gos/zoomed-go/ZoomedGoDefinition')),                           new Date('2026-08-20'), GameDescription.ZOOMED_GO()),              // 45:                             * Martin
         ].sort((a: GameInfo, b: GameInfo) => a.name.localeCompare(b.name));
         // After Apagos: median = 26d; average = 53d
