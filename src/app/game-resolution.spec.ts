@@ -5,9 +5,17 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
+import { AbaloneComponent } from './games/abalone/abalone.component';
+import { ApagosComponent } from './games/apagos/apagos.component';
 import { BashniComponent } from './games/checkers/bashni/bashni.component';
 import { InternationalCheckersComponent } from './games/checkers/international-checkers/international-checkers.component';
 import { LascaComponent } from './games/checkers/lasca/lasca.component';
+import { CoerceoComponent } from './games/coerceo/coerceo.component';
+import { ConnectSixComponent } from './games/connect-six/connect-six.component';
+import { ConspirateursComponent } from './games/conspirateurs/conspirateurs.component';
+import { DiaballikComponent } from './games/diaballik/diaballik.component';
+import { DiamComponent } from './games/diam/diam.component';
+import { DvonnComponent } from './games/dvonn/dvonn.component';
 import { GoComponent } from './games/gos/go/go.component';
 import { HexagonalGoComponent } from './games/gos/hexagonal-go/hexagonal-go.component';
 import { TriangularGoComponent } from './games/gos/triangular-go/triangular-go.component';
@@ -71,6 +79,14 @@ describe('Game resolution', () => {
         Brandhub: BrandhubComponent,
         Hnefatafl: HnefataflComponent,
         Tablut: TablutComponent,
+        Abalone: AbaloneComponent,
+        Apagos: ApagosComponent,
+        Coerceo: CoerceoComponent,
+        ConnectSix: ConnectSixComponent,
+        Conspirateurs: ConspirateursComponent,
+        Diaballik: DiaballikComponent,
+        Diam: DiamComponent,
+        Dvonn: DvonnComponent,
     })) {
         for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
             it(`should resolve only ${game} for ${url}`, async() => {
