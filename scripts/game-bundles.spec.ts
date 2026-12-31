@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkGameBundles, Registry, Stats } from './game-bundles';
+import { checkGameBundles, Stats } from './game-bundles';
 
 const hive: string = 'src/app/games/hive/HiveDefinition.ts';
 const rules: string = 'games/dist/games/hive/HiveRules.js';
@@ -32,7 +32,7 @@ test('reports game rules reached through a static dependency of the initial bund
     stats.outputs['main.js'].imports.push({ path: 'common.js', kind: 'import-statement' });
     stats.outputs['common.js'] = { imports: [], inputs: { [rules]: { bytesInOutput: 20 } } };
 
-    // When checking the migrated game
+    // When checking the game
     const failures: string[] = checkGameBundles(stats, { Hive: hive });
 
     // Then the diagnostic identifies the game, source and offending chunk
@@ -86,29 +86,15 @@ test('allows separate variant entries sharing a lazy rules chunk and initial inf
     assert.deepEqual(failures, []);
 });
 
-test('only allows explicitly pending games to stay eager during rollout', () => {
-    // Given one migrated game and one pending game
-    const stats: Stats = build();
-    const registry: Registry = { Hive: hive, P4: undefined };
-
-    // When checking the rollout and the final registry
-    const rollout: string[] = checkGameBundles(stats, registry, new Set(['P4']));
-    const complete: string[] = checkGameBundles(stats, registry);
-
-    // Then only the final check rejects the pending game
-    assert.deepEqual(rollout, []);
-    assert.deepEqual(complete, ['P4 has no dynamic entry']);
-});
-
-test('requires a newly migrated game to leave the pending list', () => {
-    // Given a migration still carries its temporary exemption
+test('rejects a registration without a dynamic import', () => {
+    // Given one game has no loader entry
     const stats: Stats = build();
 
-    // When checking the rollout
-    const failures: string[] = checkGameBundles(stats, { Hive: hive }, new Set(['Hive']));
+    // When checking the entire registry
+    const failures: string[] = checkGameBundles(stats, { Hive: hive, P4: undefined });
 
-    // Then the exemption must be removed so a later reversion cannot pass
-    assert.match(failures.join('\n'), /Hive.*pending/);
+    // Then the missing game is named
+    assert.deepEqual(failures, ['P4 has no dynamic entry']);
 });
 
 test('rejects a build missing the source graph for a game', () => {
@@ -123,16 +109,23 @@ test('rejects a build missing the source graph for a game', () => {
     assert.match(failures.join('\n'), /Hive.*source/);
 });
 
-test('allows shared UI used by a game that is still eager', () => {
-    // Given a lazy board and an eager board both use a shared drawing component
+test('rejects shared game UI in the initial download', () => {
+    // Given two games share a drawing component accidentally bundled at startup
     const stats: Stats = build();
     const ring: string = 'src/app/games/common/ring/ring.component.ts';
-    stats.inputs[hive].imports.push({ path: ring, kind: 'import-statement' });
+    const yinsh: string = 'src/app/games/yinsh/YinshDefinition.ts';
+    const encapsule: string = 'src/app/games/encapsule/EncapsuleDefinition.ts';
+    for (const entry of [yinsh, encapsule]) {
+        stats.inputs[entry] = { imports: [{ path: ring, kind: 'import-statement' }] };
+        stats.outputs['main.js'].imports.push({ path: entry + '.js', kind: 'dynamic-import' });
+        stats.outputs[entry + '.js'] = { entryPoint: entry, imports: [], inputs: {} };
+    }
     stats.outputs['main.js'].inputs[ring] = { bytesInOutput: 20 };
 
-    // When checking the migrated game
-    const failures: string[] = checkGameBundles(stats, { Hive: hive, Yinsh: undefined }, new Set(['Yinsh']));
+    // When checking both games
+    const failures: string[] = checkGameBundles(stats, { Yinsh: yinsh, Encapsule: encapsule });
 
-    // Then the shared UI does not count as an eager game implementation
-    assert.deepEqual(failures, []);
+    // Then the diagnostic identifies both affected games
+    assert.match(failures.join('\n'), /Yinsh.*ring.component.ts.*main.js/);
+    assert.match(failures.join('\n'), /Encapsule.*ring.component.ts.*main.js/);
 });

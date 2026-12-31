@@ -28,7 +28,7 @@ function staticDependencies(
 
 export type Registry = Record<string, string | undefined>;
 
-export function checkGameBundles(stats: Stats, games: Registry, pending: ReadonlySet<string> = new Set()): string[] {
+export function checkGameBundles(stats: Stats, games: Registry): string[] {
     const failures: string[] = [];
     const roots: string[] = Object.keys(stats.outputs).filter((file: string) => {
         const entry: string | undefined = stats.outputs[file].entryPoint;
@@ -47,13 +47,8 @@ export function checkGameBundles(stats: Stats, games: Registry, pending: Readonl
     const owners: Map<string, string> = new Map();
     for (const [name, entry] of Object.entries(games)) {
         if (entry === undefined) {
-            if (!pending.has(name)) {
-                failures.push(`${name} has no dynamic entry`);
-            }
+            failures.push(`${name} has no dynamic entry`);
             continue;
-        }
-        if (pending.has(name)) {
-            failures.push(`Remove ${name} from the pending list in scripts/check-game-bundles.ts`);
         }
         const owner: string | undefined = owners.get(entry);
         if (owner !== undefined) {
@@ -72,10 +67,6 @@ export function checkGameBundles(stats: Stats, games: Registry, pending: Readonl
             file.startsWith('src/app/games/') || file.startsWith('games/dist/games/') || file.startsWith('games/dist/public/'));
         for (const file of initial) {
             for (const source of sources) {
-                // Shared drawing components can also be used by other games.
-                if (source.startsWith('src/app/games/common/')) {
-                    continue;
-                }
                 if (stats.outputs[file].inputs[source]?.bytesInOutput > 0) {
                     failures.push(`${name} includes ${source} in initial chunk ${file}`);
                 }

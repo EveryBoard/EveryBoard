@@ -1,9 +1,11 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Route, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
+import { RELOAD_DOCUMENT } from './components/normal-component/game-load-error/game-load-error.component';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
 import { AbaloneComponent } from './games/abalone/abalone.component';
 import { ApagosComponent } from './games/apagos/apagos.component';
@@ -161,36 +163,22 @@ describe('Game resolution', () => {
         expect(harness.routeNativeElement!.querySelector('#back-to-catalog')?.textContent).toContain('Back to catalog');
     });
 
-    it('should offer recovery if one game fails to load on the demo page', async() => {
-        // Given one game in the catalog is unavailable
-        const harness: RouterTestingHarness = await createGameRouter();
-        spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
-
-        // When the player opens the demo page
-        await harness.navigateByUrl('/demo');
-
-        // Then the player can retry the demo
-        expect(harness.routeNativeElement!.querySelector('#retry-game')?.getAttribute('href')).toBe('/demo');
-    });
-
-    for (const url of ['/play/Hive/match-42', '/local/Hive?width=5&height=6#board']) {
-        it(`should retry the original destination for ${url}`, async() => {
-            // Given the first download failed at the requested destination
+    for (const url of ['/demo', '/play/Hive/match-42', '/local/Hive?width=5&height=6#board']) {
+        it(`should reload the document at ${url} when the player retries`, async() => {
+            // Given a failed download at the requested destination
+            const reload: jasmine.Spy = jasmine.createSpy('reload');
+            TestBed.overrideProvider(RELOAD_DOCUMENT, { useValue: reload });
             const harness: RouterTestingHarness = await createGameRouter();
-            const game: GameInfo = GameInfo.getByUrlName('Hive').get();
-            const download: jasmine.Spy = spyOn(game, 'load').and.rejectWith(new Error('Download failed'));
+            spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
             await harness.navigateByUrl(url);
 
-            // When the connection recovers and the player retries
-            download.and.callThrough();
-            harness.routeNativeElement!.querySelector<HTMLAnchorElement>('#retry-game')!.click();
-            await harness.fixture.whenStable();
+            // When the player retries
+            harness.routeNativeElement!.querySelector<HTMLButtonElement>('#retry-game')!.click();
 
-            // Then the exact destination receives the Hive definition
-            expect(TestBed.inject(Router).url).toBe(url);
-            const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
-                .get(ActivatedRoute).snapshot.data['definitions'];
-            expect(definitions.get('Hive')?.component).toBe(HiveComponent);
+            // Then the browser reloads the original destination with a fresh module graph
+            expect(TestBed.inject(Location).path(true)).toBe(url);
+            expect(TestBed.inject(Location).getState()).toBeNull();
+            expect(reload).toHaveBeenCalledTimes(1);
         });
     }
 

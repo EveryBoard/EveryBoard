@@ -4,10 +4,11 @@
          i18n>Could not load the game.</div>
 </div>
 <div class="buttons">
-    <a id="retry-game"
-       class="button is-primary"
-       [routerLink]="retryUrl"
-       i18n>Retry</a>
+    <button id="retry-game"
+            type="button"
+            class="button is-primary"
+            (click)="retry()"
+            i18n>Retry</button>
     <a id="back-to-catalog"
        class="button"
        routerLink="/"

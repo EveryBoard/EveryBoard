@@ -1,6 +1,10 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router, RouterLink, UrlTree } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, InjectionToken } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+export const RELOAD_DOCUMENT: InjectionToken<() => void> = new InjectionToken<() => void>('Reload document', {
+    factory: () => () => window.location.reload(),
+});
 
 @Component({
     selector: 'app-game-load-error',
@@ -10,6 +14,13 @@ import { Router, RouterLink, UrlTree } from '@angular/router';
 })
 export class GameLoadErrorComponent {
 
-    public readonly retryUrl: UrlTree = inject(Router).parseUrl(inject(Location).path(true));
+    private readonly location: Location = inject(Location);
+    private readonly reloadDocument: () => void = inject(RELOAD_DOCUMENT);
+
+    public retry(): void {
+        // Clear the saved error route so Angular starts at the visible URL after reload.
+        this.location.replaceState(this.location.path(true));
+        this.reloadDocument();
+    }
 
 }
