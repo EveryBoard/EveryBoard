@@ -6,11 +6,7 @@ import ts from 'typescript';
 
 import { checkGameBundles, Registry, Stats } from './game-bundles';
 
-// Remove each group as it migrates. A reverted registration must still fail the check.
-const pending: Set<string> = new Set([
-    'MartianChess', 'P4', 'Pentago', 'Pente', 'Pylos', 'Quarto', 'QuebecCastles', 'Quixo',
-    'Sahara', 'Siam', 'Six', 'Squarz', 'Teeko', 'Trexo', 'Yinsh',
-]);
+const pending: Set<string> = new Set();
 
 const registryPath: string = 'src/app/components/normal-component/pick-game/GameInfo.ts';
 

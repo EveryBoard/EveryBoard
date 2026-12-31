@@ -31,12 +31,26 @@ import { LodestoneComponent } from './games/lodestone/lodestone.component';
 import { AwaleComponent } from './games/mancala/awale/awale.component';
 import { BaAwaComponent } from './games/mancala/ba-awa/ba-awa.component';
 import { KalahComponent } from './games/mancala/kalah/kalah.component';
+import { MartianChessComponent } from './games/martian-chess/martian-chess.component';
 import { P4Component } from './games/p4/p4.component';
+import { PentagoComponent } from './games/pentago/pentago.component';
+import { PenteComponent } from './games/pente/pente.component';
+import { PylosComponent } from './games/pylos/pylos.component';
+import { QuartoComponent } from './games/quarto/quarto.component';
+import { QuebecCastlesComponent } from './games/quebec-castles/quebec-castles.component';
+import { QuixoComponent } from './games/quixo/quixo.component';
 import { ReversiComponent } from './games/reversis/reversi/reversi.component';
 import { ToricReversiComponent } from './games/reversis/toric-reversi/toric-reversi.component';
+import { SaharaComponent } from './games/sahara/sahara.component';
+import { SiamComponent } from './games/siam/siam.component';
+import { SixComponent } from './games/six/six.component';
+import { SquarzComponent } from './games/squarz/squarz.component';
 import { BrandhubComponent } from './games/tafl/brandhub/brandhub.component';
 import { HnefataflComponent } from './games/tafl/hnefatafl/hnefatafl.component';
 import { TablutComponent } from './games/tafl/tablut/tablut.component';
+import { TeekoComponent } from './games/teeko/teeko.component';
+import { TrexoComponent } from './games/trexo/trexo.component';
+import { YinshComponent } from './games/yinsh/yinsh.component';
 
 @Component({ template: '' })
 class DestinationComponent {}
@@ -101,6 +115,20 @@ describe('Game resolution', () => {
         Kamisado: KamisadoComponent,
         LinesOfAction: LinesOfActionComponent,
         Lodestone: LodestoneComponent,
+        MartianChess: MartianChessComponent,
+        Pentago: PentagoComponent,
+        Pente: PenteComponent,
+        Pylos: PylosComponent,
+        Quarto: QuartoComponent,
+        QuebecCastles: QuebecCastlesComponent,
+        Quixo: QuixoComponent,
+        Sahara: SaharaComponent,
+        Siam: SiamComponent,
+        Six: SixComponent,
+        Squarz: SquarzComponent,
+        Teeko: TeekoComponent,
+        Trexo: TrexoComponent,
+        Yinsh: YinshComponent,
     })) {
         for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
             it(`should resolve only ${game} for ${url}`, async() => {
