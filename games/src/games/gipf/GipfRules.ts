@@ -5,7 +5,7 @@ import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { GameStatus } from '../../jscaip/GameStatus';
-import { GipfCapture } from '../../jscaip/GipfProjectHelper';
+import { GipfCapture, GipfProjectFailure } from '../../jscaip/GipfProjectHelper';
 import { HexaDirection } from '../../jscaip/HexaDirection';
 import { HexaLine } from '../../jscaip/HexaLine';
 import { FlatHexaOrientation } from '../../jscaip/HexaOrientation';
@@ -313,7 +313,7 @@ export class GipfRules extends Rules<GipfMove, GipfState, GipfLegalityInformatio
         if (linePortions.length === 0) {
             return MGPValidation.SUCCESS;
         } else {
-            return MGPValidation.failure(GipfFailure.MISSING_CAPTURES());
+            return MGPValidation.failure(GipfProjectFailure.MISSING_CAPTURES());
         }
     }
 

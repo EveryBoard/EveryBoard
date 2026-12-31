@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@ang
 
 import { Coord } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
-import { GipfCapture } from '@everyboard/games';
+import { GipfCapture, GipfProjectFailure } from '@everyboard/games';
 import { HexaDirection } from '@everyboard/games';
 import { FlatHexaOrientation } from '@everyboard/games';
 import { Player } from '@everyboard/games';
@@ -198,9 +198,9 @@ export class GipfComponent extends HexagonalGameComponent<
         if (captures.length > 1) {
             // Two captures contain this coordinate
             // We don't let the user choose it as it is ambiguous
-            return this.cancelMove(GipfFailure.AMBIGUOUS_CAPTURE_COORD());
+            return this.cancelMove(GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD());
         } else if (captures.length === 0) {
-            return this.cancelMove(GipfFailure.MISSING_CAPTURES());
+            return this.cancelMove(GipfProjectFailure.MISSING_CAPTURES());
         }
         const capture: GipfCapture = captures[0];
 

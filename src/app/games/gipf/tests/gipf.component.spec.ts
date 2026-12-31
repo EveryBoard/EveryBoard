@@ -3,7 +3,7 @@ import { fakeAsync } from '@angular/core/testing';
 
 import { Coord } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
-import { GipfCapture } from '@everyboard/games';
+import { GipfCapture, GipfProjectFailure } from '@everyboard/games';
 import { HexaDirection } from '@everyboard/games';
 import { Player } from '@everyboard/games';
 import { PlayerNumberMap } from '@everyboard/games';
@@ -91,7 +91,7 @@ describe('GipfComponent', () => {
 
             // When clicking on a space/piece not part of a capture
             // Then it should fail
-            await testUtils.expectClickFailure('#click-6-3', GipfFailure.MISSING_CAPTURES());
+            await testUtils.expectClickFailure('#click-6-3', GipfProjectFailure.MISSING_CAPTURES());
         }));
 
         it('should highlight initial captures directly', fakeAsync(async() => {
@@ -191,7 +191,7 @@ describe('GipfComponent', () => {
 
             // When clicking on that space
             // Then it should fail due to ambiguity
-            await testUtils.expectClickFailure('#click-2-3', GipfFailure.AMBIGUOUS_CAPTURE_COORD());
+            await testUtils.expectClickFailure('#click-2-3', GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD());
         }));
 
         it('should not allow selecting placement when no direction is valid', fakeAsync(async() => {
@@ -385,7 +385,7 @@ describe('GipfComponent', () => {
             // Perform the placement to prepare for final capture
             await testUtils.expectClickSuccess('#click-0-3');
             await testUtils.expectClickSuccess('#click-1-3');
-            await testUtils.expectClickFailure('#click-3-3', GipfFailure.MISSING_CAPTURES());
+            await testUtils.expectClickFailure('#click-3-3', GipfProjectFailure.MISSING_CAPTURES());
         }));
 
         it('should perform move after final captures has been done', fakeAsync(async() => {
@@ -527,7 +527,7 @@ describe('GipfComponent', () => {
         await testUtils.expectClickSuccess('#click-3-3');
         await testUtils.expectClickSuccess('#click-4-5');
         await testUtils.expectClickSuccess('#click-4-4');
-        await testUtils.expectClickFailure('#click-3-3', GipfFailure.MISSING_CAPTURES());
+        await testUtils.expectClickFailure('#click-3-3', GipfProjectFailure.MISSING_CAPTURES());
 
         testUtils.expectElementToHaveClasses('#space-4-5', ['base']);
         testUtils.expectElementToHaveClasses('#space-3-3', ['base']);

@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { Coord } from '@everyboard/games';
+import { Coord, GipfProjectFailure } from '@everyboard/games';
 import { CoordSet } from '@everyboard/games';
 import { FlatHexaOrientation } from '@everyboard/games';
 import { Player, PlayerOrNone } from '@everyboard/games';
@@ -353,7 +353,7 @@ export class YinshComponent extends HexagonalGameComponent<
         if (captures.length > 1) {
             this.moveToCaptureSelectLast(captures);
         } else if (captures.length === 0) {
-            return this.cancelMove(YinshFailure.MISSING_CAPTURES());
+            return this.cancelMove(GipfProjectFailure.MISSING_CAPTURES());
         } else {
             this.selectCapture(captures[0]);
         }
@@ -382,9 +382,9 @@ export class YinshComponent extends HexagonalGameComponent<
             }
         });
         if (captures.length > 1) {
-            return this.cancelMove(YinshFailure.AMBIGUOUS_CAPTURE_COORD());
+            return this.cancelMove(GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD());
         } else if (captures.length === 0) {
-            return this.cancelMove(YinshFailure.MISSING_CAPTURES());
+            return this.cancelMove(GipfProjectFailure.MISSING_CAPTURES());
         } else {
             return this.selectCapture(captures[0]);
         }

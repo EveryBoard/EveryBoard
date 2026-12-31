@@ -3,7 +3,7 @@ import { fakeAsync } from '@angular/core/testing';
 
 import { Coord } from '@everyboard/games';
 import { PlayerNumberMap } from '@everyboard/games';
-import { RulesFailure } from '@everyboard/games';
+import { GipfProjectFailure, RulesFailure } from '@everyboard/games';
 import { Table } from '@everyboard/games';
 import { YinshCapture, YinshMove } from '@everyboard/games/yinsh';
 import { YinshPiece } from '@everyboard/games/yinsh';
@@ -469,7 +469,7 @@ describe('YinshComponent', () => {
 
             // When trying to place a marker in a ring
             // Then it should fail
-            await testUtils.expectClickFailure('#click-4-2', YinshFailure.MISSING_CAPTURES());
+            await testUtils.expectClickFailure('#click-4-2', GipfProjectFailure.MISSING_CAPTURES());
         }));
 
         it('should show the number of rings of each player', fakeAsync(async() => {
@@ -621,7 +621,7 @@ describe('YinshComponent', () => {
             await testUtils.expectClickSuccess('#click-4-5');
 
             // Then it should fail
-            await testUtils.expectClickFailure('#click-5-5', YinshFailure.AMBIGUOUS_CAPTURE_COORD());
+            await testUtils.expectClickFailure('#click-5-5', GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD());
         }));
 
         it('should cancel the move when clicking on something else than a ring after a capture', fakeAsync(async() => {
@@ -841,7 +841,7 @@ describe('YinshComponent', () => {
             // When trying to capture with two clicks, but clicking incorrectly
             // Then it should fail
             await testUtils.expectClickSuccess('#click-5-4'); // select first capture coord
-            await testUtils.expectClickFailure('#click-6-8', YinshFailure.MISSING_CAPTURES()); // select second capture coord
+            await testUtils.expectClickFailure('#click-6-8', GipfProjectFailure.MISSING_CAPTURES()); // select second capture coord
         }));
 
         it('should make pieces captured at the last turn disappear upon first player click', fakeAsync(async() => {

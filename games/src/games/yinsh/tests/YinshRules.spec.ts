@@ -4,6 +4,7 @@ import { MGPOptional } from '@everyboard/lib';
 import { EmptyRulesConfig } from '../../../config/RulesConfig';
 import { Coord } from '../../../jscaip/Coord';
 import { GameStatus } from '../../../jscaip/GameStatus';
+import { GipfProjectFailure } from '../../../jscaip/GipfProjectHelper';
 import { Player } from '../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
 import { Table } from '../../../jscaip/TableUtils';
@@ -475,7 +476,7 @@ describe('YinshRules', () => {
             const move: YinshMove = new YinshMove([], new Coord(3, 2), MGPOptional.of(new Coord(4, 2)), []);
 
             // Then the move should be illegal
-            const reason: string = YinshFailure.MISSING_CAPTURES();
+            const reason: string = GipfProjectFailure.MISSING_CAPTURES();
             RulesUtils.expectMoveFailure(rules, state, move, reason, defaultConfig);
         });
 
@@ -500,7 +501,7 @@ describe('YinshRules', () => {
             const move: YinshMove = new YinshMove([], new Coord(3, 2), MGPOptional.of(new Coord(3, 7)), []);
 
             // Then the move should be illegal
-            const reason: string = YinshFailure.MISSING_CAPTURES();
+            const reason: string = GipfProjectFailure.MISSING_CAPTURES();
             RulesUtils.expectMoveFailure(rules, state, move, reason, defaultConfig);
         });
 
