@@ -31,8 +31,6 @@ export abstract class TopologicGameState<
 
     public abstract getPieceAt(coord: Coord): P;
 
-    public abstract hasPieceAt(coord: Coord, value: P): boolean;
-
     public abstract withPieceAt(coord: Coord, value: P): Self;
 
     public abstract isNotOnBoard(coord: Coord): boolean;

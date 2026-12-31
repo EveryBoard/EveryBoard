@@ -62,10 +62,6 @@ export class TopologicGameStateWithTable<
         return this.gameStateWithTable.getPieceAt(coord);
     }
 
-    public hasPieceAt(coord: Coord, value: P): boolean {
-        return this.gameStateWithTable.hasPieceAt(coord, value);
-    }
-
     public isOnBoard(coord: Coord): boolean {
         return this.getBoardShape().isOnBoard(coord);
     }
