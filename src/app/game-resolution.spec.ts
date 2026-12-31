@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
+import { HiveComponent } from './games/hive/hive.component';
 import { P4Component } from './games/p4/p4.component';
 
 @Component({ template: '' })
@@ -36,20 +37,22 @@ describe('Game resolution', () => {
         return RouterTestingHarness.create();
     }
 
-    for (const url of ['/local/P4/config', '/local/P4?width=5', '/play/P4', '/play/P4/id', '/tutorial/P4']) {
-        it('should resolve only P4 for ' + url, async() => {
-            // Given the game routes with their production resolvers
-            const harness: RouterTestingHarness = await createGameRouter();
+    for (const [game, component] of Object.entries({ P4: P4Component, Hive: HiveComponent })) {
+        for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
+            it(`should resolve only ${game} for ${url}`, async() => {
+                // Given the game routes with their production resolvers
+                const harness: RouterTestingHarness = await createGameRouter();
 
-            // When the player follows a link to P4
-            await harness.navigateByUrl(url, DestinationComponent);
+                // When the player follows a link to the selected game
+                await harness.navigateByUrl(url, DestinationComponent);
 
-            // Then the destination receives only the P4 definition
-            const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
-                .get(ActivatedRoute).snapshot.data['definitions'];
-            expect(definitions.size).toBe(1);
-            expect(definitions.get('P4')?.component).toBe(P4Component);
-        });
+                // Then the destination receives only the requested definition
+                const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
+                    .get(ActivatedRoute).snapshot.data['definitions'];
+                expect(definitions.size).toBe(1);
+                expect(definitions.get(game)?.component).toBe(component);
+            });
+        }
     }
 
     it('should leave the definition absent for an unknown game', async() => {

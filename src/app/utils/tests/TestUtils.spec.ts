@@ -51,6 +51,11 @@ import { CurrentGameServiceMock } from '../../services/tests/CurrentGameServiceM
 import { ErrorLoggerServiceMock } from '../../services/tests/ErrorLoggerServiceMock.spec';
 import { GameServiceMock } from '../../services/tests/GameServiceMock.spec';
 
+// Native imports must finish before fakeAsync starts controlling the game fixtures' timers.
+beforeAll(async() => {
+    await GameInfo.resolveAll();
+});
+
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     template: '',

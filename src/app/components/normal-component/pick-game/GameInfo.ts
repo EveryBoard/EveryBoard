@@ -20,7 +20,6 @@ import { GipfRules } from '@everyboard/games/gipf';
 import { GoRules } from '@everyboard/games/go';
 import { HexagonalGoRules } from '@everyboard/games/hexagonal-go';
 import { HexodiaRules } from '@everyboard/games/hexodia';
-import { HiveRules } from '@everyboard/games/hive';
 import { HnefataflRules } from '@everyboard/games/hnefatafl';
 import { InternationalCheckersRules } from '@everyboard/games/international-checkers';
 import { KalahRules } from '@everyboard/games/kalah';
@@ -88,8 +87,6 @@ import { ZoomedGoTutorial } from '../../../games/gos/zoomed-go/ZoomedGoTutorial'
 import { ZoomedGoComponent } from '../../../games/gos/zoomed-go/zoomed-go.component';
 import { HexodiaTutorial } from '../../../games/hexodia/HexodiaTutorial';
 import { HexodiaComponent } from '../../../games/hexodia/hexodia.component';
-import { HiveTutorial } from '../../../games/hive/HiveTutorial';
-import { HiveComponent } from '../../../games/hive/hive.component';
 import { KamisadoTutorial } from '../../../games/kamisado/KamisadoTutorial';
 import { KamisadoComponent } from '../../../games/kamisado/kamisado.component';
 import { LinesOfActionTutorial } from '../../../games/lines-of-action/LinesOfActionTutorial';
@@ -161,6 +158,14 @@ export class GameDefinition {
 
 }
 
+function lazy(load: () => Promise<{ createDefinition: () => GameDefinition }>): () => Promise<GameDefinition> {
+    let createDefinition: (() => GameDefinition) | undefined;
+    return async() => {
+        createDefinition ??= (await load()).createDefinition;
+        return createDefinition();
+    };
+}
+
 // Temporary adapter for games that still have static imports during migration.
 function eager(
     component: Type<AbstractGameComponent>,
@@ -219,7 +224,7 @@ export class GameInfo {
             new GameInfo($localize`Martian Chess`,          'MartianChess',          eager(MartianChessComponent, MartianChessTutorial, MartianChessRules),                           new Date('2022-07-01'), GameDescription.MARTIAN_CHESS()),          // 26:                             * Martin
             new GameInfo($localize`Hnefatafl`,              'Hnefatafl',             eager(HnefataflComponent, HnefataflTutorial, HnefataflRules),                                    new Date('2022-09-21'), GameDescription.HNEFATAFL()),              // 27:                             * Martin
 
-            new GameInfo($localize`Hive`,                   'Hive',                  eager(HiveComponent, HiveTutorial, HiveRules),                                                   new Date('2023-04-02'), GameDescription.HIVE()),                   // 28:                             * Quentin
+            new GameInfo($localize`Hive`,                   'Hive',                  lazy(() => import('../../../games/hive/HiveDefinition')),                                        new Date('2023-04-02'), GameDescription.HIVE()),                   // 28:                             * Quentin
             new GameInfo($localize`Trexo`,                  'Trexo',                 eager(TrexoComponent, TrexoTutorial, TrexoRules),                                                new Date('2023-04-23'), GameDescription.TREXO()),                  // 29:                             * Martin
             new GameInfo($localize`Lasca`,                  'Lasca',                 eager(LascaComponent, LascaTutorial, LascaRules),                                                new Date('2023-05-11'), GameDescription.LASCA()),                  // 30:                             * Martin
             new GameInfo($localize`Connect Six`,            'ConnectSix',            eager(ConnectSixComponent, ConnectSixTutorial, ConnectSixRules),                                 new Date('2023-05-13'), GameDescription.CONNECT_SIX()),            // 31:                             * Martin
