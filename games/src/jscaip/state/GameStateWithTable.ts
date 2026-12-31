@@ -202,7 +202,7 @@ export class SimpleGameStateWithTable<
     P extends NonNullable<unknown>
 > extends GameStateWithTable<P, SimpleGameStateWithTable<P>> {
 
-    protected withBoardAndTurn(board: Table<P>, turn: number): SimpleGameStateWithTable<P> {
+    public override withBoardAndTurn(board: Table<P>, turn: number): SimpleGameStateWithTable<P> {
         return new SimpleGameStateWithTable(board, turn);
     }
 

@@ -11,7 +11,7 @@ export class LinesOfActionState extends PlayerOrNoneGameStateWithTable<LinesOfAc
         return coord.isInRange(LinesOfActionState.SIZE, LinesOfActionState.SIZE);
     }
 
-    protected withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): LinesOfActionState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): LinesOfActionState {
         return new LinesOfActionState(board, turn);
     }
 
