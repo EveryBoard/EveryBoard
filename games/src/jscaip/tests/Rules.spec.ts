@@ -11,7 +11,7 @@ import { GameStateWithTable } from '../state/GameStateWithTable';
 
 class AbstractState extends GameStateWithTable<number, AbstractState> {
 
-    protected override withBoardAndTurn(board: Table<number>, turn: number): AbstractState {
+    public override withBoardAndTurn(board: Table<number>, turn: number): AbstractState {
         return new AbstractState(board, turn);
     }
 

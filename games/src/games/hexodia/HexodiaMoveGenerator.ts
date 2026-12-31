@@ -4,6 +4,7 @@ import { MoveGenerator } from '../../jscaip/AI/AI';
 import { Coord } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { TableUtils } from '../../jscaip/TableUtils';
+import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
 
 import { HexodiaMove } from './HexodiaMove';
 import { HexodiaConfig, HexodiaNode } from './HexodiaRules';
@@ -37,7 +38,7 @@ export class HexodiaMoveGenerator extends MoveGenerator<HexodiaMove, HexodiaStat
             const board: FourStatePiece[][] = node.gameState.getCopiedBoard();
             board[firstCoord.y][firstCoord.x] = FourStatePiece.ofPlayer(node.gameState.getCurrentPlayer());
             const stateAfterFirstDrops: HexodiaState =
-                new HexodiaState(board, node.gameState.turn);
+                new FourStatePieceGameStateWithTable(board, node.gameState.turn);
             const availableSecondCoords: Coord[] = this.getAvailableCoords(stateAfterFirstDrops);
             for (const secondCoord of availableSecondCoords) {
                 const newMove: HexodiaMove = HexodiaMove.of([firstCoord, secondCoord]);

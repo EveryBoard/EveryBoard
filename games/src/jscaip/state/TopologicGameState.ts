@@ -1,0 +1,45 @@
+import { Coord } from '../Coord';
+import { TopologicBoardShape } from '../board-shape/TopologicBoardShape';
+import { Direction } from '../direction/Direction';
+import { Topology } from '../topology/Topology';
+
+import { GameState } from './GameState';
+
+export abstract class TopologicGameState<
+    P extends NonNullable<unknown>,
+    D extends Direction,
+    Self extends TopologicGameState<P, D, Self>
+> extends GameState {
+
+    public constructor(
+        turn: number,
+        private readonly topology: Topology<D>,
+        private readonly boardShape: TopologicBoardShape<D>,
+    ) {
+        super(turn);
+    }
+
+    public getTopology(): Topology<D> {
+        return this.topology;
+    }
+
+    public getBoardShape(): TopologicBoardShape<D> {
+        return this.boardShape;
+    }
+
+    public abstract getCoordsAndContents(): { coord: Coord; content: P }[];
+
+    public abstract getPieceAt(coord: Coord): P;
+
+    public abstract withPieceAt(coord: Coord, value: P): Self;
+
+    public abstract isNotOnBoard(coord: Coord): boolean;
+
+    public abstract isOnBoard(coord: Coord): boolean;
+
+    public abstract incrementTurn(): Self;
+
+    public abstract getCenters(): Coord[];
+
+    public abstract getAllCoords(): Coord[];
+}

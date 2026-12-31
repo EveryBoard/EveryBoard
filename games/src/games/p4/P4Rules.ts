@@ -6,6 +6,7 @@ import { RulesConfigDescription } from '../../config/RulesConfigDescription';
 import { RulesConfigDescriptionLocalizable } from '../../config/RulesConfigDescriptionLocalizable';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord } from '../../jscaip/Coord';
+import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { PlayerOrNone } from '../../jscaip/Player';
@@ -53,7 +54,7 @@ export class P4Rules extends ConfigurableRules<P4Move, P4State, P4Config> {
 
     private constructor() {
         super();
-        this.P4_HELPER = new NInARowHelper(Utils.identity, 4);
+        this.P4_HELPER = new EightDirectionNInARowHelper(Utils.identity, 4);
     }
 
     public override getRulesConfigDescription(): RulesConfigDescription<P4Config> {

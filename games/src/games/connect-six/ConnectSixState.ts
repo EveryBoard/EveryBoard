@@ -1,11 +1,10 @@
-import { PlayerOrNone } from '../../jscaip/Player';
-import { Table } from '../../jscaip/TableUtils';
-import { PlayerOrNoneGameStateWithTable } from '../../jscaip/state/PlayerOrNoneGameStateWithTable';
+import { FourStatePiece } from '../../jscaip/FourStatePiece';
+import { Direction } from '../../jscaip/direction/Direction';
+import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
+import { TopologicGameStateWithTable } from '../../jscaip/state/TopologicGameStateWithTable';
 
-export class ConnectSixState extends PlayerOrNoneGameStateWithTable<ConnectSixState> {
-
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ConnectSixState {
-        return new ConnectSixState(board, turn);
-    }
-
-}
+export type ConnectSixState = TopologicGameStateWithTable<
+    FourStatePieceGameStateWithTable,
+    FourStatePiece,
+    Direction
+>;

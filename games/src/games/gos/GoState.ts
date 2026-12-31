@@ -11,6 +11,10 @@ import { GoPiece } from './GoPiece';
 
 export class GoState extends GameStateWithTable<GoPiece, GoState> {
 
+    public static getStartingBoard(width: number, height: number): GoPiece[][] {
+        return TableUtils.create(width, height, GoPiece.EMPTY);
+    }
+
     public readonly koCoord: MGPOptional<Coord>;
 
     public readonly captured: PlayerNumberMap;
@@ -43,10 +47,6 @@ export class GoState extends GameStateWithTable<GoPiece, GoState> {
 
     public getCapturedCopy(): PlayerNumberMap {
         return this.captured.getCopy();
-    }
-
-    public static getStartingBoard(width: number, height: number): GoPiece[][] {
-        return TableUtils.create(width, height, GoPiece.EMPTY);
     }
 
     public isDead(coord: Coord): boolean {

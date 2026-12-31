@@ -54,7 +54,7 @@ export class DvonnState extends HexagonalGameState<DvonnPieceStack, DvonnState> 
         super(turn, board, DvonnState.WIDTH, DvonnState.HEIGHT, DvonnState.EXCLUDED_SPACES, DvonnPieceStack.EMPTY);
     }
 
-    protected override withBoardAndTurn(board: Table<DvonnPieceStack>, turn: number): DvonnState {
+    public override withBoardAndTurn(board: Table<DvonnPieceStack>, turn: number): DvonnState {
         return new DvonnState(board, turn, this.alreadyPassed);
     }
 

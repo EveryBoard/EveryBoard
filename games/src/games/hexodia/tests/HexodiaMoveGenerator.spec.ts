@@ -2,6 +2,7 @@
 import { Coord } from '../../../jscaip/Coord';
 import { FourStatePiece } from '../../../jscaip/FourStatePiece';
 import { Table } from '../../../jscaip/TableUtils';
+import { FourStatePieceGameStateWithTable } from '../../../jscaip/state/FourStatePieceGameStateWithTable';
 import { HexodiaMove } from '../HexodiaMove';
 import { HexodiaMoveGenerator } from '../HexodiaMoveGenerator';
 import { HexodiaConfig, HexodiaNode, HexodiaRules } from '../HexodiaRules';
@@ -61,7 +62,7 @@ describe('HexodiaMoveGenerator', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, O, O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _],
         ];
-        const state: HexodiaState = new HexodiaState(board, 3);
+        const state: HexodiaState = new FourStatePieceGameStateWithTable(board, 3);
         const node: HexodiaNode = new HexodiaNode(state);
 
         // When listing the moves

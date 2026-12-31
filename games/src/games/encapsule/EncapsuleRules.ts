@@ -6,8 +6,8 @@ import { RulesConfigDescription } from '../../config/RulesConfigDescription';
 import { RulesConfigDescriptionLocalizable } from '../../config/RulesConfigDescriptionLocalizable';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord } from '../../jscaip/Coord';
+import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
-import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { PlayerMap } from '../../jscaip/PlayerMap';
 import { ConfigurableRules } from '../../jscaip/Rules';
@@ -35,6 +35,8 @@ export type EncapsuleConfig = RulesConfig & {
 
 };
 
+type EncapsuleHelper = EightDirectionNInARowHelper<EncapsuleSpace>;
+
 export type EncapsuleLegalityInformation = EncapsuleSpace;
 
 export class EncapsuleNode extends GameNode<EncapsuleMove, EncapsuleState> {}
@@ -48,7 +50,7 @@ export class EncapsuleRules extends ConfigurableRules<
 > {
     private static singleton: MGPOptional<EncapsuleRules> = MGPOptional.empty();
 
-    private static readonly helpers: MGPMap<number, NInARowHelper<EncapsuleSpace, EncapsuleState>> = new MGPMap();
+    private static readonly helpers: MGPMap<number, EncapsuleHelper> = new MGPMap();
 
     public static readonly RULES_CONFIG_DESCRIPTION: RulesConfigDescription<EncapsuleConfig> =
         new RulesConfigDescription<EncapsuleConfig>({
@@ -100,13 +102,12 @@ export class EncapsuleRules extends ConfigurableRules<
         return PlayerMap.ofValues(playerZero, playerOne);
     }
 
-    public getHelper(config: EncapsuleConfig): NInARowHelper<EncapsuleSpace, EncapsuleState> {
+    public getHelper(config: EncapsuleConfig): EncapsuleHelper {
         if (EncapsuleRules.helpers.containsKey(config.nInARow) === false) {
-            const helper: NInARowHelper<EncapsuleSpace, EncapsuleState> =
-                new NInARowHelper<EncapsuleSpace, EncapsuleState>(
-                    (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
-                    config.nInARow,
-                );
+            const helper: EncapsuleHelper = new EightDirectionNInARowHelper<EncapsuleSpace>(
+                (piece: EncapsuleSpace) => piece.getBiggest().getPlayer(),
+                config.nInARow,
+            );
             EncapsuleRules.helpers.set(config.nInARow, helper);
         }
         return EncapsuleRules.helpers.get(config.nInARow).get();

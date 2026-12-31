@@ -5,6 +5,7 @@ import { RulesConfig } from '../../config/RulesConfig';
 import { RulesConfigDescription } from '../../config/RulesConfigDescription';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord, CoordFailure } from '../../jscaip/Coord';
+import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
@@ -49,7 +50,7 @@ export class TeekoRules extends ConfigurableRules<TeekoMove, TeekoState, TeekoCo
         }]);
 
     public static readonly TEEKO_HELPER: NInARowHelper<PlayerOrNone, TeekoState> =
-        new NInARowHelper(Utils.identity, 4);
+        new EightDirectionNInARowHelper(Utils.identity, 4);
 
     public override getRulesConfigDescription(): RulesConfigDescription<TeekoConfig> {
         return TeekoRules.RULES_CONFIG_DESCRIPTION;
@@ -67,10 +68,10 @@ export class TeekoRules extends ConfigurableRules<TeekoMove, TeekoState, TeekoCo
     public override isLegal(move: TeekoMove, state: TeekoState, config: TeekoConfig): MGPValidation {
         if (state.isInDropPhase()) {
             Utils.assert(move instanceof TeekoDropMove, 'Cannot translate in dropping phase !');
-            return this.isLegalDrop(move as TeekoDropMove, state);
+            return this.isLegalDrop(move, state);
         } else {
             Utils.assert(move instanceof TeekoTranslationMove, 'Cannot drop in translation phase !');
-            return this.isLegalTranslation(move as TeekoTranslationMove, state, config);
+            return this.isLegalTranslation(move, state, config);
         }
     }
 

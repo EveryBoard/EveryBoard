@@ -17,7 +17,7 @@ export class QuebecCastlesState extends PlayerOrNoneGameStateWithTable<QuebecCas
         this.castles.makeImmutable();
     }
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuebecCastlesState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuebecCastlesState {
         return new QuebecCastlesState(board, turn, this.castles);
     }
 

@@ -99,7 +99,7 @@ export class TrexoState extends GameStateWithTable<TrexoPieceStack, TrexoState> 
         return new TrexoState(board, turn);
     }
 
-    protected override withBoardAndTurn(board: Table<TrexoPieceStack>, turn: number): TrexoState {
+    public override withBoardAndTurn(board: Table<TrexoPieceStack>, turn: number): TrexoState {
         return new TrexoState(board, turn);
     }
 

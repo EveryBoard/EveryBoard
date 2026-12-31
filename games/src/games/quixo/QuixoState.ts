@@ -12,7 +12,7 @@ export type QuixoConfig = {
 
 export class QuixoState extends PlayerOrNoneGameStateWithTable<QuixoState> {
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuixoState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): QuixoState {
         return new QuixoState(board, turn);
     }
 

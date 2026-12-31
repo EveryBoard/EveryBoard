@@ -57,7 +57,7 @@ export class TestingHexagonalState extends HexagonalGameState<number, TestingHex
         }
     }
 
-    protected override withBoardAndTurn(board: Table<number>, turn: number): TestingHexagonalState {
+    public override withBoardAndTurn(board: Table<number>, turn: number): TestingHexagonalState {
         return new TestingHexagonalState(turn, board, this.width, this.height, this.excludedSpaces, this.empty);
     }
 

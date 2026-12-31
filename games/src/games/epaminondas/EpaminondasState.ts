@@ -13,7 +13,7 @@ export class EpaminondasState extends PlayerOrNoneGameStateWithTable<Epaminondas
         return false;
     }
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): EpaminondasState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): EpaminondasState {
         return new EpaminondasState(board, turn);
     }
 
