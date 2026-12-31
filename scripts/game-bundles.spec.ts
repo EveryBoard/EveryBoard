@@ -122,3 +122,17 @@ test('rejects a build missing the source graph for a game', () => {
     // Then incomplete statistics cannot certify that the game is lazy
     assert.match(failures.join('\n'), /Hive.*source/);
 });
+
+test('allows shared UI used by a game that is still eager', () => {
+    // Given a lazy board and an eager board both use a shared drawing component
+    const stats: Stats = build();
+    const ring: string = 'src/app/games/common/ring/ring.component.ts';
+    stats.inputs[hive].imports.push({ path: ring, kind: 'import-statement' });
+    stats.outputs['main.js'].inputs[ring] = { bytesInOutput: 20 };
+
+    // When checking the migrated game
+    const failures: string[] = checkGameBundles(stats, { Hive: hive, Yinsh: undefined }, new Set(['Yinsh']));
+
+    // Then the shared UI does not count as an eager game implementation
+    assert.deepEqual(failures, []);
+});

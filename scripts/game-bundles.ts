@@ -72,6 +72,10 @@ export function checkGameBundles(stats: Stats, games: Registry, pending: Readonl
             file.startsWith('src/app/games/') || file.startsWith('games/dist/games/') || file.startsWith('games/dist/public/'));
         for (const file of initial) {
             for (const source of sources) {
+                // Shared drawing components can also be used by other games.
+                if (source.startsWith('src/app/games/common/')) {
+                    continue;
+                }
                 if (stats.outputs[file].inputs[source]?.bytesInOutput > 0) {
                     failures.push(`${name} includes ${source} in initial chunk ${file}`);
                 }

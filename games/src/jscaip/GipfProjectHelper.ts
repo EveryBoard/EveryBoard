@@ -1,5 +1,7 @@
 import { ArrayUtils, Encoder, MGPOptional, Utils } from '@everyboard/lib';
 
+import { Localized } from '../utils/LocaleUtils';
+
 import { Coord } from './Coord';
 import { HexaLine } from './HexaLine';
 import { Table } from './TableUtils';
@@ -156,4 +158,12 @@ export class GipfProjectHelper {
         });
         return intersections;
     }
+}
+
+export class GipfProjectFailure {
+
+    public static readonly MISSING_CAPTURES: Localized = () => $localize`There are still possible captures to be done.`;
+
+    public static readonly AMBIGUOUS_CAPTURE_COORD: Localized = () => $localize`This piece belongs to two captures. Please select another piece in the capture you'd like to make.`;
+
 }

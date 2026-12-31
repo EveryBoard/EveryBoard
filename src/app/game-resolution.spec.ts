@@ -16,11 +16,18 @@ import { ConspirateursComponent } from './games/conspirateurs/conspirateurs.comp
 import { DiaballikComponent } from './games/diaballik/diaballik.component';
 import { DiamComponent } from './games/diam/diam.component';
 import { DvonnComponent } from './games/dvonn/dvonn.component';
+import { EncapsuleComponent } from './games/encapsule/encapsule.component';
+import { EpaminondasComponent } from './games/epaminondas/epaminondas.component';
+import { GipfComponent } from './games/gipf/gipf.component';
 import { GoComponent } from './games/gos/go/go.component';
 import { HexagonalGoComponent } from './games/gos/hexagonal-go/hexagonal-go.component';
 import { TriangularGoComponent } from './games/gos/triangular-go/triangular-go.component';
 import { ZoomedGoComponent } from './games/gos/zoomed-go/zoomed-go.component';
+import { HexodiaComponent } from './games/hexodia/hexodia.component';
 import { HiveComponent } from './games/hive/hive.component';
+import { KamisadoComponent } from './games/kamisado/kamisado.component';
+import { LinesOfActionComponent } from './games/lines-of-action/lines-of-action.component';
+import { LodestoneComponent } from './games/lodestone/lodestone.component';
 import { AwaleComponent } from './games/mancala/awale/awale.component';
 import { BaAwaComponent } from './games/mancala/ba-awa/ba-awa.component';
 import { KalahComponent } from './games/mancala/kalah/kalah.component';
@@ -87,6 +94,13 @@ describe('Game resolution', () => {
         Diaballik: DiaballikComponent,
         Diam: DiamComponent,
         Dvonn: DvonnComponent,
+        Encapsule: EncapsuleComponent,
+        Epaminondas: EpaminondasComponent,
+        Gipf: GipfComponent,
+        Hexodia: HexodiaComponent,
+        Kamisado: KamisadoComponent,
+        LinesOfAction: LinesOfActionComponent,
+        Lodestone: LodestoneComponent,
     })) {
         for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
             it(`should resolve only ${game} for ${url}`, async() => {

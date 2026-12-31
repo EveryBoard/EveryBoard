@@ -1,5 +1,5 @@
+import { GipfProjectFailure } from '../../jscaip/GipfProjectHelper';
 import { Localized } from '../../utils/LocaleUtils';
-import { GipfFailure } from '../gipf/GipfFailure';
 
 export class YinshFailure {
 
@@ -7,7 +7,7 @@ export class YinshFailure {
 
     public static readonly NO_MARKERS_IN_INITIAL_PHASE: Localized = () => $localize`You cannot put a marker in a ring before placing all of your rings.`;
 
-    public static readonly MISSING_CAPTURES: Localized = GipfFailure.MISSING_CAPTURES;
+    public static readonly MISSING_CAPTURES: Localized = GipfProjectFailure.MISSING_CAPTURES;
 
     public static readonly MOVE_DIRECTION_INVALID: Localized = () => $localize`The direction of your move is invalid: a move is made along a straight line.`;
 
@@ -21,7 +21,7 @@ export class YinshFailure {
 
     public static readonly MOVE_SHOULD_END_AT_FIRST_EMPTY_SPACE_AFTER_MARKERS: Localized = () => $localize`Your ring must land on the first empty space after a group of markers.`;
 
-    public static readonly AMBIGUOUS_CAPTURE_COORD: Localized = GipfFailure.AMBIGUOUS_CAPTURE_COORD;
+    public static readonly AMBIGUOUS_CAPTURE_COORD: Localized = GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD;
 
     public static readonly CAPTURE_SHOULD_TAKE_RING: Localized = () => $localize`When you capture markers, you must take one of your ring as well by clicking on it.`;
 
