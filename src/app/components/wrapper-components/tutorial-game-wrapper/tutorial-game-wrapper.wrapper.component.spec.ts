@@ -3,7 +3,6 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { Player } from '@everyboard/games';
-import { RulesConfig } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
 import { QuartoConfig, QuartoRules } from '@everyboard/games/quarto';
 import { QuartoMove } from '@everyboard/games/quarto';
@@ -1367,8 +1366,8 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
             expect(wrapper.getConfig()).toEqual(defaultConfig);
         }));
 
-        it('should provide custom config to game component when providen', fakeAsync(async() => {
-            // Given any tutorial for a game that has a specific default config
+        it('should use the tutorial step configuration when provided', fakeAsync(async() => {
+            // Given a Quarto step with a configuration override
             const customConfig: QuartoConfig = { playerOneLevel: 2, playerZeroLevel: 2 };
             const state: QuartoState = QuartoRules.get().getInitialState(customConfig);
             const tutorial: TutorialStep[] = [
@@ -1383,14 +1382,11 @@ describe('TutorialGameWrapperComponent (wrapper)', () => {
                 ),
             ];
 
-            // When starting tutorial
+            // When the tutorial starts on that step
             await wrapper.startTutorial(tutorial);
 
-            // When calling getConfig
-            const actualDefaultRulesConfig: RulesConfig = testUtils.getComponent().getConfig();
-
-            // Then the return should be the default game config
-            expect(actualDefaultRulesConfig).toEqual(customConfig);
+            // Then the wrapper uses the step configuration
+            expect(wrapper.getConfig()).toEqual(customConfig);
         }));
 
     });

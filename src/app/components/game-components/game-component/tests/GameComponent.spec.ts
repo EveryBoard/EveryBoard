@@ -64,14 +64,18 @@ describe('GameComponent', () => {
     }));
 
     it('should use the tutorial supplied by the resolved definition', fakeAsync(async() => {
+        // Given a resolved Abalone definition with just one tutorial step
         const game: GameInfo = GameInfo.getByUrlName('Abalone').get();
         const definition: GameDefinition = await game.load();
         const tutorial: Tutorial = { tutorial: definition.tutorial.tutorial.slice(0, 1) };
         spyOn(game, 'load').and.resolveTo(new GameDefinition(definition.component, tutorial, definition.rules));
 
+        // When the player opens the tutorial
         const testUtils: ComponentTestUtils<AbaloneComponent> =
             await ComponentTestUtils.forGameWithWrapper('Abalone', TutorialGameWrapperComponent);
         testUtils.detectChanges();
+
+        // Then the title and progress reflect the single resolved step
         testUtils.expectTextToBe('#infos .content .title', `${tutorial.tutorial[0].title} [1/1]`);
     }));
 

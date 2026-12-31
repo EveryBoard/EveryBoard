@@ -412,6 +412,7 @@ describe('TutorialGameWrapperComponent (games)', () => {
         for (const gameInfo of GameInfo.getAllGames()) {
 
             it('should make sure all solution moves are legal for ' + gameInfo.name, fakeAsync(async() => {
+                // Given the game's tutorial and its default configuration
                 const gameComponent: AbstractGameComponent =
                     (await ComponentTestUtils.forGameWithWrapper(
                         gameInfo.urlName,
@@ -427,7 +428,10 @@ describe('TutorialGameWrapperComponent (games)', () => {
                     if (step.hasSolution()) {
                         const solution: Move | Click = step.getSolution();
                         if (solution instanceof Move) {
+                            // When the solution is checked against the step's state and configuration
                             const moveResult: MGPFallible<unknown> = rules.isLegal(solution, state, config);
+
+                            // Then the move is legal and satisfies any predicate for the step
                             if (moveResult.isSuccess()) {
                                 if (step.isPredicate()) {
                                     const resultingState: GameState =

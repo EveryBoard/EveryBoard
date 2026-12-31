@@ -9,18 +9,12 @@ import { DemoPageComponent } from './demo-page.component';
 
 describe('DemoPageComponent', () => {
 
-    let expectedTitles: string[];
+    let route: ActivatedRouteStub;
     let testUtils: SimpleComponentTestUtils<DemoPageComponent>;
 
     beforeEach(fakeAsync(async() => {
-        const route: ActivatedRouteStub = new ActivatedRouteStub();
+        route = new ActivatedRouteStub();
         route.snapshot.data.definitions = await GameInfo.resolveAll();
-        expectedTitles = [];
-        for (const definition of route.snapshot.data.definitions.values()) {
-            for (const step of definition.tutorial.tutorial) {
-                expectedTitles.push(step.title);
-            }
-        }
         testUtils = await SimpleComponentTestUtils.create(DemoPageComponent, route);
         testUtils.detectChanges();
     }));
@@ -48,15 +42,36 @@ describe('DemoPageComponent', () => {
     });
 
     it('should keep all resolved demo cards when changing the column count', fakeAsync(() => {
+        // Given the demo page has already resolved its games and the catalogue is now empty
+        const expectedTitles: string[] = [];
+        for (const definition of route.snapshot.data.definitions.values()) {
+            for (const step of definition.tutorial.tutorial) {
+                expectedTitles.push(step.title);
+            }
+        }
         spyOn(GameInfo, 'getAllGames').and.returnValue([]);
+
+        // When the player changes the layout with the slider
         testUtils.fillInput('input[type=range]', '3');
         testUtils.detectChanges();
         tick(1);
 
-        expect(testUtils.findElements('.column').length).toBe(3);
+        // Then every resolved tutorial step still has a card
         const titles: string[] = testUtils.findElements('.card-header-title')
             .map((element: DebugElement) => element.nativeElement.textContent);
         expect(titles.sort()).toEqual(expectedTitles.sort());
+    }));
+
+    it('should adapt the number of columns upon change', fakeAsync(() => {
+        // Given a demo page component
+        // When changing the number of columns
+        const newNumberOfColumns: number = 3;
+        testUtils.getComponent().numberOfColumns.setValue(newNumberOfColumns);
+        testUtils.detectChanges();
+        tick(1);
+
+        // Then the right number of columns should have been regenerated
+        expect(testUtils.findElements('.column').length).toBe(newNumberOfColumns);
     }));
 
 });
