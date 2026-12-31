@@ -1,31 +1,46 @@
 import { fakeAsync } from '@angular/core/testing';
 
 import { NewGameMove } from '@everyboard/games/new-game';
-import { NewGameRules } from '@everyboard/games/new-game';
 import { NewGameState } from '@everyboard/games/new-game';
 
-import { GameDefinition, GameInfo } from '../../../components/normal-component/pick-game/GameInfo';
+import { GameDefinition, GameInfo, lazy } from '../../../components/normal-component/pick-game/GameInfo';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { NewGameTutorial } from '../NewGameTutorial';
-import { NewGameComponent } from '../new-game.component';
+import type { NewGameComponent } from '../new-game.component';
 
 describe('NewGameComponent', () => {
-    let testUtils: ComponentTestUtils<NewGameComponent>;
 
-    beforeEach(fakeAsync(async() => {
-        // This next statement *should be removed for any real game*.
-        // Instead, you should look at the README at how to add your game to the project.
-        spyOn(GameInfo, 'getAllGames').and.returnValue([
-            new GameInfo('New Game', 'NewGame', async() => new GameDefinition(NewGameComponent, new NewGameTutorial(), NewGameRules.get()), new Date('2018-08-28'), 'This is the one-line description of the game'),
-        ]);
-        // This `testUtils` will be used throughout the test suites as a matcher for various test conditions
-        testUtils = await ComponentTestUtils.forGame<NewGameComponent>('NewGame');
+    // The template is excluded from the public catalog. Remove this registration and
+    // the two hooks below once the game is registered in GameInfo.fillAllGames().
+    const game: GameInfo = new GameInfo(
+        'New Game',
+        'NewGame',
+        lazy(() => import('../NewGameDefinition')),
+        new Date('2018-08-28'),
+        'This is the one-line description of the game',
+    );
+
+    beforeAll(async() => {
+        // Complete the native import before fakeAsync starts controlling timers.
+        await game.load();
+    });
+
+    beforeEach(() => {
+        spyOn(GameInfo, 'getAllGames').and.returnValue([game]);
+    });
+
+    it('should load a board and an introductory tutorial from the catalog', fakeAsync(async() => {
+        // Given the template is listed in the catalog
+        const listedGame: GameInfo = GameInfo.getByUrlName('NewGame').get();
+
+        // When the player opens the game
+        const definition: GameDefinition = await listedGame.load();
+        const testUtils: ComponentTestUtils<NewGameComponent> = await ComponentTestUtils.forGame(listedGame.urlName);
+
+        // Then the board is rendered and its tutorial begins on the initial turn
+        testUtils.expectElementToExist('app-new-game svg.board');
+        expect(definition.tutorial.tutorial[0]?.state.turn).toBe(0);
     }));
 
-    it('should create', () => {
-        // This test is done in all games to ensure that their initialization works as expected
-        testUtils.expectToBeCreated();
-    });
     /**
      * For the remaining tests, you want to cover all possible uses of the component.
      * You can rely on these:
@@ -40,17 +55,24 @@ describe('NewGameComponent', () => {
      *   - `testUtils.expectElementNotToExist` to check the absence of an HTML element on the component, given its id
      *   - `testUtils.expectElementToHaveClass` to check that an existing HTML element has a given CSS class
      */
-    it('this test is only there to cover new-game remaining functions', fakeAsync(async() => {
-        // Note: we do not want to use `getGameComponent` in game components tests
-        await testUtils.setupState(new NewGameState(0), { previousMove: new NewGameMove() });
-        await testUtils.getGameComponent().updateBoard(false);
-        testUtils.getGameComponent().hideLastMove();
-        testUtils.getGameComponent().cancelMoveAttempt();
-        expect(42).toBeGreaterThan(37);
+    it('should keep the board visible after canceling a move attempt', fakeAsync(async() => {
+        // Given a board with a previous move
+        const testUtils: ComponentTestUtils<NewGameComponent> = await ComponentTestUtils.forGame('NewGame');
+        await testUtils.setupState(new NewGameState(1), { previousMove: new NewGameMove() });
+
+        // When the player cancels a move attempt
+        const component: NewGameComponent = testUtils.getGameComponent();
+        await component.updateBoard(false);
+        component.hideLastMove();
+        component.cancelMoveAttempt();
+
+        // Then the board remains visible
+        testUtils.expectElementToExist('app-new-game svg.board');
     }));
 
-    it('should expose instantiable AI configs', () => {
+    it('should expose instantiable AI configs', fakeAsync(async() => {
         // Given the new game component
+        const testUtils: ComponentTestUtils<NewGameComponent> = await ComponentTestUtils.forGame('NewGame');
         const component: NewGameComponent = testUtils.getGameComponent();
 
         // When instantiating its declared AI dependencies
@@ -62,5 +84,5 @@ describe('NewGameComponent', () => {
         expect(heuristic).toBeDefined();
         expect(minimaxMoveGenerator).toBeDefined();
         expect(mctsMoveGenerator).toBeDefined();
-    });
+    }));
 });

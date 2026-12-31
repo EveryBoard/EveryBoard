@@ -23,7 +23,7 @@ export class GameDefinition {
 
 }
 
-function lazy(load: () => Promise<{ createDefinition: () => GameDefinition }>): () => Promise<GameDefinition> {
+export function lazy(load: () => Promise<{ createDefinition: () => GameDefinition }>): () => Promise<GameDefinition> {
     let createDefinition: (() => GameDefinition) | undefined;
     return async() => {
         createDefinition ??= (await load()).createDefinition;

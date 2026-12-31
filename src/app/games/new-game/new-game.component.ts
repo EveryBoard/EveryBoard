@@ -13,8 +13,7 @@ import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { GameComponent } from '../../components/game-components/game-component/GameComponent';
 
 /**
- * This is an Angular directive to specify that this is a component of the app.
- * You just have adapt the selector and template URL here.
+ * Update the selector and template URL when copying this standalone component.
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +34,8 @@ export class NewGameComponent extends GameComponent<
     NewGameLegalityInfo
 > {
     /**
-     * The component constructor always takes the same parameters.
-     * It must set up the `rules`, `encoder`, `node`, and `aiConfig` fields.
-     * The AI config can remain empty.
+     * Pass the registered URL name to super so GameComponent can read the resolved
+     * definition and initialize the rules, node and tutorial. Set the encoder and AI config here.
      */
     public constructor() {
         super('NewGame');
