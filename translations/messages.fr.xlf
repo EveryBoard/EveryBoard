@@ -1813,9 +1813,9 @@
         <source>At your first turn, you must drop exactly one piece!</source>
         <target>Le premier tour doit contenir exactmenent une pièce !</target>
       </trans-unit>
-      <trans-unit id="8366240299234525015" datatype="html">
-        <source>You must drop exactly <x id="PH" equiv-text="numberOfPiece"/> pieces.</source>
-        <target>Vous devez placer exactement <x id="PH" equiv-text="numberOfPiece"/> pièces.</target>
+      <trans-unit id="9048432598441633466" datatype="html">
+        <source>You must drop exactly <x id="PH" equiv-text="numberOfPiece"/> pieces!</source>
+        <target>Vous devez placer exactement <x id="PH" equiv-text="numberOfPiece"/> pièces !</target>
       </trans-unit>
       <trans-unit id="6623830127801606607" datatype="html">
         <source>Square (4)</source>

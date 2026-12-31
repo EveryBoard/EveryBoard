@@ -179,8 +179,8 @@
       <trans-unit id="7769232724012528086" datatype="html">
         <source>At your first turn, you must drop exactly one piece!</source>
       </trans-unit>
-      <trans-unit id="8366240299234525015" datatype="html">
-        <source>You must drop exactly <x id="PH" equiv-text="numberOfPiece"/> pieces.</source>
+      <trans-unit id="9048432598441633466" datatype="html">
+        <source>You must drop exactly <x id="PH" equiv-text="numberOfPiece"/> pieces!</source>
       </trans-unit>
       <trans-unit id="6623830127801606607" datatype="html">
         <source>Square (4)</source>

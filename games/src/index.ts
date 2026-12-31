@@ -43,7 +43,6 @@ export { GipfCapture } from './jscaip/GipfProjectHelper';
 export { GobanConfig } from './jscaip/GobanConfig';
 export { GobanUtils } from './jscaip/GobanUtils';
 export { HexaDirection } from './jscaip/direction/HexaDirection';
-export { TriangularDirection } from './jscaip/direction/TriangularDirection';
 export { FlatHexaOrientation, HexaOrientation, PointyHexaOrientation } from './jscaip/HexaOrientation';
 export { Line } from './jscaip/Line';
 export { Move } from './jscaip/Move';
