@@ -21,7 +21,9 @@ export abstract class TopologicBoardShape<D extends Direction> implements BoardS
 
     public abstract isOnBoard(coord: Coord): boolean;
 
-    public abstract isNotOnBoard(coord: Coord): boolean;
+    public isNotOnBoard(coord: Coord): boolean {
+        return this.isOnBoard(coord) === false;
+    }
 
     public abstract getNextCoord(coord: Coord, direction: D, distance: number): MGPOptional<Coord>;
 

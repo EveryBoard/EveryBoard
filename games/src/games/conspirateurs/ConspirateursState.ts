@@ -26,7 +26,7 @@ export class ConspirateursState extends PlayerOrNoneGameStateWithTable<Conspirat
             new Coord(ConspirateursState.WIDTH-1, xOrY),
         ])).toList();
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ConspirateursState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ConspirateursState {
         return new ConspirateursState(board, turn);
     }
 

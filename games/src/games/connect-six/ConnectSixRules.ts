@@ -17,7 +17,7 @@ import { TopologicBoardShape } from '../../jscaip/board-shape/TopologicBoardShap
 import { ToricBoardShape } from '../../jscaip/board-shape/ToricBoardShape';
 import { TriangularBoardShape } from '../../jscaip/board-shape/TriangularBoardShape';
 import { Direction } from '../../jscaip/direction/Direction';
-import { TopologicGameState } from '../../jscaip/state/TopologicGameState';
+import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
 import { TopologicGameStateWithTable } from '../../jscaip/state/TopologicGameStateWithTable';
 import { Topology } from '../../jscaip/topology/Topology';
 import { TopologyID } from '../../jscaip/topology/TopologyID';
@@ -27,8 +27,10 @@ import { MGPValidators } from '../../utils/MGPValidator';
 
 import { ConnectSixFailure } from './ConnectSixFailure';
 import { ConnectSixMove } from './ConnectSixMove';
+import { ConnectSixState } from './ConnectSixState';
 
-export class ConnectSixNode extends GameNode<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>> {}
+
+export class ConnectSixNode extends GameNode<ConnectSixMove, ConnectSixState> {}
 
 export const TopologyNames: Record<TopologyID, Localized> = {
     'SQUARE (4)': () => $localize`Square (4)`,
@@ -60,12 +62,15 @@ export type ConnectSixConfig = {
 
 };
 
-type HelperMap = MGPMap<ConnectSixConfig, TopologicNInARowHelper<FourStatePiece, Direction>>;
+type ConnectSixHelper = TopologicNInARowHelper<FourStatePiece, ConnectSixState, Direction>;
 
-export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
-                                                     TopologicGameState<FourStatePiece, Direction>,
-                                                     ConnectSixConfig>
-{
+type HelperMap = MGPMap<ConnectSixConfig, ConnectSixHelper>;
+
+export class ConnectSixRules extends ConfigurableRules<
+    ConnectSixMove,
+    ConnectSixState,
+    ConnectSixConfig
+> {
     private static singleton: MGPOptional<ConnectSixRules> = MGPOptional.empty();
 
     private static readonly helpers: HelperMap = new MGPMap();
@@ -102,27 +107,19 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         return ConnectSixRules.singleton.get();
     }
 
-    public static getHelper(config: ConnectSixConfig): TopologicNInARowHelper<FourStatePiece, Direction> {
+    public static getHelper(config: ConnectSixConfig): ConnectSixHelper {
         if (ConnectSixRules.helpers.get(config).isAbsent()) {
             const topology: Topology<Direction> = ConnectSixRules.getTopology(config);
             const shape: TopologicBoardShape<Direction> = ConnectSixRules.getBoardShape(config, topology);
-            const helper: TopologicNInARowHelper<FourStatePiece, Direction> =
-                new TopologicNInARowHelper<FourStatePiece, Direction>(
-                    (piece: FourStatePiece) => piece.getPlayer(),
-                    config.n,
-                    shape,
-                );
+            const helper: ConnectSixHelper = new TopologicNInARowHelper<FourStatePiece, ConnectSixState, Direction>(
+                (piece: FourStatePiece) => piece.getPlayer(),
+                config.n,
+                shape,
+            );
             ConnectSixRules.helpers.put(config, helper);
         }
         return ConnectSixRules.helpers.get(config).get();
     }
-
-    // public static readonly CONNECT_SIX_HELPER: TopologicNInARowHelper<PlayerOrNone, ConnectSixState> =
-    //     new TopologicNInARowHelper(Utils.identity, 6);
-
-    // public static getVictoriousSpaces(state: ConnectSixState, config: ConnectSixConfig): Coord[] {
-    //     return ConnectSixRules.getHelper(config).getVictoriousCoord(state);
-    // }
 
     private static getTopology(config: ConnectSixConfig): Topology<Direction> {
         return TopologyMap.get(config.topology);
@@ -151,10 +148,10 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
 
     public override applyLegalMove(
         move: ConnectSixMove,
-        state: TopologicGameState<FourStatePiece, Direction>,
-    ): TopologicGameState<FourStatePiece, Direction> {
+        state: ConnectSixState,
+    ): ConnectSixState {
         const player: FourStatePiece = FourStatePiece.ofPlayer(state.getCurrentPlayer());
-        let resultingState: TopologicGameState<FourStatePiece, Direction> = state;
+        let resultingState: ConnectSixState = state;
         for (const coord of move.coords) {
             resultingState = resultingState.withPieceAt(coord, player);
         }
@@ -163,7 +160,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
 
     public override isLegal(
         move: ConnectSixMove,
-        state: TopologicGameState<FourStatePiece, Direction>,
+        state: ConnectSixState,
         config: ConnectSixConfig,
     ): MGPFallible<void> {
         if (state.turn === 0 && move.coords.size() !== 1) {
@@ -184,14 +181,14 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         return MGPValidation.SUCCESS;
     }
 
-    private countRemainingDrops(state: TopologicGameState<FourStatePiece, Direction>): number {
+    private countRemainingDrops(state: ConnectSixState): number {
         return state.getCoordsAndContents()
             .filter((coordAndContent: { coord: Coord; content: FourStatePiece }) => {
                 return coordAndContent.content.equals(FourStatePiece.EMPTY);
             }).length;
     }
 
-    public override getInitialState(config: ConnectSixConfig): TopologicGameState<FourStatePiece, Direction> {
+    public override getInitialState(config: ConnectSixConfig): ConnectSixState {
         const topology: Topology<Direction> = ConnectSixRules.getTopology(config);
         const shape: TopologicBoardShape<Direction> = ConnectSixRules.getBoardShape(config, topology);
         return TopologicGameStateWithTable.empty(
@@ -199,14 +196,15 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
             FourStatePiece.EMPTY,
             topology,
             shape,
+            new FourStatePieceGameStateWithTable([], 0),
         );
     }
 
     public override getGameStatus(
-        node: GameNode<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>>,
+        node: GameNode<ConnectSixMove, ConnectSixState>,
         config: ConnectSixConfig,
     ): GameStatus {
-        const state: TopologicGameState<FourStatePiece, Direction> = node.gameState;
+        const state: ConnectSixState = node.gameState;
         const victoriousCoord: Coord[] = ConnectSixRules.getHelper(config).getVictoriousCoord(state);
         if (victoriousCoord.length > 0) {
             return GameStatus.getVictory(state.getCurrentOpponent());
@@ -218,7 +216,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
         }
     }
 
-    private isBoardFull(state: TopologicGameState<FourStatePiece, Direction>): boolean {
+    private isBoardFull(state: ConnectSixState): boolean {
         return state
             .getAllCoords()
             .filter((coord: Coord) => {
@@ -226,7 +224,7 @@ export class ConnectSixRules extends ConfigurableRules<ConnectSixMove,
             }).length === 0;
     }
 
-    public getAwaitedDrops(state: TopologicGameState<FourStatePiece, Direction>, config: ConnectSixConfig): number {
+    public getAwaitedDrops(state: ConnectSixState, config: ConnectSixConfig): number {
         if (state.turn === 0) {
             return 1;
         }

@@ -5,7 +5,11 @@ import { Topology } from '../topology/Topology';
 
 import { GameState } from './GameState';
 
-export abstract class TopologicGameState<P extends NonNullable<unknown>, D extends Direction> extends GameState {
+export abstract class TopologicGameState<
+    P extends NonNullable<unknown>,
+    D extends Direction,
+    Self extends TopologicGameState<P, D, Self>
+> extends GameState {
 
     public constructor(
         turn: number,
@@ -29,13 +33,13 @@ export abstract class TopologicGameState<P extends NonNullable<unknown>, D exten
 
     public abstract hasPieceAt(coord: Coord, value: P): boolean;
 
-    public abstract withPieceAt(coord: Coord, value: P): this;
+    public abstract withPieceAt(coord: Coord, value: P): Self;
 
     public abstract isNotOnBoard(coord: Coord): boolean;
 
     public abstract isOnBoard(coord: Coord): boolean;
 
-    public abstract incrementTurn(): TopologicGameState<P, D>;
+    public abstract incrementTurn(): Self;
 
     public abstract getCenters(): Coord[];
 

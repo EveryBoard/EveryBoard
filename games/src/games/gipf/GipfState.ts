@@ -16,7 +16,7 @@ export class GipfState extends HexagonalGameState<FourStatePiece, GipfState> {
         super(turn, board, 7, 7, [3, 2, 1], FourStatePiece.EMPTY);
     }
 
-    protected override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): GipfState {
+    public override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): GipfState {
         return new GipfState(board, turn, this.sidePieces, this.capturedPieces);
     }
 

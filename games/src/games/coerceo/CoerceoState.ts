@@ -58,7 +58,7 @@ export class CoerceoState extends FourStatePieceTriangularGameState<CoerceoState
         ].filter((c: Coord) => this.isOnBoard(c));
     }
 
-    protected override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): CoerceoState {
+    public override withBoardAndTurn(board: Table<FourStatePiece>, turn: number): CoerceoState {
         return new CoerceoState(board, turn, this.tiles, this.captures);
     }
 

@@ -32,7 +32,7 @@ describe('TriangularDirection', () => {
 
     it('should have a bijective encoder', () => {
         for (const dir of TriangularDirection.factory.all) {
-            EncoderTestUtils.expectToBeBijective(TriangularDirection.encoder, dir);
+            EncoderTestUtils.expectToHaveInverseEncodeAndDecode(TriangularDirection.encoder, dir);
         }
     });
 

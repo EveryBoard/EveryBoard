@@ -5,6 +5,7 @@ import { RulesConfigDescription } from '../../config/RulesConfigDescription';
 import { RulesConfigDescriptionLocalizable } from '../../config/RulesConfigDescriptionLocalizable';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord, CoordFailure } from '../../jscaip/Coord';
+import { EightDirectionNInARowHelper } from '../../jscaip/EightDirectionNInARowHelper';
 import { GameStatus } from '../../jscaip/GameStatus';
 import { Player, PlayerOrNone } from '../../jscaip/Player';
 import { PlayerNumberMap } from '../../jscaip/PlayerNumberMap';
@@ -17,7 +18,8 @@ import { MGPValidators } from '../../utils/MGPValidator';
 import { PenteConfig } from './PenteConfig';
 import { PenteMove } from './PenteMove';
 import { PenteState } from './PenteState';
-import { NInARowHelper } from '../../jscaip/NInARowHelper';
+
+type PenteHelper = EightDirectionNInARowHelper<PlayerOrNone>;
 
 export class PenteNode extends GameNode<PenteMove, PenteState> {}
 
@@ -138,8 +140,8 @@ export class PenteRules extends ConfigurableRules<PenteMove, PenteState, PenteCo
         }
     }
 
-    public getHelper(config: PenteConfig): NInARowHelper<PlayerOrNone, PenteState> {
-        return new NInARowHelper(Utils.identity, config.nInARow);
+    public getHelper(config: PenteConfig): PenteHelper {
+        return new EightDirectionNInARowHelper(Utils.identity, config.nInARow);
     }
 
     private stillHaveEmptySquare(state: PenteState): boolean {

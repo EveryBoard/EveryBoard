@@ -6,7 +6,7 @@ import { PlayerOrNoneGameStateWithTable } from '../../../jscaip/state/PlayerOrNo
 
 export class ReversiState extends PlayerOrNoneGameStateWithTable<ReversiState> {
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ReversiState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): ReversiState {
         return new ReversiState(board, turn);
     }
 

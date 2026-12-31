@@ -35,7 +35,7 @@ export class HexagonalBoardShape<D extends Direction> extends TopologicBoardShap
         return coords;
     }
 
-    public isOnBoard(coord: Coord): boolean {
+    public override isOnBoard(coord: Coord): boolean {
         const x: number = coord.x;
         const y: number = coord.y;
         const minyx: number = this.sideLength - 1;
@@ -44,17 +44,6 @@ export class HexagonalBoardShape<D extends Direction> extends TopologicBoardShap
         return 0 <= x && x <= maxXOrY &&
                0 <= y && y <= maxXOrY &&
                minyx <= x + y && x + y <= maxyx;
-    }
-
-    public isNotOnBoard(coord: Coord): boolean {
-        const x: number = coord.x;
-        const y: number = coord.y;
-        const minyx: number = this.sideLength - 1;
-        const maxXOrY: number = minyx * 2;
-        const maxyx: number = 3 * minyx;
-        return maxXOrY < x || x < 0 ||
-               maxXOrY < y || y < 0 ||
-               maxyx < x + y || x + y < minyx;
     }
 
     public override getNextCoord(coord: Coord, direction: D, distance: number = 1): MGPOptional<Coord> {

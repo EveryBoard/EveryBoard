@@ -5,13 +5,16 @@ import { NInARowHelper } from './NInARowHelper';
 import { PlayerOrNone } from './Player';
 import { TopologicBoardShape } from './board-shape/TopologicBoardShape';
 import { Direction } from './direction/Direction';
+import { TopologicGameState } from './state/TopologicGameState';
 
-export class TopologicNInARowHelper<T extends NonNullable<unknown>, D extends Direction>
-    extends NInARowHelper<T, D>
-{
+export class TopologicNInARowHelper<
+    P extends NonNullable<unknown>,
+    S extends TopologicGameState<P, D, S>,
+    D extends Direction
+> extends NInARowHelper<P, S, D> {
 
     public constructor(
-        getOwner: (piece: T) => PlayerOrNone,
+        getOwner: (piece: P, state: S) => PlayerOrNone,
         N: number,
         public readonly shape: TopologicBoardShape<D>,
     ) {

@@ -5,18 +5,18 @@ import { Coord } from './Coord';
 import { Player, PlayerOrNone } from './Player';
 import { Direction } from './direction/Direction';
 import { EightDirection } from './direction/EightDirection';
-import { GameStateWithTable } from './state/GameStateWithTable';
+import { GameStateWithCoords } from './state/GameStateWithCoords';
 
-export class AbstractNInARowHelper<
-    T extends NonNullable<unknown>,
-    S extends GameStateWithTable<T, S>,
+export class NInARowHelper<
+    P extends NonNullable<unknown>,
+    S extends GameStateWithCoords<P>,
     D extends Direction = EightDirection,
 > {
 
     private readonly axes: ReadonlyArray<D>;
 
     public constructor(
-        private readonly getOwner: (piece: T, state?: S) => PlayerOrNone,
+        private readonly getOwner: (piece: P, state?: S) => PlayerOrNone,
         private readonly N: number,
         private readonly directions: ReadonlyArray<D>,
     ) {
@@ -35,7 +35,7 @@ export class AbstractNInARowHelper<
     public getBoardValue(state: S): BoardValue {
         let score: number = 0;
         for (const coordAndContent of state.getCoordsAndContents()) {
-            const piece: T = coordAndContent.content;
+            const piece: P = coordAndContent.content;
             const coord: Coord = coordAndContent.coord;
             if (this.getOwner(piece, state).isPlayer()) {
                 const squareScore: number = this.getSquareScore(state, coord);
@@ -50,7 +50,7 @@ export class AbstractNInARowHelper<
     }
 
     public getSquareScore(state: S, coord: Coord): number {
-        const piece: T = state.getPieceAt(coord);
+        const piece: P = state.getPieceAt(coord);
         const player: Player = this.getOwner(piece, state) as Player;
         Utils.assert(player.isPlayer(), 'getSquareScore should not be called with PlayerOrNone.NONE piece');
 
@@ -121,7 +121,7 @@ export class AbstractNInARowHelper<
             coord.equalsValue(i) === false
         ) {
             // while we're on the board
-            const currentSpace: T = state.getPieceAt(coord.get());
+            const currentSpace: P = state.getPieceAt(coord.get());
             const currentOwner: PlayerOrNone = this.getOwner(currentSpace, state);
             if (currentOwner === opponent) {
                 return { freeSpaces, alignedPlayers };
@@ -157,18 +157,6 @@ export class AbstractNInARowHelper<
             }
         }
         return coords;
-    }
-
-}
-
-export class NInARowHelper<T extends NonNullable<unknown>, S extends GameStateWithTable<T, S>>
-    extends AbstractNInARowHelper<T, S> {
-
-    public constructor(
-        getOwner: (piece: T, state?: S) => PlayerOrNone,
-        N: number,
-    ) {
-        super(getOwner, N, EightDirection.EIGHT_DIRECTIONS);
     }
 
 }

@@ -3,15 +3,12 @@ import { Set } from '@everyboard/lib';
 import { MoveGenerator } from '../../jscaip/AI/AI';
 import { Coord } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
-import { Direction } from '../../jscaip/direction/Direction';
-import { TopologicGameState } from '../../jscaip/state/TopologicGameState';
 
 import { ConnectSixMove } from './ConnectSixMove';
 import { ConnectSixConfig, ConnectSixNode, ConnectSixRules } from './ConnectSixRules';
+import { ConnectSixState } from './ConnectSixState';
 
-export class ConnectSixMoveGenerator
-    extends MoveGenerator<ConnectSixMove, TopologicGameState<FourStatePiece, Direction>, ConnectSixConfig>
-{
+export class ConnectSixMoveGenerator extends MoveGenerator<ConnectSixMove, ConnectSixState, ConnectSixConfig> {
 
     public constructor(private readonly rules: ConnectSixRules) {
         super();
@@ -25,7 +22,7 @@ export class ConnectSixMoveGenerator
         }
     }
 
-    private getFirstMove(state: TopologicGameState<FourStatePiece, Direction>): ConnectSixMove[] {
+    private getFirstMove(state: ConnectSixState): ConnectSixMove[] {
         const centers: Coord[] = state.getCenters();
         const center: Coord = centers[0];
         return [
@@ -51,7 +48,7 @@ export class ConnectSixMoveGenerator
     }
 
     private getBiggerMove(
-        state: TopologicGameState<FourStatePiece, Direction>,
+        state: ConnectSixState,
         ongoingMove: Set<Coord>,
         initialCoords: Set<Coord>,
     ): Set<Set<Coord>> {
@@ -69,7 +66,7 @@ export class ConnectSixMoveGenerator
     /**
      * This function returns the set of coords that are empty but have occupied neighbors
      */
-    private getUsefulCoordsMap(state: TopologicGameState<FourStatePiece, Direction>): Set<Coord> {
+    private getUsefulCoordsMap(state: ConnectSixState): Set<Coord> {
         let usefulCoord: Set<Coord> = new Set();
         const coordsAndContents: { coord: Coord; content: FourStatePiece }[] = state.getCoordsAndContents();
         const playerCoordsAndContents: { coord: Coord; content: FourStatePiece }[] = coordsAndContents
@@ -84,7 +81,7 @@ export class ConnectSixMoveGenerator
         return usefulCoord.filter((c: Coord) => state.getPieceAt(c).equals(FourStatePiece.EMPTY));
     }
 
-    private getImmediateEmptyNeighbors(state: TopologicGameState<FourStatePiece, Direction>, coord: Coord): Set<Coord> {
+    private getImmediateEmptyNeighbors(state: ConnectSixState, coord: Coord): Set<Coord> {
         return state.getBoardShape()
             .getNeighbors(coord)
             .filter((c: Coord) => state.isOnBoard(c))

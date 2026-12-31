@@ -8,10 +8,12 @@ import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord, CoordFailure } from '../../jscaip/Coord';
 import { FourStatePiece } from '../../jscaip/FourStatePiece';
 import { GameStatus } from '../../jscaip/GameStatus';
-import { AbstractNInARowHelper } from '../../jscaip/NInARowHelper';
+import { NInARowHelper } from '../../jscaip/NInARowHelper';
 import { ConfigurableRules } from '../../jscaip/Rules';
 import { RulesFailure } from '../../jscaip/RulesFailure';
 import { TableUtils } from '../../jscaip/TableUtils';
+import { DodecaHexaDirection } from '../../jscaip/direction/DodecaHexaDirection';
+import { FourStatePieceGameStateWithTable } from '../../jscaip/state/FourStatePieceGameStateWithTable';
 import { MGPValidators } from '../../utils/MGPValidator';
 
 import { HexodiaMove } from './HexodiaMove';
@@ -27,13 +29,15 @@ export type HexodiaConfig = RulesConfig & {
 
 };
 
+type HexodiaHelper = NInARowHelper<FourStatePiece, HexodiaState, DodecaHexaDirection>;
+
 export class HexodiaNode extends GameNode<HexodiaMove, HexodiaState> {}
 
 export class HexodiaRules extends ConfigurableRules<HexodiaMove, HexodiaState, HexodiaConfig> {
 
     private static singleton: MGPOptional<HexodiaRules> = MGPOptional.empty();
 
-    private static readonly helpers: MGPMap<number, AbstractNInARowHelper<FourStatePiece, HexodiaState>> = new MGPMap();
+    private static readonly helpers: MGPMap<number, HexodiaHelper> = new MGPMap();
 
     public static readonly RULES_CONFIG_DESCRIPTION: RulesConfigDescription<HexodiaConfig> =
         new RulesConfigDescription<HexodiaConfig>({
@@ -64,16 +68,17 @@ export class HexodiaRules extends ConfigurableRules<HexodiaMove, HexodiaState, H
         return HexodiaRules.singleton.get();
     }
 
-    public static getHexodiaHelper(config: HexodiaConfig): AbstractNInARowHelper<FourStatePiece, HexodiaState> {
+    public static getHexodiaHelper(config: HexodiaConfig): HexodiaHelper {
         return HexodiaRules.getHexodiaHelperBySize(config.nInARow);
     }
 
-    public static getHexodiaHelperBySize(size: number): AbstractNInARowHelper<FourStatePiece, HexodiaState> {
+    public static getHexodiaHelperBySize(size: number): HexodiaHelper {
         if (HexodiaRules.helpers.get(size).isAbsent()) {
-            const helper: AbstractNInARowHelper<FourStatePiece, HexodiaState> =
-                new AbstractNInARowHelper<FourStatePiece, HexodiaState, DodecaHexaDirection>(
+            const helper: HexodiaHelper =
+                new NInARowHelper<FourStatePiece, HexodiaState, DodecaHexaDirection>(
                     (piece: FourStatePiece) => piece.getPlayer(),
                     size,
+                    DodecaHexaDirection.factory.all,
                 );
             HexodiaRules.helpers.put(size, helper);
         }
@@ -101,7 +106,7 @@ export class HexodiaRules extends ConfigurableRules<HexodiaMove, HexodiaState, H
                 }
             }
         }
-        return new HexodiaState(board, 0);
+        return new FourStatePieceGameStateWithTable(board, 0);
     }
 
     public override applyLegalMove(
@@ -113,7 +118,7 @@ export class HexodiaRules extends ConfigurableRules<HexodiaMove, HexodiaState, H
         for (const coord of move.coords) {
             newBoard[coord.y][coord.x] = player;
         }
-        return new HexodiaState(newBoard, state.turn + 1);
+        return new FourStatePieceGameStateWithTable(newBoard, state.turn + 1);
     }
 
     public override isLegal(

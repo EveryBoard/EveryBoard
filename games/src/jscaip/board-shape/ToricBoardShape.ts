@@ -35,16 +35,9 @@ export class ToricBoardShape<D extends Direction> extends TopologicBoardShape<D>
         return coords;
     }
 
-    public isOnBoard(coord: Coord): boolean {
+    public override isOnBoard(coord: Coord): boolean {
         return 0 <= coord.x && coord.x < this.width &&
                0 <= coord.y && coord.y < this.height;
-    }
-
-    public isNotOnBoard(coord: Coord): boolean {
-        return coord.x < 0 ||
-               coord.y < 0 ||
-               this.width <= coord.x ||
-               this.height <= coord.y;
     }
 
     private torifyCoord(coord: Coord): Coord {

@@ -69,15 +69,6 @@ export class TriangularBoardShape<D extends Direction> extends TopologicBoardSha
                0 <= coord.y && coord.y <= maxY;
     }
 
-    public isNotOnBoard(coord: Coord): boolean {
-        const evenOffset: number = this.sideLength % 2 === 0 ? 1 : 0;
-        const maxY: number = this.sideLength - 1;
-        const minX: number = - coord.y + maxY + evenOffset;
-        const maxX: number = minX + (2 * coord.y);
-        return maxX < coord.x || coord.x < minX ||
-               maxY < coord.y || coord.y < 0;
-    }
-
     public override getNextCoord(coord: Coord, direction: D, distance: number = 1): MGPOptional<Coord> {
         const next: Coord = this.getTopology().getNextCoord(coord, direction, distance);
         if (this.isOnBoard(next)) {

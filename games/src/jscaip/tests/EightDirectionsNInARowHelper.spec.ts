@@ -13,7 +13,7 @@ const X: PlayerOrNone = PlayerOrNone.ONE;
 
 class AbstractState extends PlayerOrNoneGameStateWithTable<AbstractState> {
 
-    protected override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): AbstractState {
+    public override withBoardAndTurn(board: Table<PlayerOrNone>, turn: number): AbstractState {
         return new AbstractState(board, turn);
     }
 

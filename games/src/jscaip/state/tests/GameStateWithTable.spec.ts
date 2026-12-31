@@ -7,7 +7,7 @@ import { GameStateWithTable } from '../GameStateWithTable';
 
 class MyGameState extends GameStateWithTable<number, MyGameState> {
 
-    protected override withBoardAndTurn(board: Table<number>, turn: number): MyGameState {
+    public override withBoardAndTurn(board: Table<number>, turn: number): MyGameState {
         return new MyGameState(board, turn);
     }
 

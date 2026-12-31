@@ -5,13 +5,12 @@ import { Coord, Table, TableUtils } from '@everyboard/games';
 import { FourStatePiece } from '@everyboard/games';
 import { PlayerOrNone } from '@everyboard/games';
 import { RulesFailure } from '@everyboard/games';
-import { TopologicGameState } from '@everyboard/games';
-import { Direction } from '@everyboard/games';
 import { ConnectSixAlignmentHeuristic } from '@everyboard/games/connect-six';
 import { ConnectSixMove } from '@everyboard/games/connect-six';
 import { ConnectSixMoveGenerator } from '@everyboard/games/connect-six';
 import { ConnectSixConfig } from '@everyboard/games/connect-six';
 import { ConnectSixRules } from '@everyboard/games/connect-six';
+import { ConnectSixState } from '@everyboard/games/connect-six';
 import { MGPValidation, Set } from '@everyboard/lib';
 
 import { ClickHandler } from '../../components/game-components/game-component/ClickHandler';
@@ -27,7 +26,7 @@ import { TopologicGameComponent } from '../../components/game-components/topolog
 export class ConnectSixComponent extends TopologicGameComponent<
     ConnectSixRules,
     ConnectSixMove,
-    TopologicGameState<FourStatePiece, Direction>,
+    ConnectSixState,
     FourStatePiece,
     ConnectSixConfig
 > {
@@ -58,7 +57,7 @@ export class ConnectSixComponent extends TopologicGameComponent<
     }
 
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
-        const state: TopologicGameState<FourStatePiece, Direction> = this.state();
+        const state: ConnectSixState = this.state();
         this.coordsAndContents.set(state.getCoordsAndContents());
         this.victoryCoords.set(new Set(
             ConnectSixRules.getHelper(this.config()).getVictoriousCoord(state),

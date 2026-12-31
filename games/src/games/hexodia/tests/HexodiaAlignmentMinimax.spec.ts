@@ -4,6 +4,7 @@ import { Minimax } from '../../../jscaip/AI/Minimax';
 import { Coord } from '../../../jscaip/Coord';
 import { FourStatePiece } from '../../../jscaip/FourStatePiece';
 import { Table } from '../../../jscaip/TableUtils';
+import { FourStatePieceGameStateWithTable } from '../../../jscaip/state/FourStatePieceGameStateWithTable';
 import { SlowTest, minimaxTest } from '../../../utils/tests/TestUtils.spec';
 import { HexodiaAlignmentHeuristic } from '../HexodiaAlignmentHeuristic';
 import { HexodiaMove } from '../HexodiaMove';
@@ -54,7 +55,7 @@ describe('HexodiaAlignmentMinimax', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ];
-        const state: HexodiaState = new HexodiaState(board, 2);
+        const state: HexodiaState = new FourStatePieceGameStateWithTable(board, 2);
         const node: HexodiaNode = new HexodiaNode(state);
 
         // When asking what is the best move
@@ -88,7 +89,7 @@ describe('HexodiaAlignmentMinimax', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, O, O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _],
         ];
-        const state: HexodiaState = new HexodiaState(board, 3);
+        const state: HexodiaState = new FourStatePieceGameStateWithTable(board, 3);
         const node: HexodiaNode = new HexodiaNode(state);
 
         // When asking what is the best move
@@ -122,7 +123,7 @@ describe('HexodiaAlignmentMinimax', () => {
             [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             [_, _, O, O, O, O, _, _, _, _, _, _, _, _, _, _, _, _, _],
         ];
-        const state: HexodiaState = new HexodiaState(board, 3);
+        const state: HexodiaState = new FourStatePieceGameStateWithTable(board, 3);
         const node: HexodiaNode = new HexodiaNode(state);
 
         // When asking what is the best move

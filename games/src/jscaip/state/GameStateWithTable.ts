@@ -15,7 +15,7 @@ export abstract class GameStateWithTable<
         super(turn);
     }
 
-    protected abstract withBoardAndTurn(board: Table<Piece>, turn: number): Self;
+    public abstract withBoardAndTurn(board: Table<Piece>, turn: number): Self;
 
     public withPieceAt(coord: Coord, value: Piece): Self {
         const newBoard: Piece[][] = this.getCopiedBoard();
@@ -194,6 +194,16 @@ export abstract class GameStateWithTable<
             linedUpElements.push(...lines);
         }
         return linedUpElements.values();
+    }
+
+}
+
+export class SimpleGameStateWithTable<
+    P extends NonNullable<unknown>
+> extends GameStateWithTable<P, SimpleGameStateWithTable<P>> {
+
+    protected withBoardAndTurn(board: Table<P>, turn: number): SimpleGameStateWithTable<P> {
+        return new SimpleGameStateWithTable(board, turn);
     }
 
 }

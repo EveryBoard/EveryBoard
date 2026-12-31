@@ -3,10 +3,12 @@ import { PlayerOrNone } from './Player';
 import { EightDirection } from './direction/EightDirection';
 import { GameStateWithCoords } from './state/GameStateWithCoords';
 
-export class EightDirectionNInARowHelper<T extends NonNullable<unknown>> extends NInARowHelper<T, EightDirection> {
+export class EightDirectionNInARowHelper<
+    P extends NonNullable<unknown>
+> extends NInARowHelper<P, GameStateWithCoords<P>> {
 
     public constructor(
-        getOwner: (piece: T, state?: GameStateWithCoords<T>) => PlayerOrNone,
+        getOwner: (piece: P, state?: GameStateWithCoords<P>) => PlayerOrNone,
         N: number,
     ) {
         super(getOwner, N, EightDirection.EIGHT_DIRECTIONS);
