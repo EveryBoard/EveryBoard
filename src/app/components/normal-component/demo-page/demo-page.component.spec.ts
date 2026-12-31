@@ -42,7 +42,7 @@ describe('DemoPageComponent', () => {
     });
 
     it('should keep all resolved demo cards when changing the column count', fakeAsync(() => {
-        // Given the demo page has already resolved its games and the catalogue is now empty
+        // Given the demo page has already resolved its games and the catalog is now empty
         const expectedTitles: string[] = [];
         for (const definition of route.snapshot.data.definitions.values()) {
             for (const step of definition.tutorial.tutorial) {

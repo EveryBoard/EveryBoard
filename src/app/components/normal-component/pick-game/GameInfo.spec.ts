@@ -3,7 +3,7 @@ import { GameDefinition, GameInfo } from './GameInfo';
 describe('GameInfo', () => {
 
     it('should list games synchronously and resolve a playable definition for every URL', async() => {
-        // Given the games listed synchronously in the catalogue
+        // Given the games listed synchronously in the catalog
         const games: GameInfo[] = GameInfo.getAllGames();
 
         // When every listed game is loaded

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Route } from '@angular/router';
+import { ActivatedRoute, provideRouter, Route, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
@@ -24,15 +24,16 @@ describe('Game resolution', () => {
         // When the player opens the demo page
         await harness.navigateByUrl('/demo', DestinationComponent);
 
-        // Then the destination receives every game in catalogue order
+        // Then the destination receives every game in catalog order
         const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
             .get(ActivatedRoute).snapshot.data['definitions'];
         expect([...definitions.keys()]).toEqual(GameInfo.getAllGames().map((game: GameInfo) => game.urlName));
     });
 
     async function createGameRouter(): Promise<RouterTestingHarness> {
-        const gameRoutes: Route[] = routes.filter((route: Route) => route.path?.includes(':game'))
+        const gameRoutes: Route[] = routes.filter((route: Route) => route.path?.includes(':game') || route.path === 'demo' || route.path === '')
             .map((route: Route) => ({ path: route.path, resolve: route.resolve, component: DestinationComponent }));
+        gameRoutes.push(...routes.filter((route: Route) => route.path === 'game-load-error'));
         TestBed.configureTestingModule({ providers: [provideRouter(gameRoutes)] });
         return RouterTestingHarness.create();
     }
@@ -54,6 +55,68 @@ describe('Game resolution', () => {
             });
         }
     }
+
+    it('should offer recovery when a game cannot be downloaded', async() => {
+        // Given Hive is unavailable
+        const harness: RouterTestingHarness = await createGameRouter();
+        spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
+
+        // When the player follows a tutorial link
+        await harness.navigateByUrl('/tutorial/Hive');
+
+        // Then the error offers retry and catalog actions
+        expect(harness.routeNativeElement!.querySelector('[role="alert"]')?.textContent).toContain('Could not load the game.');
+        expect(harness.routeNativeElement!.querySelector('#retry-game')?.textContent).toContain('Retry');
+        expect(harness.routeNativeElement!.querySelector('#back-to-catalog')?.textContent).toContain('Back to catalog');
+    });
+
+    it('should offer recovery if one game fails to load on the demo page', async() => {
+        // Given one game in the catalog is unavailable
+        const harness: RouterTestingHarness = await createGameRouter();
+        spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
+
+        // When the player opens the demo page
+        await harness.navigateByUrl('/demo');
+
+        // Then the player can retry the demo
+        expect(harness.routeNativeElement!.querySelector('#retry-game')?.getAttribute('href')).toBe('/demo');
+    });
+
+    for (const url of ['/play/Hive/match-42', '/local/Hive?width=5&height=6#board']) {
+        it(`should retry the original destination for ${url}`, async() => {
+            // Given the first download failed at the requested destination
+            const harness: RouterTestingHarness = await createGameRouter();
+            const game: GameInfo = GameInfo.getByUrlName('Hive').get();
+            const download: jasmine.Spy = spyOn(game, 'load').and.rejectWith(new Error('Download failed'));
+            await harness.navigateByUrl(url);
+
+            // When the connection recovers and the player retries
+            download.and.callThrough();
+            harness.routeNativeElement!.querySelector<HTMLAnchorElement>('#retry-game')!.click();
+            await harness.fixture.whenStable();
+
+            // Then the exact destination receives the Hive definition
+            expect(TestBed.inject(Router).url).toBe(url);
+            const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
+                .get(ActivatedRoute).snapshot.data['definitions'];
+            expect(definitions.get('Hive')?.component).toBe(HiveComponent);
+        });
+    }
+
+    it('should return to the catalog while the game is still unavailable', async() => {
+        // Given a failed download on the local configuration page
+        const harness: RouterTestingHarness = await createGameRouter();
+        const download: jasmine.Spy = spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
+        await harness.navigateByUrl('/local/Hive/config');
+
+        // When the player chooses the catalog
+        harness.routeNativeElement!.querySelector<HTMLAnchorElement>('#back-to-catalog')!.click();
+        await harness.fixture.whenStable();
+
+        // Then the catalog opens without another download
+        expect(TestBed.inject(Router).url).toBe('/');
+        expect(download).toHaveBeenCalledTimes(1);
+    });
 
     it('should leave the definition absent for an unknown game', async() => {
         // Given the game routes with their production resolvers

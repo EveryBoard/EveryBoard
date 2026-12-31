@@ -134,6 +134,18 @@
         <source>Number of columns: </source>
         <target>Nombre de colonnes : </target>
       </trans-unit>
+      <trans-unit id="1529944751568475552" datatype="html">
+        <source>Could not load the game.</source>
+        <target>Impossible de charger le jeu.</target>
+      </trans-unit>
+      <trans-unit id="7934833136974560675" datatype="html">
+        <source>Retry</source>
+        <target>Réessayer</target>
+      </trans-unit>
+      <trans-unit id="3749157863216929849" datatype="html">
+        <source>Back to catalog</source>
+        <target>Retour au catalogue</target>
+      </trans-unit>
       <trans-unit id="2821179408673282599" datatype="html">
         <source>Home</source>
         <target>Accueil</target>
