@@ -17,8 +17,6 @@ import { DvonnRules } from '@everyboard/games/dvonn';
 import { EncapsuleRules } from '@everyboard/games/encapsule';
 import { EpaminondasRules } from '@everyboard/games/epaminondas';
 import { GipfRules } from '@everyboard/games/gipf';
-import { GoRules } from '@everyboard/games/go';
-import { HexagonalGoRules } from '@everyboard/games/hexagonal-go';
 import { HexodiaRules } from '@everyboard/games/hexodia';
 import { HnefataflRules } from '@everyboard/games/hnefatafl';
 import { InternationalCheckersRules } from '@everyboard/games/international-checkers';
@@ -35,18 +33,14 @@ import { PylosRules } from '@everyboard/games/pylos';
 import { QuartoRules } from '@everyboard/games/quarto';
 import { QuebecCastlesRules } from '@everyboard/games/quebec-castles';
 import { QuixoRules } from '@everyboard/games/quixo';
-import { ReversiRules } from '@everyboard/games/reversi';
 import { SaharaRules } from '@everyboard/games/sahara';
 import { SiamRules } from '@everyboard/games/siam';
 import { SixRules } from '@everyboard/games/six';
 import { SquarzRules } from '@everyboard/games/squarz';
 import { TablutRules } from '@everyboard/games/tablut';
 import { TeekoRules } from '@everyboard/games/teeko';
-import { ToricReversiRules } from '@everyboard/games/toric-reversi';
 import { TrexoRules } from '@everyboard/games/trexo';
-import { TriangularGoRules } from '@everyboard/games/triangular-go';
 import { YinshRules } from '@everyboard/games/yinsh';
-import { ZoomedGoRules } from '@everyboard/games/zoomed-go';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
 import { AbaloneTutorial } from '../../../games/abalone/AbaloneTutorial';
@@ -77,14 +71,6 @@ import { EpaminondasTutorial } from '../../../games/epaminondas/EpaminondasTutor
 import { EpaminondasComponent } from '../../../games/epaminondas/epaminondas.component';
 import { GipfTutorial } from '../../../games/gipf/GipfTutorial';
 import { GipfComponent } from '../../../games/gipf/gipf.component';
-import { GoTutorial } from '../../../games/gos/go/GoTutorial';
-import { GoComponent } from '../../../games/gos/go/go.component';
-import { HexagonalGoTutorial } from '../../../games/gos/hexagonal-go/HexagonalGoTutorial';
-import { HexagonalGoComponent } from '../../../games/gos/hexagonal-go/hexagonal-go.component';
-import { TriangularGoTutorial } from '../../../games/gos/triangular-go/TriangularGoTutorial';
-import { TriangularGoComponent } from '../../../games/gos/triangular-go/triangular-go.component';
-import { ZoomedGoTutorial } from '../../../games/gos/zoomed-go/ZoomedGoTutorial';
-import { ZoomedGoComponent } from '../../../games/gos/zoomed-go/zoomed-go.component';
 import { HexodiaTutorial } from '../../../games/hexodia/HexodiaTutorial';
 import { HexodiaComponent } from '../../../games/hexodia/hexodia.component';
 import { KamisadoTutorial } from '../../../games/kamisado/KamisadoTutorial';
@@ -115,10 +101,6 @@ import { QuebecCastlesTutorial } from '../../../games/quebec-castles/QuebecCastl
 import { QuebecCastlesComponent } from '../../../games/quebec-castles/quebec-castles.component';
 import { QuixoTutorial } from '../../../games/quixo/QuixoTutorial';
 import { QuixoComponent } from '../../../games/quixo/quixo.component';
-import { ReversiTutorial } from '../../../games/reversis/reversi/ReversiTutorial';
-import { ReversiComponent } from '../../../games/reversis/reversi/reversi.component';
-import { ToricReversiTutorial } from '../../../games/reversis/toric-reversi/ToricReversiTutorial';
-import { ToricReversiComponent } from '../../../games/reversis/toric-reversi/toric-reversi.component';
 import { SaharaTutorial } from '../../../games/sahara/SaharaTutorial';
 import { SaharaComponent } from '../../../games/sahara/sahara.component';
 import { SiamTutorial } from '../../../games/siam/SiamTutorial';
@@ -196,8 +178,8 @@ export class GameInfo {
             new GameInfo($localize`Quarto`,                 'Quarto',                eager(QuartoComponent, QuartoTutorial, QuartoRules),                                             new Date('2018-12-09'), GameDescription.QUARTO()),                 //  2: 10 days after Awale         * Martin
             new GameInfo($localize`Tablut`,                 'Tablut',                eager(TablutComponent, TablutTutorial, TablutRules),                                             new Date('2018-12-27'), GameDescription.TABLUT()),                 //  3: 26 days after Quarto        * Martin
 
-            new GameInfo($localize`Reversi`,                'Reversi',               eager(ReversiComponent, ReversiTutorial, ReversiRules),                                          new Date('2019-01-16'), GameDescription.REVERSI()),                //  4: 20 days after Tablut        * Martin
-            new GameInfo($localize`Go`,                     'Go',                    eager(GoComponent, GoTutorial, GoRules),                                                         new Date('2019-12-21'), GameDescription.GO()),                     //  5: 11 months after Reversi     * Martin
+            new GameInfo($localize`Reversi`,                'Reversi',               lazy(() => import('../../../games/reversis/reversi/ReversiDefinition')),                         new Date('2019-01-16'), GameDescription.REVERSI()),                //  4: 20 days after Tablut        * Martin
+            new GameInfo($localize`Go`,                     'Go',                    lazy(() => import('../../../games/gos/go/GoDefinition')),                                        new Date('2019-12-21'), GameDescription.GO()),                     //  5: 11 months after Reversi     * Martin
             new GameInfo($localize`Encapsule`,              'Encapsule',             eager(EncapsuleComponent, EncapsuleTutorial, EncapsuleRules),                                    new Date('2019-12-30'), GameDescription.ENCAPSULE()),              //  6: 9 days after Go             * Martin
 
             new GameInfo($localize`Siam`,                   'Siam',                  eager(SiamComponent, SiamTutorial, SiamRules),                                                   new Date('2020-01-11'), GameDescription.SIAM()),                   //  7: 12 days after Encapsule     * Martin
@@ -236,15 +218,15 @@ export class GameInfo {
             new GameInfo($localize`Ba-awa`,                 'BaAwa',                 eager(BaAwaComponent, BaAwaTutorial, BaAwaRules),                                                new Date('2024-01-28'), GameDescription.BA_AWA()),                 // 36:                             * Martin
             new GameInfo($localize`Squarz`,                 'Squarz',                eager(SquarzComponent, SquarzTutorial, SquarzRules),                                             new Date('2024-05-08'), GameDescription.SQUARZ()),                 // 37:                             * Martin
             new GameInfo($localize`Hexodia`,                'Hexodia',               eager(HexodiaComponent, HexodiaTutorial, HexodiaRules),                                          new Date('2024-06-26'), GameDescription.HEXODIA()),                // 38:                             * Martin
-            new GameInfo($localize`Triangular Go`,          'TriangularGo',          eager(TriangularGoComponent, TriangularGoTutorial, TriangularGoRules),                           new Date('2024-06-29'), GameDescription.TRIANGULAR_GO()),          // 39:                             * Martin
+            new GameInfo($localize`Triangular Go`,          'TriangularGo',          lazy(() => import('../../../games/gos/triangular-go/TriangularGoDefinition')),                   new Date('2024-06-29'), GameDescription.TRIANGULAR_GO()),          // 39:                             * Martin
 
             new GameInfo($localize`International Checkers`, 'InternationalCheckers', eager(InternationalCheckersComponent, InternationalCheckersTutorial, InternationalCheckersRules),      new Date('2025-02-03'), GameDescription.INTERNATIONAL_CHECKERS()), // 40:                             * Martin
             new GameInfo($localize`Quebec Castles`,         'QuebecCastles',         eager(QuebecCastlesComponent, QuebecCastlesTutorial, QuebecCastlesRules),                        new Date('2025-09-29'), GameDescription.QUEBEC_CASTLES()),         // 41:                             * Martin
 
-            new GameInfo($localize`Hexagonal Go`,           'HexagonalGo',           eager(HexagonalGoComponent, HexagonalGoTutorial, HexagonalGoRules),                              new Date('2026-02-14'), GameDescription.HEXAGONAL_GO()),           // 42:                             * Martin
-            new GameInfo($localize`Toric Reversi`,          'ToricReversi',          eager(ToricReversiComponent, ToricReversiTutorial, ToricReversiRules),                           new Date('2026-08-10'), GameDescription.TORIC_REVERSI()),          // 43:                             * Martin
+            new GameInfo($localize`Hexagonal Go`,           'HexagonalGo',           lazy(() => import('../../../games/gos/hexagonal-go/HexagonalGoDefinition')),                     new Date('2026-02-14'), GameDescription.HEXAGONAL_GO()),           // 42:                             * Martin
+            new GameInfo($localize`Toric Reversi`,          'ToricReversi',          lazy(() => import('../../../games/reversis/toric-reversi/ToricReversiDefinition')),              new Date('2026-08-10'), GameDescription.TORIC_REVERSI()),          // 43:                             * Martin
             new GameInfo($localize`Bashni`,                 'Bashni',                eager(BashniComponent, BashniTutorial, BashniRules),                                             new Date('2026-08-17'), GameDescription.BASHNI()),                 // 44:                             * Quentin
-            new GameInfo($localize`Zoomed Go`,              'ZoomedGo',              eager(ZoomedGoComponent, ZoomedGoTutorial, ZoomedGoRules),                                       new Date('2026-08-20'), GameDescription.ZOOMED_GO()),              // 45:                             * Martin
+            new GameInfo($localize`Zoomed Go`,              'ZoomedGo',              lazy(() => import('../../../games/gos/zoomed-go/ZoomedGoDefinition')),                           new Date('2026-08-20'), GameDescription.ZOOMED_GO()),              // 45:                             * Martin
         ].sort((a: GameInfo, b: GameInfo) => a.name.localeCompare(b.name));
         // After Apagos: median = 26d; average = 53d
         // 9d 10d 12d 13d 18d - 18d 20d 22d 25d 26d - (26d) - 49d 65d 71d 76d 93d - 94j 4m 4m 7m 11m

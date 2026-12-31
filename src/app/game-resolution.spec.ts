@@ -5,8 +5,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
+import { GoComponent } from './games/gos/go/go.component';
+import { HexagonalGoComponent } from './games/gos/hexagonal-go/hexagonal-go.component';
+import { TriangularGoComponent } from './games/gos/triangular-go/triangular-go.component';
+import { ZoomedGoComponent } from './games/gos/zoomed-go/zoomed-go.component';
 import { HiveComponent } from './games/hive/hive.component';
 import { P4Component } from './games/p4/p4.component';
+import { ReversiComponent } from './games/reversis/reversi/reversi.component';
+import { ToricReversiComponent } from './games/reversis/toric-reversi/toric-reversi.component';
 
 @Component({ template: '' })
 class DestinationComponent {}
@@ -38,7 +44,16 @@ describe('Game resolution', () => {
         return RouterTestingHarness.create();
     }
 
-    for (const [game, component] of Object.entries({ P4: P4Component, Hive: HiveComponent })) {
+    for (const [game, component] of Object.entries({
+        P4: P4Component,
+        Hive: HiveComponent,
+        Go: GoComponent,
+        HexagonalGo: HexagonalGoComponent,
+        TriangularGo: TriangularGoComponent,
+        ZoomedGo: ZoomedGoComponent,
+        Reversi: ReversiComponent,
+        ToricReversi: ToricReversiComponent,
+    })) {
         for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
             it(`should resolve only ${game} for ${url}`, async() => {
                 // Given the game routes with their production resolvers
