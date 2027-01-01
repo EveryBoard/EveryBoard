@@ -28,7 +28,7 @@
     "libtest": "cd lib && npm test",
     "libtest:ci": "cd lib && npm ci && npm run test:once && npm run coverage",
     "gamestest:ci": "cd games && npm ci && npm run test:ci && npm run coverage",
-    "check": "npm run lint && npm run check:games-exports",
+    "check": "npm run lint && npm run check:games-exports && npm run test:game-bundles",
     "check:games-exports": "node --import tsx scripts/check-games-exports.ts",
     "check:game-bundles": "node --import tsx scripts/check-game-bundles.ts",
     "test:game-bundles": "node --import tsx --test --test-isolation=none scripts/game-bundles.spec.ts",
