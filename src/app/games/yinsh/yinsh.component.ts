@@ -7,7 +7,6 @@ import { FlatHexaOrientation } from '@everyboard/games';
 import { Player, PlayerOrNone } from '@everyboard/games';
 import { PlayerMap, PlayerNumberMap } from '@everyboard/games';
 import { EmptyRulesConfig } from '@everyboard/games';
-import { YinshFailure } from '@everyboard/games/yinsh';
 import { YinshCapture, YinshMove } from '@everyboard/games/yinsh';
 import { YinshMoveGenerator } from '@everyboard/games/yinsh';
 import { YinshPiece } from '@everyboard/games/yinsh';

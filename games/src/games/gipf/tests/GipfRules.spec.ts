@@ -4,7 +4,7 @@ import { MGPFallible, MGPOptional } from '@everyboard/lib';
 import { EmptyRulesConfig } from '../../../config/RulesConfig';
 import { Coord } from '../../../jscaip/Coord';
 import { FourStatePiece } from '../../../jscaip/FourStatePiece';
-import { GipfCapture, GipfFailure } from '../../../jscaip/GipfProjectHelper';
+import { GipfCapture, GipfProjectFailure } from '../../../jscaip/GipfProjectHelper';
 import { HexaDirection } from '../../../jscaip/HexaDirection';
 import { Player } from '../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
