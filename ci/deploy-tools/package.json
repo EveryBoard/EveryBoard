@@ -4,10 +4,10 @@
   "private": true,
   "description": "Pinned tools used only by deployment workflows",
   "dependencies": {
-    "@angular-devkit/architect": "0.2203.0",
-    "@angular-devkit/core": "22.3.0",
-    "@angular-devkit/schematics": "22.3.0",
+    "@angular-devkit/architect": "0.2203.2",
+    "@angular-devkit/core": "22.3.2",
+    "@angular-devkit/schematics": "22.3.2",
     "angular-cli-ghpages": "3.1.2",
-    "netlify-cli": "27.20.1"
+    "netlify-cli": "27.33.0"
   }
 }
