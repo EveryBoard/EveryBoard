@@ -39,7 +39,7 @@ export { CoordSet } from './jscaip/CoordSet';
 export { Direction, DirectionFailure } from './jscaip/Direction';
 export { FourStatePiece } from './jscaip/FourStatePiece';
 export { GameStatus } from './jscaip/GameStatus';
-export { GipfCapture, GipfProjectFailure } from './jscaip/GipfProjectHelper';
+export { GipfCapture } from './jscaip/GipfProjectHelper';
 export { GobanConfig } from './jscaip/GobanConfig';
 export { GobanUtils } from './jscaip/GobanUtils';
 export { HexaDirection } from './jscaip/HexaDirection';

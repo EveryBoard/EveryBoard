@@ -3,18 +3,18 @@ import { test } from 'node:test';
 
 import { checkGameBundles, Stats } from './game-bundles';
 
-test('rejects a game board in the main bundle', () => {
-    // Given a board bundled directly into the application
-    const board: string = 'src/app/games/hive/hive.component.ts';
+test('rejects a game component in the main bundle', () => {
+    // Given a game component bundled directly into the application
+    const component: string = 'src/app/games/hive/hive.component.ts';
     const stats: Stats = { outputs: {
-        'main.js': { entryPoint: 'src/main.ts', imports: [], inputs: { [board]: { bytesInOutput: 20 } } },
+        'main.js': { entryPoint: 'src/main.ts', imports: [], inputs: { [component]: { bytesInOutput: 20 } } },
     } };
 
     // When checking the initial download
     const failures: string[] = checkGameBundles(stats);
 
-    // Then the error identifies the board and its chunk
-    assert.deepEqual(failures, [`${board} is in initial chunk main.js`]);
+    // Then the error identifies the component and its chunk
+    assert.deepEqual(failures, [`${component} is in initial chunk main.js`]);
 });
 
 test('rejects game rules in a statically imported chunk', () => {

@@ -128,7 +128,7 @@ export class LocalGameWrapperComponent extends GameWrapper<string> implements Af
         const params: ParamMap = this.activatedRoute.snapshot.queryParamMap;
         const noConfigIsProvided: boolean = params.keys.length === 0;
 
-        const defaultConfig: RulesConfig = this.getDefinition().get().getRulesConfig();
+        const defaultConfig: RulesConfig = super.getConfig();
         const gameIsNotConfigurable: boolean = Object.keys(defaultConfig).length === 0;
 
         if (noConfigIsProvided || gameIsNotConfigurable) {

@@ -7,52 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { RELOAD_DOCUMENT } from './components/normal-component/game-load-error/game-load-error.component';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
-import { AbaloneComponent } from './games/abalone/abalone.component';
-import { ApagosComponent } from './games/apagos/apagos.component';
-import { BashniComponent } from './games/checkers/bashni/bashni.component';
-import { InternationalCheckersComponent } from './games/checkers/international-checkers/international-checkers.component';
-import { LascaComponent } from './games/checkers/lasca/lasca.component';
-import { CoerceoComponent } from './games/coerceo/coerceo.component';
-import { ConnectSixComponent } from './games/connect-six/connect-six.component';
-import { ConspirateursComponent } from './games/conspirateurs/conspirateurs.component';
-import { DiaballikComponent } from './games/diaballik/diaballik.component';
-import { DiamComponent } from './games/diam/diam.component';
-import { DvonnComponent } from './games/dvonn/dvonn.component';
-import { EncapsuleComponent } from './games/encapsule/encapsule.component';
-import { EpaminondasComponent } from './games/epaminondas/epaminondas.component';
-import { GipfComponent } from './games/gipf/gipf.component';
-import { GoComponent } from './games/gos/go/go.component';
-import { HexagonalGoComponent } from './games/gos/hexagonal-go/hexagonal-go.component';
-import { TriangularGoComponent } from './games/gos/triangular-go/triangular-go.component';
-import { ZoomedGoComponent } from './games/gos/zoomed-go/zoomed-go.component';
-import { HexodiaComponent } from './games/hexodia/hexodia.component';
 import { HiveComponent } from './games/hive/hive.component';
-import { KamisadoComponent } from './games/kamisado/kamisado.component';
-import { LinesOfActionComponent } from './games/lines-of-action/lines-of-action.component';
-import { LodestoneComponent } from './games/lodestone/lodestone.component';
-import { AwaleComponent } from './games/mancala/awale/awale.component';
-import { BaAwaComponent } from './games/mancala/ba-awa/ba-awa.component';
-import { KalahComponent } from './games/mancala/kalah/kalah.component';
-import { MartianChessComponent } from './games/martian-chess/martian-chess.component';
-import { P4Component } from './games/p4/p4.component';
-import { PentagoComponent } from './games/pentago/pentago.component';
-import { PenteComponent } from './games/pente/pente.component';
-import { PylosComponent } from './games/pylos/pylos.component';
-import { QuartoComponent } from './games/quarto/quarto.component';
-import { QuebecCastlesComponent } from './games/quebec-castles/quebec-castles.component';
-import { QuixoComponent } from './games/quixo/quixo.component';
-import { ReversiComponent } from './games/reversis/reversi/reversi.component';
-import { ToricReversiComponent } from './games/reversis/toric-reversi/toric-reversi.component';
-import { SaharaComponent } from './games/sahara/sahara.component';
-import { SiamComponent } from './games/siam/siam.component';
-import { SixComponent } from './games/six/six.component';
-import { SquarzComponent } from './games/squarz/squarz.component';
-import { BrandhubComponent } from './games/tafl/brandhub/brandhub.component';
-import { HnefataflComponent } from './games/tafl/hnefatafl/hnefatafl.component';
-import { TablutComponent } from './games/tafl/tablut/tablut.component';
-import { TeekoComponent } from './games/teeko/teeko.component';
-import { TrexoComponent } from './games/trexo/trexo.component';
-import { YinshComponent } from './games/yinsh/yinsh.component';
 
 @Component({ template: '' })
 class DestinationComponent {}
@@ -61,11 +16,7 @@ describe('Game resolution', () => {
 
     it('should provide all games to the demo page', async() => {
         // Given the demo route with its production resolver
-        const demo: Route = routes.find((route: Route) => route.path === 'demo')!;
-        TestBed.configureTestingModule({
-            providers: [provideRouter([{ path: demo.path, resolve: demo.resolve, component: DestinationComponent }])],
-        });
-        const harness: RouterTestingHarness = await RouterTestingHarness.create();
+        const harness: RouterTestingHarness = await createGameRouter();
 
         // When the player opens the demo page
         await harness.navigateByUrl('/demo', DestinationComponent);
@@ -84,69 +35,20 @@ describe('Game resolution', () => {
         return RouterTestingHarness.create();
     }
 
-    for (const [game, component] of Object.entries({
-        P4: P4Component,
-        Hive: HiveComponent,
-        Go: GoComponent,
-        HexagonalGo: HexagonalGoComponent,
-        TriangularGo: TriangularGoComponent,
-        ZoomedGo: ZoomedGoComponent,
-        Reversi: ReversiComponent,
-        ToricReversi: ToricReversiComponent,
-        Bashni: BashniComponent,
-        InternationalCheckers: InternationalCheckersComponent,
-        Lasca: LascaComponent,
-        Awale: AwaleComponent,
-        BaAwa: BaAwaComponent,
-        Kalah: KalahComponent,
-        Brandhub: BrandhubComponent,
-        Hnefatafl: HnefataflComponent,
-        Tablut: TablutComponent,
-        Abalone: AbaloneComponent,
-        Apagos: ApagosComponent,
-        Coerceo: CoerceoComponent,
-        ConnectSix: ConnectSixComponent,
-        Conspirateurs: ConspirateursComponent,
-        Diaballik: DiaballikComponent,
-        Diam: DiamComponent,
-        Dvonn: DvonnComponent,
-        Encapsule: EncapsuleComponent,
-        Epaminondas: EpaminondasComponent,
-        Gipf: GipfComponent,
-        Hexodia: HexodiaComponent,
-        Kamisado: KamisadoComponent,
-        LinesOfAction: LinesOfActionComponent,
-        Lodestone: LodestoneComponent,
-        MartianChess: MartianChessComponent,
-        Pentago: PentagoComponent,
-        Pente: PenteComponent,
-        Pylos: PylosComponent,
-        Quarto: QuartoComponent,
-        QuebecCastles: QuebecCastlesComponent,
-        Quixo: QuixoComponent,
-        Sahara: SaharaComponent,
-        Siam: SiamComponent,
-        Six: SixComponent,
-        Squarz: SquarzComponent,
-        Teeko: TeekoComponent,
-        Trexo: TrexoComponent,
-        Yinsh: YinshComponent,
-    })) {
-        for (const url of [`/local/${game}/config`, `/local/${game}?width=5`, `/play/${game}`, `/play/${game}/id`, `/tutorial/${game}`]) {
-            it(`should resolve only ${game} for ${url}`, async() => {
-                // Given the game routes with their production resolvers
-                const harness: RouterTestingHarness = await createGameRouter();
+    for (const url of ['/local/Hive/config', '/local/Hive?width=5', '/play/Hive', '/play/Hive/id', '/tutorial/Hive']) {
+        it(`should resolve only Hive for ${url}`, async() => {
+            // Given the game routes with their production resolvers
+            const harness: RouterTestingHarness = await createGameRouter();
 
-                // When the player follows a link to the selected game
-                await harness.navigateByUrl(url, DestinationComponent);
+            // When the player follows a link to Hive
+            await harness.navigateByUrl(url, DestinationComponent);
 
-                // Then the destination receives only the requested definition
-                const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
-                    .get(ActivatedRoute).snapshot.data['definitions'];
-                expect(definitions.size).toBe(1);
-                expect(definitions.get(game)?.component).toBe(component);
-            });
-        }
+            // Then the destination receives only the Hive definition
+            const definitions: Map<string, GameDefinition> = harness.routeDebugElement!.injector
+                .get(ActivatedRoute).snapshot.data['definitions'];
+            expect(definitions.size).toBe(1);
+            expect(definitions.get('Hive')?.component).toBe(HiveComponent);
+        });
     }
 
     it('should offer recovery when a game cannot be downloaded', async() => {

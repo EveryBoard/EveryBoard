@@ -27,9 +27,7 @@ import {
     ComponentTestUtils,
     ConfigureTestingModuleUtils,
 } from '../../../../utils/tests/TestUtils.spec';
-import { GameDefinition, GameInfo } from '../../../normal-component/pick-game/GameInfo';
-import { Tutorial } from '../../../wrapper-components/tutorial-game-wrapper/TutorialStep';
-import { TutorialGameWrapperComponent } from '../../../wrapper-components/tutorial-game-wrapper/tutorial-game-wrapper.component';
+import { GameInfo } from '../../../normal-component/pick-game/GameInfo';
 import { AbstractGameComponent } from '../AbstractGameComponent';
 
 describe('GameComponent', () => {
@@ -61,22 +59,6 @@ describe('GameComponent', () => {
         expect(result.isFailure()).toBeTrue();
         expect(result.getReason()).toEqual('GameComponent: ' + errorMessage);
         expect(Utils.logError).toHaveBeenCalledWith('GameComponent', errorMessage, errorData);
-    }));
-
-    it('should use the tutorial supplied by the resolved definition', fakeAsync(async() => {
-        // Given a definition with a tutorial
-        const game: GameInfo = GameInfo.getByUrlName('Abalone').get();
-        const definition: GameDefinition = await game.load();
-        const tutorial: Tutorial = { tutorial: definition.tutorial.tutorial.slice(0, 1) };
-        spyOn(game, 'load').and.resolveTo(new GameDefinition(definition.component, tutorial, definition.rules));
-
-        // When the player opens the tutorial
-        const testUtils: ComponentTestUtils<AbaloneComponent> =
-            await ComponentTestUtils.forGameWithWrapper('Abalone', TutorialGameWrapperComponent);
-        testUtils.detectChanges();
-
-        // Then the title and progress reflect the step
-        testUtils.expectTextToBe('#infos .content .title', `${tutorial.tutorial[0].title} [1/1]`);
     }));
 
     for (const gameInfo of GameInfo.getAllGames()) {

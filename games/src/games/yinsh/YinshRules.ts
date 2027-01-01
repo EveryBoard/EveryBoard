@@ -4,7 +4,6 @@ import { EmptyRulesConfig } from '../../config/RulesConfig';
 import { GameNode } from '../../jscaip/AI/GameNode';
 import { Coord } from '../../jscaip/Coord';
 import { GameStatus } from '../../jscaip/GameStatus';
-import { GipfProjectFailure } from '../../jscaip/GipfProjectHelper';
 import { HexaDirection } from '../../jscaip/HexaDirection';
 import { HexaLine } from '../../jscaip/HexaLine';
 import { Player } from '../../jscaip/Player';
@@ -253,7 +252,7 @@ export class YinshRules extends Rules<YinshMove, YinshState, YinshLegalityInform
         if (linePortions.length === 0) {
             return MGPValidation.SUCCESS;
         } else {
-            return MGPValidation.failure(GipfProjectFailure.MISSING_CAPTURES());
+            return MGPValidation.failure(YinshFailure.MISSING_CAPTURES());
         }
     }
 

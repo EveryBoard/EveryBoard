@@ -1,12 +1,13 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { Coord, GipfProjectFailure } from '@everyboard/games';
+import { Coord } from '@everyboard/games';
 import { CoordSet } from '@everyboard/games';
 import { FlatHexaOrientation } from '@everyboard/games';
 import { Player, PlayerOrNone } from '@everyboard/games';
 import { PlayerMap, PlayerNumberMap } from '@everyboard/games';
 import { EmptyRulesConfig } from '@everyboard/games';
+import { YinshFailure } from '@everyboard/games/yinsh';
 import { YinshCapture, YinshMove } from '@everyboard/games/yinsh';
 import { YinshMoveGenerator } from '@everyboard/games/yinsh';
 import { YinshPiece } from '@everyboard/games/yinsh';
@@ -352,7 +353,7 @@ export class YinshComponent extends HexagonalGameComponent<
         if (captures.length > 1) {
             this.moveToCaptureSelectLast(captures);
         } else if (captures.length === 0) {
-            return this.cancelMove(GipfProjectFailure.MISSING_CAPTURES());
+            return this.cancelMove(YinshFailure.MISSING_CAPTURES());
         } else {
             this.selectCapture(captures[0]);
         }
@@ -381,9 +382,9 @@ export class YinshComponent extends HexagonalGameComponent<
             }
         });
         if (captures.length > 1) {
-            return this.cancelMove(GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD());
+            return this.cancelMove(YinshFailure.AMBIGUOUS_CAPTURE_COORD());
         } else if (captures.length === 0) {
-            return this.cancelMove(GipfProjectFailure.MISSING_CAPTURES());
+            return this.cancelMove(YinshFailure.MISSING_CAPTURES());
         } else {
             return this.selectCapture(captures[0]);
         }

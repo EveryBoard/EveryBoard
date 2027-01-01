@@ -4,7 +4,7 @@ import { MGPFallible, MGPOptional } from '@everyboard/lib';
 import { EmptyRulesConfig } from '../../../config/RulesConfig';
 import { Coord } from '../../../jscaip/Coord';
 import { FourStatePiece } from '../../../jscaip/FourStatePiece';
-import { GipfCapture, GipfProjectFailure } from '../../../jscaip/GipfProjectHelper';
+import { GipfCapture } from '../../../jscaip/GipfProjectHelper';
 import { HexaDirection } from '../../../jscaip/HexaDirection';
 import { Player } from '../../../jscaip/Player';
 import { PlayerNumberMap } from '../../../jscaip/PlayerNumberMap';
@@ -245,7 +245,7 @@ describe('GipfRules', () => {
             const moveWithoutCapture: GipfMove = new GipfMove(placement, [], []);
 
             // Then the move should be illegal
-            const reason: string = GipfProjectFailure.MISSING_CAPTURES();
+            const reason: string = GipfFailure.MISSING_CAPTURES();
             RulesUtils.expectMoveFailure(rules, resultingState, moveWithoutCapture, reason, defaultConfig);
 
             const capture: GipfCapture = new GipfCapture([
@@ -285,7 +285,7 @@ describe('GipfRules', () => {
             const moveWithoutCapture: GipfMove = new GipfMove(placement, [], []);
 
             // Then the move should be illegal
-            let reason: string = GipfProjectFailure.MISSING_CAPTURES();
+            let reason: string = GipfFailure.MISSING_CAPTURES();
             RulesUtils.expectMoveFailure(rules, state, moveWithoutCapture, reason, defaultConfig);
 
             const moveWithCapture1: GipfMove = new GipfMove(placement, [capture1], []);
@@ -324,7 +324,7 @@ describe('GipfRules', () => {
             const moveANoCapture: GipfMove = new GipfMove(placementA, [], []);
 
             // Then the move should be illegal
-            const reason: string = GipfProjectFailure.MISSING_CAPTURES();
+            const reason: string = GipfFailure.MISSING_CAPTURES();
             RulesUtils.expectMoveFailure(rules, state, moveANoCapture, reason, defaultConfig);
 
             const captureA: GipfCapture = new GipfCapture([
