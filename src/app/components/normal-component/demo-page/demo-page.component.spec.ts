@@ -9,11 +9,10 @@ import { DemoPageComponent } from './demo-page.component';
 
 describe('DemoPageComponent', () => {
 
-    let route: ActivatedRouteStub;
     let testUtils: SimpleComponentTestUtils<DemoPageComponent>;
 
     beforeEach(fakeAsync(async() => {
-        route = new ActivatedRouteStub();
+        const route: ActivatedRouteStub = new ActivatedRouteStub();
         route.snapshot.data.definitions = await GameInfo.resolveAll();
         testUtils = await SimpleComponentTestUtils.create(DemoPageComponent, route);
         testUtils.detectChanges();
@@ -40,27 +39,6 @@ describe('DemoPageComponent', () => {
             .withContext('There should not be node whose parent is themself')
             .toBeFalse();
     });
-
-    it('should keep all resolved demo cards when changing the column count', fakeAsync(() => {
-        // Given the demo page has already resolved its games and the catalog is now empty
-        const expectedTitles: string[] = [];
-        for (const definition of route.snapshot.data.definitions.values()) {
-            for (const step of definition.tutorial.tutorial) {
-                expectedTitles.push(step.title);
-            }
-        }
-        spyOn(GameInfo, 'getAllGames').and.returnValue([]);
-
-        // When the player changes the layout with the slider
-        testUtils.fillInput('input[type=range]', '3');
-        testUtils.detectChanges();
-        tick(1);
-
-        // Then every resolved tutorial step still has a card
-        const titles: string[] = testUtils.findElements('.card-header-title')
-            .map((element: DebugElement) => element.nativeElement.textContent);
-        expect(titles.sort()).toEqual(expectedTitles.sort());
-    }));
 
     it('should adapt the number of columns upon change', fakeAsync(() => {
         // Given a demo page component

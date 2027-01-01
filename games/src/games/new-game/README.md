@@ -41,6 +41,6 @@ Add `Foo.png` under both `src/assets/images/light/` and `src/assets/images/dark/
 - Remove the template-only registration and its two hooks in the copied component spec. The shared test setup loads registered games before `fakeAsync`. Keep the asynchronous board setup and adapt the assertions to Foo.
 - Check `this.canUserPlay(id)` before handling a player interaction and pass failures to `cancelMove`. Add the methods and example arguments to [clickableMethods.spec.ts](../../../../src/app/components/game-components/game-component/tests/clickableMethods.spec.ts) for the online observer tests.
 - Add the URL name and board component to the route cases in [game-resolution.spec.ts](../../../../src/app/game-resolution.spec.ts).
-- Run `npm run test:ci`, `npm run check` and `npm run check:game-bundles`. In a fresh browser session, verify that opening the description leaves the game chunk unloaded and starting a game renders the board.
+- Run `npm run test:ci`, `npm run check`, `npm run build -- --stats-json` and `npm run check:game-bundles` in order. In a fresh browser session, verify that opening the description leaves the game chunk unloaded and starting a game renders the board.
 
 See [CONTRIBUTING.md](../../../../CONTRIBUTING.md) for translations and other project checks.

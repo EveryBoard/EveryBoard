@@ -30,7 +30,7 @@
     "gamestest:ci": "cd games && npm ci && npm run test:ci && npm run coverage",
     "check": "npm run lint && npm run check:games-exports",
     "check:games-exports": "node --import tsx scripts/check-games-exports.ts",
-    "check:game-bundles": "npm run build -- --stats-json && node --import tsx scripts/check-game-bundles.ts",
+    "check:game-bundles": "node --import tsx scripts/check-game-bundles.ts",
     "test:game-bundles": "node --import tsx --test --test-isolation=none scripts/game-bundles.spec.ts",
     "prelint": "npm run eslint-rules:test",
     "lint": "eslint \"**/*.ts\" \"src/app/**/*.html\" --quiet",
