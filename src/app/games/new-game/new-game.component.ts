@@ -13,7 +13,8 @@ import { ViewBox } from '../../components/game-components/GameComponentUtils';
 import { GameComponent } from '../../components/game-components/game-component/GameComponent';
 
 /**
- * Update the selector and template URL when copying this standalone component.
+ * This is an Angular directive to specify that this is a component of the app.
+ * You just have adapt the selector and template URL here.
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
