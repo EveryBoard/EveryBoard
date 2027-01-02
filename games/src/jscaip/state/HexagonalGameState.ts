@@ -7,6 +7,7 @@ import { Table } from '../TableUtils';
 
 import { GameStateWithTable } from './GameStateWithTable';
 
+
 export abstract class HexagonalGameState<
     Piece extends NonNullable<Comparable>,
     Self extends GameStateWithTable<Piece, Self>
@@ -31,6 +32,7 @@ export abstract class HexagonalGameState<
             throw new Error('Setting coord not on board: ' + coord + '.');
         }
     }
+
 
     public equalsT(other: HexagonalGameState<Piece, Self>, equal: (a: Piece, b: Piece) => boolean): boolean {
         if (this === other) {

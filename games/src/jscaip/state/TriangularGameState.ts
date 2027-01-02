@@ -8,6 +8,7 @@ import { Table } from '../TableUtils';
 import { GameStateWithTable } from './GameStateWithTable';
 import { TriangularCheckerBoard } from './TriangularCheckerBoard';
 
+
 export abstract class TriangularGameState<
     Piece extends NonNullable<unknown>,
     Self extends GameStateWithTable<Piece, Self>
@@ -29,6 +30,7 @@ export abstract class TriangularGameState<
     }
 
 }
+
 
 export abstract class FourStatePieceTriangularGameState<Self extends TriangularGameState<FourStatePiece, Self>>
     extends TriangularGameState<FourStatePiece, Self> {

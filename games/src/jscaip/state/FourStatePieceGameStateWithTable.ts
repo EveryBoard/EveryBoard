@@ -5,7 +5,6 @@ import { FourStatePiece } from '../FourStatePiece';
 import { Player } from '../Player';
 
 import { GameStateWithTable } from './GameStateWithTable';
-
 export abstract class FourStatePieceGameStateWithTable<Self extends FourStatePieceGameStateWithTable<Self>>
     extends GameStateWithTable<FourStatePiece, Self> {
 
