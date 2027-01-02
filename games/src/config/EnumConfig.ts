@@ -5,7 +5,6 @@ import { MGPValidator } from '../utils/MGPValidator';
 
 import { ConfigLine } from './ConfigLine';
 
-
 export class EnumConfig extends ConfigLine {
 
     public constructor(

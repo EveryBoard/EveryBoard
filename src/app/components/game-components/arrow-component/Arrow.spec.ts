@@ -34,7 +34,6 @@ describe('Arrow', () => {
             const dir: Orthogonal = Orthogonal.RIGHT;
             const getCenterAt: (c: Coord) => Coord = (c: Coord): Coord => new Coord(c.x + 0.5, c.y + 0.5);
 
-
             // When an Arrow is instantiated
             const arrow: Arrow<Orthogonal> = new Arrow(start, landing, dir, getCenterAt);
 

@@ -378,7 +378,7 @@ describe('EncapsuleComponent', () => {
             const state: EncapsuleState = rules.getInitialState(customConfig);
 
             // When displaying it
-            await testUtils.setupState(state, { config: customConfig });
+            await testUtils.setupState(state, customConfig);
 
             // Then each player's biggest remaining piece should be on their side of the board
             const playerZeroCenter: Coord = new Coord(0.5, 3.5);
@@ -400,14 +400,15 @@ describe('EncapsuleComponent', () => {
             // Given a state with a last move
             const board: EncapsuleSpace[][] = [
                 [___, ___, ___],
-                [_X_, ___, ___],
+                [_O_, ___, ___],
                 [___, ___, ___],
             ];
-            const previousMove: EncapsuleMove = EncapsuleMove.ofDrop(mediumLight, new Coord(0, 1));
-            const remainingPieces: EncapsuleRemainingPieces = rules.getEncapsulePieceMapFrom([], [1, 1]);
-            await testUtils.setupState(
+            const previousMove: EncapsuleMove = EncapsuleMove.ofDrop(mediumDark, new Coord(0, 1));
+            const remainingPieces: EncapsuleRemainingPieces = rules.getEncapsulePieceMapFrom([2, 1, 2], [2, 2, 2]);
+            await testUtils.setupStateWithPreviousMove(
                 new EncapsuleState(board, 1, remainingPieces, 3),
-                { previousMove, previousState: rules.getInitialState(defaultConfig) },
+                rules.getInitialState(defaultConfig),
+                previousMove,
             );
             testUtils.expectElementToHaveClass('#click-0-1', 'moved-fill');
 

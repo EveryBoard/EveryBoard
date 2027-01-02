@@ -8,7 +8,6 @@ import { Tutorial, TutorialStep } from '../../../components/wrapper-components/t
 import { TutorialStepMessage } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStepMessage';
 import { MancalaTutorial } from '../common/MancalaTutorial';
 
-
 const defaultConfig: BaAwaConfig = BaAwaRules.get().getDefaultRulesConfig();
 
 export class BaAwaTutorial extends Tutorial {

@@ -20,7 +20,6 @@ import { ParallelogramGameComponent } from '../../components/game-components/par
 
 import { TrexoHalfPieceComponent } from './trexo-half-piece.component';
 
-
 interface PieceOnBoard {
 
     isDroppedPiece: boolean;

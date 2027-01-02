@@ -2974,14 +2974,14 @@
         <source>You must play with the selected piece.</source>
         <target>Vous devez jouer avec la pièce déjà sélectionnée.</target>
       </trans-unit>
-      <trans-unit id="5017168027824461530" datatype="html">
+      <trans-unit id="1333740006286486053" datatype="html">
         <source>At Kamisado, there are two ways to win the game:
         either by moving one of your pieces on the opponent's starting line,
         or by forcing the opponent to make a move that blocks the entire game.
-        Here, Dark wins because its brown piece is on Light's starting line, on the top left.</source>
+        Here, Dark wins because its green piece is on Light's starting line, on the top left.</source>
         <target>Au Kamisado, il y a deux façons de gagner : soit en plaçant une de vos pièces sur la ligne de départ de
         l'adversaire, soit en forçant l'adversaire à faire un coup qui bloque la partie.
-        Ici, Foncé gagne car il a sa pièce brune sur la ligne de départ du joueur clair, en haut à gauche.</target>
+        Ici, Foncé gagne car il a sa pièce verte sur la ligne de départ du joueur clair, en haut à gauche.</target>
       </trans-unit>
       <trans-unit id="5394640330288068198" datatype="html">
         <source>Initial board and initial move</source>
@@ -3035,33 +3035,17 @@
         <source>Victory by blocking</source>
         <target>Victoire par blocage</target>
       </trans-unit>
-      <trans-unit id="7208401461859346704" datatype="html">
-        <source>At any time, if a player blocks the entire game, that player loses.
-        In other words, if a player forces its opponent to move a piece that the opponent cannot move,
-        and the player cannot move its own piece of the same color, then that player loses.
-        Here, you're playing Dark and you can force your opponent to create such a situation, hence you can force your opponent to lose!&lt;br/&gt;&lt;br/&gt;
-        You're playing Dark, analyze the board and make the winning move.</source>
-        <target>À tout moment, si un joueur provoque un blocage total du jeu, il perd.
-        C'est-à-dire que si un joueur oblige son adversaire à déplacer une pièce que l'adversaire ne peut bouger,
-        et que lui-même ne peut pas déplacer sa pièce de la même couleur, il perd.
-        Ici, en jouant avec les pions foncés,
-        vous pouvez obliger votre adversaire à provoquer cette situation et donc l'obliger à perdre !&lt;br/&gt;&lt;br/&gt;
-        Vous jouez Foncé, analysej le plateau et effectuez le mouvement gagnant.</target>
+      <trans-unit id="6311204523342631092" datatype="html">
+        <source>If neither player can move the required color, the last player to move a piece loses.&lt;br/&gt;&lt;br/&gt;
+        You play Light. Where can you move your blue piece to force Dark to block the game?</source>
+        <target>Si aucun des deux joueurs ne peut déplacer la pièce de la couleur imposée, le dernier à avoir déplacé une pièce perd.&lt;br/&gt;&lt;br/&gt;
+        Vous jouez Clair. Où pouvez-vous déplacer votre pièce bleue pour obliger Foncé à bloquer la partie ?</target>
       </trans-unit>
-      <trans-unit id="3072006962189197081" datatype="html">
-        <source>Perfect!
-         Your opponent must move its green piece on the orange square, forcing you to play with your orange piece.
-         Your orange piece will be stuck and you will have to pass your turn.
-         Your opponent will have to pass its turn too because its orange piece is also stuck: the game is completely stuck.
-         In this case, the last player to have moved a piece loses.
-         Here, your opponent will have moved its green piece last, you therefore win!</source>
-        <target>Parfait !
-         Votre adversaire est obligé d'avancer son pion vert sur la case orange, vous obligeant à joueur avec votre pion orange.
-         Dès lors, votre pion orange sera bloqué et vous devrez donc passer votre tour.
-         Votre adversaire devra ensuite aussi passer son tour car son pion orange est aussi bloqué :
-         la partie est totalement bloquée.
-         Dans ce cas, le dernier joueur à avoir déplacé une pièce perd la partie.
-         Ici, votre adversaire a déplacé sa pièce verte en dernier, vous êtes donc vainqueur !</target>
+      <trans-unit id="4019001823574470899" datatype="html">
+        <source>Well played! You landed on orange. Dark can only move the orange piece one square forward, onto pink.
+        Neither pink piece can move, so Dark loses as the last player to move a piece.</source>
+        <target>Bien joué ! Vous avez choisi une case orange. Foncé ne peut qu’avancer sa pièce orange d’une case, sur une case rose.
+        Les deux pièces roses sont bloquées. Foncé perd donc la partie pour avoir joué en dernier.</target>
       </trans-unit>
       <trans-unit id="3726954835052044930" datatype="html">
         <source>Frisian capture must be of even length!</source>

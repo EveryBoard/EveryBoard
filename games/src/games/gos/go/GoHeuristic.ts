@@ -3,7 +3,6 @@ import { RectangularGoConfig } from '../abstract-rectangular-go/AbstractRectangu
 
 import { GoRules } from './GoRules';
 
-
 export class GoHeuristic extends AbstractGoHeuristic<RectangularGoConfig> {
 
     public constructor() {

@@ -194,7 +194,6 @@ export class PentagoComponent extends RectangularGameComponent<
         this.canSkipRotation = false;
     }
 
-
     @ClickHandler((coord: Coord) => '#click-' + coord.x + '-' + coord.y)
     public async onClick(coord: Coord): Promise<MGPValidation> {
         const x: number = coord.x;

@@ -5,7 +5,6 @@ import { Utils } from '@everyboard/lib';
 
 import { TutorialStep } from '../../../components/wrapper-components/tutorial-game-wrapper/TutorialStep';
 
-
 export class MancalaTutorial {
 
     public static intro(gameName: string, state: MancalaState): TutorialStep {

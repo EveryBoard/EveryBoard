@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { TaflPawn } from '@everyboard/games/hnefatafl';
 import { TaflState } from '@everyboard/games/hnefatafl';

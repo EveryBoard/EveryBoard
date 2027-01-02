@@ -11,7 +11,6 @@ import { comparableEquals, MGPOptional, MGPValidation, Utils } from '@everyboard
 
 import { BaseWrapperComponent } from '../BaseWrapperComponent';
 
-
 const CUSTOM_CONFIG_NAME: string = '__custom__';
 
 type RulesConfigFormControls = {

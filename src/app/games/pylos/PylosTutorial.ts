@@ -1,4 +1,3 @@
-
 import { PlayerOrNone } from '@everyboard/games';
 import { PylosCoord } from '@everyboard/games/pylos';
 import { PylosMove } from '@everyboard/games/pylos';

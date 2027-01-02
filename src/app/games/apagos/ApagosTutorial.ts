@@ -1,4 +1,3 @@
-
 import { Player } from '@everyboard/games';
 import { ApagosMove } from '@everyboard/games/apagos';
 import { ApagosConfig, ApagosRules } from '@everyboard/games/apagos';

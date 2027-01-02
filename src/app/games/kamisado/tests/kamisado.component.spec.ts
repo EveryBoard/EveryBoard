@@ -204,7 +204,7 @@ describe('KamisadoComponent', () => {
 
     it('should show last move when it is not a PASS', fakeAsync(async() => {
         // Given a board that has a last move
-        const board: Table<KamisadoPiece> = [
+        const previousBoard: Table<KamisadoPiece> = [
             [_, o, p, _, _, _, _, _],
             [_, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _],
@@ -214,12 +214,24 @@ describe('KamisadoComponent', () => {
             [_, _, _, _, _, _, _, _],
             [R, B, _, _, _, _, _, _],
         ];
-        const state: KamisadoState =
-            new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, board);
+        const previousState: KamisadoState =
+            new KamisadoState(0, KamisadoColor.RED, MGPOptional.of(new Coord(0, 7)), false, previousBoard);
         const previousMove: KamisadoMove = KamisadoMove.of(new Coord(0, 7), new Coord(0, 6));
+        const board: Table<KamisadoPiece> = [
+            [_, o, p, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [_, _, _, _, _, _, _, _],
+            [R, _, _, _, _, _, _, _],
+            [_, B, _, _, _, _, _, _],
+        ];
+        const state: KamisadoState =
+            new KamisadoState(1, KamisadoColor.PURPLE, MGPOptional.of(new Coord(2, 0)), false, board);
 
         // When displaying it
-        await testUtils.setupState(state, { previousMove });
+        await testUtils.setupStateWithPreviousMove(state, previousState, previousMove);
 
         // Then it should display last move
         testUtils.expectElementToHaveClass('#last-move-start-0-7', 'last-move-stroke');

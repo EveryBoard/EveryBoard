@@ -1,11 +1,10 @@
 /* eslint-disable max-lines-per-function */
-import { MGPOptional } from '@everyboard/lib';
-
 import { BoardValue } from '../../../jscaip/AI/BoardValue';
 import { HeuristicUtils } from '../../../jscaip/AI/tests/HeuristicUtils.spec';
 import { Coord } from '../../../jscaip/Coord';
 import { Player, PlayerOrNone } from '../../../jscaip/Player';
 import { Table } from '../../../jscaip/TableUtils';
+import { Vector } from '../../../jscaip/Vector';
 import { SixHeuristic } from '../SixHeuristic';
 import { SixMove } from '../SixMove';
 import { SixConfig, SixNode, SixRules } from '../SixRules';
@@ -28,19 +27,27 @@ describe('SixHeuristic', () => {
 
         it('should only count one preVictory when one coord is a forcing move for two lines', () => {
             // Given a node with two pre-victories
-            const board: Table<PlayerOrNone> = [
-                [_, _, X, _, _, X],
-                [_, _, O, _, O, _],
-                [_, _, O, O, _, _],
-                [_, _, O, _, _, O],
-                [_, O, O, _, O, X],
+            const previousBoard: Table<PlayerOrNone> = [
+                [_, _, X, X, _, X],
+                [_, X, O, _, O, _],
+                [_, X, O, O, _, _],
+                [_, X, _, X, _, O],
+                [_, O, O, X, O, X],
                 [O, _, O, O, X, X],
             ];
-            const state: SixState = SixState.ofRepresentation(board, 9);
-            const move: SixMove = SixMove.ofDrop(new Coord(2, 3));
-            const node: SixNode = new SixNode(state, MGPOptional.empty(), MGPOptional.of(move));
+            const previousState: SixState = SixState.ofRepresentation(previousBoard, 20, new Vector(-5, -3));
+            const move: SixMove = SixMove.ofDrop(new Coord(-3, 0));
+            const state: SixState = SixState.ofRepresentation([
+                [_, _, X, X, _, X],
+                [_, X, O, _, O, _],
+                [_, X, O, O, _, _],
+                [_, X, O, X, _, O],
+                [_, O, O, X, O, X],
+                [O, _, O, O, X, X],
+            ], 21, new Vector(-5, -3));
+            const node: SixNode = SixNode.child(state, SixNode.root(previousState), move);
 
-            // When evaluation its value
+            // When evaluating its value
             const boardValue: BoardValue = heuristic.getBoardValue(node, defaultConfig);
 
             // Then that value should be a pre-victory
@@ -48,23 +55,48 @@ describe('SixHeuristic', () => {
         });
 
         it('should know that 5 pieces aligned with two empty extension mean PRE_VICTORY', () => {
-            const state: SixState = SixState.ofRepresentation([
+            const board: Table<PlayerOrNone> = [
                 [X, X, X, X, X],
-            ], 2);
+            ];
+            const state: SixState = SixState.ofRepresentation(board, 2);
             const previousMove: SixMove = SixMove.ofDrop(new Coord(0, 0));
-            HeuristicUtils.expectStateToBePreVictory(state, previousMove, Player.ONE, [heuristic], defaultConfig);
+            const previousBoard: Table<PlayerOrNone> = [
+                [_, X, X, X, X],
+            ];
+            const previousState: SixState = SixState.ofRepresentation(previousBoard, 1);
+            const node: SixNode = SixNode.child(state, SixNode.root(previousState), previousMove);
+            HeuristicUtils.expectNodeToBePreVictory(
+                node,
+                Player.ONE,
+                [heuristic],
+                defaultConfig,
+            );
         });
 
         it('should know that full-bowtie aligned with two empty extension mean PRE_VICTORY', () => {
-            const state: SixState = SixState.ofRepresentation([
+            const board: Table<PlayerOrNone> = [
                 [_, O, O, O],
                 [O, O, O, X],
                 [O, X, X, X],
                 [O, X, X, _],
 
-            ], 2);
+            ];
+            const state: SixState = SixState.ofRepresentation(board, 2);
             const previousMove: SixMove = SixMove.ofDrop(new Coord(2, 2));
-            HeuristicUtils.expectStateToBePreVictory(state, previousMove, Player.ONE, [heuristic], defaultConfig);
+            const previousBoard: Table<PlayerOrNone> = [
+                [_, O, O, O],
+                [O, O, O, X],
+                [O, X, _, X],
+                [O, X, X, _],
+            ];
+            const previousState: SixState = SixState.ofRepresentation(previousBoard, 1);
+            const node: SixNode = SixNode.child(state, SixNode.root(previousState), previousMove);
+            HeuristicUtils.expectNodeToBePreVictory(
+                node,
+                Player.ONE,
+                [heuristic],
+                defaultConfig,
+            );
         });
 
     });
@@ -83,37 +115,53 @@ describe('SixHeuristic', () => {
                 [X, X, X, X, _],
                 [O, O, _, _, _],
             ], 7);
-            HeuristicUtils.expectSecondStateToBeBetterThanFirstFor(
+            const weakerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, _, _, _],
+                [X, _, X, _, _],
+                [O, O, _, _, _],
+            ], 6);
+            const strongerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, _, _, _],
+                [X, _, X, X, _],
+                [O, O, _, _, _],
+            ], 6);
+            HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
-                weakerState,
-                MGPOptional.of(move),
-                strongerState,
-                MGPOptional.of(move),
+                SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),
+                SixNode.child(strongerState, SixNode.root(strongerPreviousState), move),
                 Player.ONE,
                 defaultConfig,
             );
         });
 
         it('should be true with triangle', () => {
-            const move: SixMove = SixMove.ofDrop(new Coord(1, 3));
+            const move: SixMove = SixMove.ofDrop(new Coord(0, 3));
+            const weakerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, X, O, X],
+                [X, _, _, O, _],
+                [X, _, O, _, _],
+            ], 7);
+            const strongerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, X, O, _],
+                [X, _, X, O, _],
+                [X, _, O, _, _],
+            ], 7);
             const weakerState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, _],
-                [X, _, O],
-                [X, O, _],
-            ], 7);
+                [O, O, X, O, X],
+                [X, _, _, O, _],
+                [X, _, O, _, _],
+                [X, _, _, _, _],
+            ], 8);
             const strongerState: SixState = SixState.ofRepresentation([
-                [_, _, _],
-                [X, _, X],
-                [X, _, O],
-                [X, O, _],
-            ], 7);
-            HeuristicUtils.expectSecondStateToBeBetterThanFirstFor(
+                [O, O, X, O, _],
+                [X, _, X, O, _],
+                [X, _, O, _, _],
+                [X, _, _, _, _],
+            ], 8);
+            HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
-                weakerState,
-                MGPOptional.of(move),
-                strongerState,
-                MGPOptional.of(move),
+                SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),
+                SixNode.child(strongerState, SixNode.root(strongerPreviousState), move),
                 Player.ONE,
                 defaultConfig,
             );
@@ -131,12 +179,20 @@ describe('SixHeuristic', () => {
                 [_, O, X],
                 [_, X, _],
             ], 7);
-            HeuristicUtils.expectSecondStateToBeBetterThanFirstFor(
+            const weakerPreviousState: SixState = SixState.ofRepresentation([
+                [_, X, X],
+                [_, O, _],
+                [_, _, _],
+            ], 6);
+            const strongerPreviousState: SixState = SixState.ofRepresentation([
+                [_, X, X],
+                [_, O, _],
+                [_, X, _],
+            ], 6);
+            HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
-                weakerState,
-                MGPOptional.of(move),
-                strongerState,
-                MGPOptional.of(move),
+                SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),
+                SixNode.child(strongerState, SixNode.root(strongerPreviousState), move),
                 Player.ONE,
                 defaultConfig,
             );
@@ -158,12 +214,20 @@ describe('SixHeuristic', () => {
                 [_, X, X, X, X, _],
                 [O, O, O, O, O, O],
             ], 7);
-            HeuristicUtils.expectSecondStateToBeBetterThanFirstFor(
+            const weakerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, O, O, O, O],
+                [O, _, X, X, X, O],
+                [O, O, O, O, O, O],
+            ], 6);
+            const strongerPreviousState: SixState = SixState.ofRepresentation([
+                [O, O, O, O, O, O],
+                [_, _, X, X, X, _],
+                [O, O, O, O, O, O],
+            ], 6);
+            HeuristicUtils.expectSecondNodeToBeBetterThanFirstFor(
                 heuristic,
-                weakerState,
-                MGPOptional.of(move),
-                strongerState,
-                MGPOptional.of(move),
+                SixNode.child(weakerState, SixNode.root(weakerPreviousState), move),
+                SixNode.child(strongerState, SixNode.root(strongerPreviousState), move),
                 Player.ONE,
                 defaultConfig,
             );
@@ -176,8 +240,7 @@ describe('SixHeuristic', () => {
             [X, X, X, X, O, O, O, O, O],
             [X, X, X, X, O, O, O, O, O],
         ], 40);
-        const move: SixMove = SixMove.ofDrop(new Coord(1, 1));
-        const node: SixNode = new SixNode(state, MGPOptional.empty(), MGPOptional.of(move));
+        const node: SixNode = SixNode.root(state);
         expect(heuristic.getBoardValue(node, defaultConfig).metrics).toEqual([2 * Player.ZERO.getScoreModifier()]);
     });
 
@@ -194,8 +257,7 @@ describe('SixHeuristic', () => {
                 ...defaultConfig,
                 piecesPerPlayer: 10,
             };
-            const move: SixMove = SixMove.ofDrop(new Coord(1, 1));
-            const node: SixNode = new SixNode(state, MGPOptional.empty(), MGPOptional.of(move));
+            const node: SixNode = SixNode.root(state);
 
             // When evaluating its board value
             const boardValue: BoardValue = heuristic.getBoardValue(node, customConfig);

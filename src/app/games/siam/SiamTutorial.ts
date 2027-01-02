@@ -1,4 +1,3 @@
-
 import { Orthogonal } from '@everyboard/games';
 import { SiamMove } from '@everyboard/games/siam';
 import { SiamPiece } from '@everyboard/games/siam';

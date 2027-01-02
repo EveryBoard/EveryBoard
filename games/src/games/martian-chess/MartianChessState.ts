@@ -86,7 +86,6 @@ export class MartianChessState extends GameStateWithTable<MartianChessPiece, Mar
         return new MartianChessState(board, turn, this.lastMove, this.countDown, this.captured);
     }
 
-
     public withLastMove(lastMove: MGPOptional<MartianChessMove>): MartianChessState {
         return new MartianChessState(this.board, this.turn, lastMove, this.countDown, this.captured);
     }

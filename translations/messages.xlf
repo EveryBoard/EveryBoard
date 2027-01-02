@@ -2694,11 +2694,11 @@
       <trans-unit id="545011647716248042" datatype="html">
         <source>Mobility</source>
       </trans-unit>
-      <trans-unit id="5017168027824461530" datatype="html">
+      <trans-unit id="1333740006286486053" datatype="html">
         <source>At Kamisado, there are two ways to win the game:
         either by moving one of your pieces on the opponent&apos;s starting line,
         or by forcing the opponent to make a move that blocks the entire game.
-        Here, Dark wins because its brown piece is on Light&apos;s starting line, on the top left.</source>
+        Here, Dark wins because its green piece is on Light&apos;s starting line, on the top left.</source>
       </trans-unit>
       <trans-unit id="5394640330288068198" datatype="html">
         <source>Initial board and initial move</source>
@@ -2734,20 +2734,13 @@
       <trans-unit id="8029874053731693714" datatype="html">
         <source>Victory by blocking</source>
       </trans-unit>
-      <trans-unit id="7208401461859346704" datatype="html">
-        <source>At any time, if a player blocks the entire game, that player loses.
-        In other words, if a player forces its opponent to move a piece that the opponent cannot move,
-        and the player cannot move its own piece of the same color, then that player loses.
-        Here, you&apos;re playing Dark and you can force your opponent to create such a situation, hence you can force your opponent to lose!&lt;br/&gt;&lt;br/&gt;
-        You&apos;re playing Dark, analyze the board and make the winning move.</source>
+      <trans-unit id="6311204523342631092" datatype="html">
+        <source>If neither player can move the required color, the last player to move a piece loses.&lt;br/&gt;&lt;br/&gt;
+        You play Light. Where can you move your blue piece to force Dark to block the game?</source>
       </trans-unit>
-      <trans-unit id="3072006962189197081" datatype="html">
-        <source>Perfect!
-         Your opponent must move its green piece on the orange square, forcing you to play with your orange piece.
-         Your orange piece will be stuck and you will have to pass your turn.
-         Your opponent will have to pass its turn too because its orange piece is also stuck: the game is completely stuck.
-         In this case, the last player to have moved a piece loses.
-         Here, your opponent will have moved its green piece last, you therefore win!</source>
+      <trans-unit id="4019001823574470899" datatype="html">
+        <source>Well played! You landed on orange. Dark can only move the orange piece one square forward, onto pink.
+        Neither pink piece can move, so Dark loses as the last player to move a piece.</source>
       </trans-unit>
       <trans-unit id="5504136696096277083" datatype="html">
         <source>Advancement</source>

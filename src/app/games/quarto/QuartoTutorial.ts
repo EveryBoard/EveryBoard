@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { QuartoMove } from '@everyboard/games/quarto';
 import { QuartoPiece } from '@everyboard/games/quarto';

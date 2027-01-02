@@ -17,7 +17,7 @@ describe('BaAwaMoveGenerator', () => {
     it('should propose all move at first turn', () => {
         // Given initial node
         const initialState: MancalaState = BaAwaRules.get().getInitialState(defaultConfig);
-        const initialNode: MancalaNode = new MancalaNode(initialState);
+        const initialNode: MancalaNode = MancalaNode.root(initialState);
 
         // When getting the list of moves
         const moves: MancalaMove[] = moveGenerator.getListMoves(initialNode, defaultConfig);

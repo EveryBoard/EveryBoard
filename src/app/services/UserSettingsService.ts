@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { LocaleUtils } from '@everyboard/games';
 import { MGPOptional } from '@everyboard/lib';
 
-
 @Injectable({
     providedIn: 'root',
 })

@@ -100,7 +100,6 @@ describe('LocalGameWrapperComponent (game without config)', () => {
     }));
 });
 
-
 describe('LocalGameWrapperComponent (game phase)', () => {
 
     let testUtils: ComponentTestUtils<P4Component>;

@@ -133,7 +133,6 @@ export class SaharaComponent extends TriangularGameComponent<
         return await this.chooseMove(newMove.get());
     }
 
-
     public override async updateBoard(_triggerAnimation: boolean): Promise<void> {
         // nothing to do here !
     }

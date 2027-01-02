@@ -1,4 +1,3 @@
-
 import { Coord } from '@everyboard/games';
 import { KamisadoColor } from '@everyboard/games/kamisado';
 import { KamisadoMove } from '@everyboard/games/kamisado';
@@ -36,18 +35,33 @@ export class KamisadoTutorial extends Tutorial {
             $localize`At Kamisado, there are two ways to win the game:
         either by moving one of your pieces on the opponent's starting line,
         or by forcing the opponent to make a move that blocks the entire game.
-        Here, Dark wins because its brown piece is on Light's starting line, on the top left.`,
-            new KamisadoState(5, KamisadoColor.ORANGE, MGPOptional.empty(), false, [
-                [br, Bl, Pu, Pi, Ye, Re, Gr, Br],
+        Here, Dark wins because its green piece is on Light's starting line, on the top left.`,
+            new KamisadoState(3, KamisadoColor.ORANGE, MGPOptional.of(new Coord(0, 2)), false, [
+                [gr, Bl, Pu, Pi, Ye, Re, Gr, Br],
+                [__, __, __, __, __, __, __, __],
+                [Or, __, __, __, __, __, __, __],
                 [__, __, __, __, __, __, __, __],
                 [__, __, __, __, __, __, __, __],
                 [__, __, __, __, __, __, __, __],
-                [__, __, __, Or, __, __, __, __],
                 [__, __, __, __, __, __, __, __],
-                [__, __, __, __, __, __, __, __],
-                [__, gr, re, ye, pi, pu, bl, or],
+                [br, __, re, ye, pi, pu, bl, or],
             ]),
-        ).withPreviousMove(KamisadoMove.of(new Coord(0, 7), new Coord(0, 0))),
+        ).withPreviousMove(KamisadoRules.get(), KamisadoMove.of(new Coord(1, 1), new Coord(0, 0)), new KamisadoState(
+            2,
+            KamisadoColor.GREEN,
+            MGPOptional.of(new Coord(1, 1)),
+            false,
+            [
+                [__, Bl, Pu, Pi, Ye, Re, Gr, Br],
+                [__, gr, __, __, __, __, __, __],
+                [Or, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [br, __, re, ye, pi, pu, bl, or],
+            ],
+        ), {}),
         TutorialStep.anyMove(
             $localize`Initial board and initial move`,
             $localize`Here is the initial board.
@@ -82,7 +96,22 @@ export class KamisadoTutorial extends Tutorial {
             ],
             TutorialStepMessage.CONGRATULATIONS(),
             $localize`You have not moved your pink piece on a blue square!`,
-        ).withPreviousMove(KamisadoMove.of(new Coord(6, 7), new Coord(6, 5))),
+        ).withPreviousMove(KamisadoRules.get(), KamisadoMove.of(new Coord(6, 7), new Coord(6, 5)), new KamisadoState(
+            0,
+            KamisadoColor.BLUE,
+            MGPOptional.of(new Coord(6, 7)),
+            false,
+            [
+                [Or, Bl, Pu, Pi, Ye, Re, Gr, Br],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [br, gr, re, ye, pi, pu, bl, or],
+            ],
+        ), {}),
         TutorialStep.informational(
             $localize`Stuck situation`,
             $localize`Dark moved to another pink square, hence you have to move your pink piece again.
@@ -98,32 +127,55 @@ export class KamisadoTutorial extends Tutorial {
                 [__, __, __, Pi, __, __, __, __],
                 [br, gr, re, ye, pi, pu, __, or],
             ]),
-        ).withPreviousMove(KamisadoMove.of(new Coord(6, 5), new Coord(7, 4))),
+        ).withPreviousMove(KamisadoRules.get(), KamisadoMove.of(new Coord(6, 5), new Coord(7, 4)), new KamisadoState(
+            0,
+            KamisadoColor.BLUE,
+            MGPOptional.of(new Coord(6, 5)),
+            false,
+            [
+                [Or, Bl, Pu, __, Ye, Re, Gr, Br],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, bl, __],
+                [__, __, __, Pi, __, __, __, __],
+                [br, gr, re, ye, pi, pu, __, or],
+            ],
+        ), {}),
         TutorialStep.fromMove(
             $localize`Victory by blocking`,
-            $localize`At any time, if a player blocks the entire game, that player loses.
-        In other words, if a player forces its opponent to move a piece that the opponent cannot move,
-        and the player cannot move its own piece of the same color, then that player loses.
-        Here, you're playing Dark and you can force your opponent to create such a situation, hence you can force your opponent to lose!<br/><br/>
-        You're playing Dark, analyze the board and make the winning move.`,
-            new KamisadoState(2, KamisadoColor.RED, MGPOptional.of(new Coord(2, 4)), false, [
-                [__, Bl, Pu, __, __, Re, __, __],
-                [__, __, __, Ye, __, __, __, __],
-                [__, __, __, Pi, __, Pu, __, __],
-                [__, __, __, ye, __, __, __, __],
-                [__, __, re, __, __, __, __, __],
+            $localize`If neither player can move the required color, the last player to move a piece loses.<br/><br/>
+        You play Light. Where can you move your blue piece to force Dark to block the game?`,
+            new KamisadoState(5, KamisadoColor.BLUE, MGPOptional.of(new Coord(1, 0)), false, [
+                [__, Bl, Pu, Pi, Ye, Re, __, Br],
+                [__, __, __, ye, pi, __, __, __],
+                [__, __, or, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [Or, __, __, __, __, __, __, __],
                 [__, __, __, __, __, __, Gr, __],
-                [Or, __, __, __, __, pi, __, Br],
-                [br, gr, __, __, __, __, bl, or],
+                [__, __, __, __, __, __, __, __],
+                [br, gr, re, __, __, pu, bl, __],
             ]),
-            [KamisadoMove.of(new Coord(2, 4), new Coord(0, 2))],
-            $localize`Perfect!
-         Your opponent must move its green piece on the orange square, forcing you to play with your orange piece.
-         Your orange piece will be stuck and you will have to pass your turn.
-         Your opponent will have to pass its turn too because its orange piece is also stuck: the game is completely stuck.
-         In this case, the last player to have moved a piece loses.
-         Here, your opponent will have moved its green piece last, you therefore win!`,
+            [KamisadoMove.of(new Coord(1, 0), new Coord(1, 1))],
+            $localize`Well played! You landed on orange. Dark can only move the orange piece one square forward, onto pink.
+        Neither pink piece can move, so Dark loses as the last player to move a piece.`,
             TutorialStepMessage.FAILED_TRY_AGAIN(),
-        ).withPreviousMove(KamisadoMove.of(new Coord(4, 0), new Coord(3, 1))),
+        ).withPreviousMove(KamisadoRules.get(), KamisadoMove.of(new Coord(4, 7), new Coord(4, 1)), new KamisadoState(
+            4,
+            KamisadoColor.PINK,
+            MGPOptional.of(new Coord(4, 7)),
+            false,
+            [
+                [__, Bl, Pu, Pi, Ye, Re, __, Br],
+                [__, __, __, ye, __, __, __, __],
+                [__, __, or, __, __, __, __, __],
+                [__, __, __, __, __, __, __, __],
+                [Or, __, __, __, __, __, __, __],
+                [__, __, __, __, __, __, Gr, __],
+                [__, __, __, __, __, __, __, __],
+                [br, gr, re, __, pi, pu, bl, __],
+            ],
+        ), {}),
     ];
 }

@@ -1,4 +1,3 @@
-
 import { Ordinal } from '@everyboard/games';
 import { PlayerOrNone } from '@everyboard/games';
 import { EpaminondasMove } from '@everyboard/games/epaminondas';

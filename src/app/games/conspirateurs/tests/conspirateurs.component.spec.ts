@@ -108,15 +108,15 @@ describe('ConspirateursComponent', () => {
             const state: ConspirateursState = new ConspirateursState([
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-                [_, _, _, _, _, _, X, _, _, _, _, _, _, _, _, _, _],
-                [_, _, _, _, _, X, _, _, _, _, _, _, _, _, _, _, _],
-                [_, _, _, _, _, O, _, _, _, _, _, _, _, _, _, _, _],
-                [_, _, _, _, _, X, _, O, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, O, X, O, _, X, _, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, O, X, _, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, _, O, X, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, X, X, O, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, _, O, X, O, X, O, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -124,30 +124,50 @@ describe('ConspirateursComponent', () => {
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
             ], 40);
-            await testUtils.setupState(state, { previousMove: ConspirateursMoveDrop.of(new Coord(5, 5)) });
+            const lastDrop: ConspirateursMoveDrop = ConspirateursMoveDrop.of(new Coord(7, 9));
+            const previousState: ConspirateursState = new ConspirateursState([
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, O, X, O, _, X, _, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, O, X, _, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, _, O, X, X, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, _, X, O, O, X, O, _, _, _, _],
+                [_, _, _, _, X, O, X, _, O, X, O, X, O, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+            ], 39);
+            await testUtils.setupStateWithPreviousMove(state, previousState, lastDrop);
         });
 
         it('should cancel jump when clicking on another piece of the player', fakeAsync(async() => {
             // Given a jump being in construction
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // When clicking on another piece of the current player
-            await testUtils.expectClickSuccess('#click-7-5');
+            await testUtils.expectClickSuccess('#click-9-9');
 
             // Then the new piece should be selected
-            testUtils.expectElementToHaveClasses('#piece-7-5', ['base', 'player0-fill', 'selected-stroke']);
+            testUtils.expectElementToHaveClasses('#piece-9-9', ['base', 'player0-fill', 'selected-stroke']);
         }));
 
         it('should show correctly piece style during move', fakeAsync(async() => {
             // Given a move on which a piece is selected
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // When doing the first part of the multi-jump move
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // Then the landing coord should be displayed all nicely
-            testUtils.expectElementToHaveClasses('#piece-5-2', ['base', 'player0-fill', 'selected-stroke']);
+            testUtils.expectElementToHaveClasses('#piece-7-6', ['base', 'player0-fill', 'selected-stroke']);
         }));
 
         it('should not allow selecting an empty space', fakeAsync(async() => {
@@ -161,72 +181,72 @@ describe('ConspirateursComponent', () => {
             // Given a state after the drop phase
             // When clicking on a piece of the opponent
             // Then it should fail
-            await testUtils.expectClickFailure('#click-5-5', RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
+            await testUtils.expectClickFailure('#click-7-9', RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
         }));
 
         it('should allow performing a simple move by clicking on a piece and then on its destination', fakeAsync(async() => {
             // Given a player piece that is selected
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // When clicking on its destination
             // Then the simple move should be performed
-            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(5, 4), new Coord(4, 4)).get();
-            await testUtils.expectMoveSuccess('#click-4-4', move);
+            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(7, 8), new Coord(6, 8)).get();
+            await testUtils.expectMoveSuccess('#click-6-8', move);
         }));
 
         it('should display last move (simple move)', fakeAsync(async() => {
             // Given a board with a simple move possible
-            await testUtils.expectClickSuccess('#click-5-4');
-            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(5, 4), new Coord(4, 4)).get();
+            await testUtils.expectClickSuccess('#click-7-8');
+            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(7, 8), new Coord(6, 8)).get();
 
             // When doing simple move
-            await testUtils.expectMoveSuccess('#click-4-4', move);
+            await testUtils.expectMoveSuccess('#click-6-8', move);
 
             // Then it should be highlighted
-            testUtils.expectElementToHaveClasses('#space-5-4', ['base', 'moved-fill']);
-            testUtils.expectElementToHaveClasses('#space-4-4', ['base', 'moved-fill']);
+            testUtils.expectElementToHaveClasses('#space-7-8', ['base', 'moved-fill']);
+            testUtils.expectElementToHaveClasses('#space-6-8', ['base', 'moved-fill']);
         }));
 
         it('should forbid illegal simple moves', fakeAsync(async() => {
             // Given a player piece that is selected
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // When clicking on an illegal destination
             // Then the move should be illegal
-            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(5, 4), new Coord(5, 3)).get();
-            await testUtils.expectMoveFailure('#click-5-3', RulesFailure.MUST_LAND_ON_EMPTY_SPACE(), move);
+            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(7, 8), new Coord(7, 7)).get();
+            await testUtils.expectMoveFailure('#click-7-7', RulesFailure.MUST_LAND_ON_EMPTY_SPACE(), move);
         }));
 
         it('should allow performing a jump in two clicks if this is the only choice', fakeAsync(async() => {
             // Given a state after the drop phase
             // When clicking on a player piece and then on a jump destination
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // Then the jump should be directly performed
-            const move: ConspirateursMoveJump = ConspirateursMoveJump.from([new Coord(5, 4), new Coord(5, 6)]).get();
-            await testUtils.expectMoveSuccess('#click-5-6', move);
+            const move: ConspirateursMoveJump = ConspirateursMoveJump.from([new Coord(7, 8), new Coord(7, 10)]).get();
+            await testUtils.expectMoveSuccess('#click-7-10', move);
         }));
 
         it('should allow performing multiple jumps', fakeAsync(async() => {
             // Given a state after the drop phase
             // When clicking on a piece and then on all jump steps up to the final one
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // Then the jump should be performed
             const move: ConspirateursMoveJump =
-                ConspirateursMoveJump.from([new Coord(5, 4), new Coord(5, 2), new Coord(7, 2)]).get();
-            await testUtils.expectMoveSuccess('#click-7-2', move);
+                ConspirateursMoveJump.from([new Coord(7, 8), new Coord(7, 6), new Coord(9, 6)]).get();
+            await testUtils.expectMoveSuccess('#click-9-6', move);
         }));
 
         it('should show last move after move is finished', fakeAsync(async() => {
             // Given a state after the drop phase
             // When doing move
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
             const move: ConspirateursMoveJump =
-                ConspirateursMoveJump.from([new Coord(5, 4), new Coord(5, 2), new Coord(7, 2)]).get();
-            await testUtils.expectMoveSuccess('#click-7-2', move);
+                ConspirateursMoveJump.from([new Coord(7, 8), new Coord(7, 6), new Coord(9, 6)]).get();
+            await testUtils.expectMoveSuccess('#click-9-6', move);
 
             // Then last move should be displyed
             testUtils.expectElementToExist('#lastJump');
@@ -234,87 +254,87 @@ describe('ConspirateursComponent', () => {
 
         it('should hide last move when doing a click (jump)', fakeAsync(async() => {
             // Given a board in move phase with a last move (jump)
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
             const move: ConspirateursMoveJump =
-                ConspirateursMoveJump.from([new Coord(5, 4), new Coord(5, 2), new Coord(7, 2)]).get();
-            await testUtils.expectMoveSuccess('#click-7-2', move);
+                ConspirateursMoveJump.from([new Coord(7, 8), new Coord(7, 6), new Coord(9, 6)]).get();
+            await testUtils.expectMoveSuccess('#click-9-6', move);
 
             // When starting a new move
-            await testUtils.expectClickSuccess('#click-5-5');
+            await testUtils.expectClickSuccess('#click-7-9');
 
             // Then last move should be hidden
             testUtils.expectElementNotToExist('#lastJump');
-            testUtils.expectElementNotToExist('#piece-5-4');
-            testUtils.expectElementToHaveClasses('#space-5-4', ['base']);
-            testUtils.expectElementNotToExist('#piece-5-2');
-            testUtils.expectElementToHaveClasses('#space-5-2', ['base']);
+            testUtils.expectElementNotToExist('#piece-7-8');
+            testUtils.expectElementToHaveClasses('#space-7-8', ['base']);
+            testUtils.expectElementNotToExist('#piece-7-6');
+            testUtils.expectElementToHaveClasses('#space-7-6', ['base']);
         }));
 
         it('should hide last move when doing a click (drop)', fakeAsync(async() => {
             // Given a board in move phase with a last move (drop)
             // When starting a new move
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // Then last move should not be "moved-fill"
-            testUtils.expectElementToHaveClasses('#space-5-5', ['base']);
+            testUtils.expectElementToHaveClasses('#space-7-9', ['base']);
         }));
 
         it('should hide last move when doing a click (single step)', fakeAsync(async() => {
             // Given a board in move phase with a last move (single step)
-            await testUtils.expectClickSuccess('#click-5-4');
-            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(5, 4), new Coord(4, 4)).get();
-            await testUtils.expectMoveSuccess('#click-4-4', move);
+            await testUtils.expectClickSuccess('#click-7-8');
+            const move: ConspirateursMoveSimple = ConspirateursMoveSimple.from(new Coord(7, 8), new Coord(6, 8)).get();
+            await testUtils.expectMoveSuccess('#click-6-8', move);
 
             // When doing a click
-            await testUtils.expectClickSuccess('#click-5-5');
+            await testUtils.expectClickSuccess('#click-7-9');
 
             // Then last move should no longer be highlighted
-            testUtils.expectElementToHaveClasses('#space-5-4', ['base']);
-            testUtils.expectElementToHaveClasses('#space-4-4', ['base']);
+            testUtils.expectElementToHaveClasses('#space-7-8', ['base']);
+            testUtils.expectElementToHaveClasses('#space-6-8', ['base']);
         }));
 
         it('should allow stopping a jump early by clicking twice on the destination', fakeAsync(async() => {
             // Given a state after the drop phase
             // When clicking on the desired jump steps and then a second time on the final step
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // Then the jump should be performed
-            const move: ConspirateursMoveJump = ConspirateursMoveJump.from([new Coord(5, 4), new Coord(5, 2)]).get();
-            await testUtils.expectMoveSuccess('#click-5-2', move);
+            const move: ConspirateursMoveJump = ConspirateursMoveJump.from([new Coord(7, 8), new Coord(7, 6)]).get();
+            await testUtils.expectMoveSuccess('#click-7-6', move);
         }));
 
         it('should forbid creation of invalid jumps', fakeAsync(async() => {
             // Given a selected piece
-            await testUtils.expectClickSuccess('#click-5-4');
+            await testUtils.expectClickSuccess('#click-7-8');
 
             // When clicking on an invalid jump target
             // Then it should fail
-            await testUtils.expectClickFailure('#click-5-8', ConspirateursFailure.INVALID_JUMP());
+            await testUtils.expectClickFailure('#click-7-12', ConspirateursFailure.INVALID_JUMP());
         }));
 
         it('should forbid creation of invalid jumps with multiple steps', fakeAsync(async() => {
             // Given a jump being constructed
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // When clicking on an invalid jump target
             // Then it should fail
-            await testUtils.expectClickFailure('#click-2-2', ConspirateursFailure.INVALID_JUMP());
+            await testUtils.expectClickFailure('#click-3-6', ConspirateursFailure.INVALID_JUMP());
         }));
 
         it('should forbid creation of illegal jumps with multiple steps', fakeAsync(async() => {
             // Given a jump being constructed
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // When clicking on an invalid jump target
             // Then it should fail
-            await testUtils.expectClickFailure('#click-5-0', ConspirateursFailure.MUST_JUMP_OVER_PIECES());
+            await testUtils.expectClickFailure('#click-7-4', ConspirateursFailure.MUST_JUMP_OVER_PIECES());
             // And the state should go back to normal
-            testUtils.expectElementToHaveClasses('#piece-5-4', ['base', 'player0-fill']);
-            testUtils.expectElementToHaveClasses('#space-5-4', ['base']);
+            testUtils.expectElementToHaveClasses('#piece-7-8', ['base', 'player0-fill']);
+            testUtils.expectElementToHaveClasses('#space-7-8', ['base']);
         }));
 
         it('should not display any remaining piece', fakeAsync(async() => {
@@ -327,28 +347,28 @@ describe('ConspirateursComponent', () => {
 
         it('should deselect piece when clicking a second time on it', fakeAsync(async() => {
             // Given a board on which a piece is selected
-            await testUtils.expectClickSuccess('#click-5-4');
-            testUtils.expectElementToHaveClass('#piece-5-4', 'selected-stroke');
+            await testUtils.expectClickSuccess('#click-7-8');
+            testUtils.expectElementToHaveClass('#piece-7-8', 'selected-stroke');
 
             // When clicking on it again
-            await testUtils.expectClickFailure('#click-5-4');
+            await testUtils.expectClickFailure('#click-7-8');
 
             // Then it should no longer be selected
-            testUtils.expectElementNotToHaveClass('#piece-5-4', 'selected-stroke');
+            testUtils.expectElementNotToHaveClass('#piece-7-8', 'selected-stroke');
         }));
 
         it('should display ongoing move', fakeAsync(async() => {
             // Given a state in move phase
             // When starting a long move
-            await testUtils.expectClickSuccess('#click-5-4');
-            await testUtils.expectClickSuccess('#click-5-2');
+            await testUtils.expectClickSuccess('#click-7-8');
+            await testUtils.expectClickSuccess('#click-7-6');
 
             // Then left space should be emptied and highlighted
-            testUtils.expectElementToHaveClasses('#space-5-4', ['base', 'moved-fill']);
-            testUtils.expectElementNotToExist('#piece-5-4');
+            testUtils.expectElementToHaveClasses('#space-7-8', ['base', 'moved-fill']);
+            testUtils.expectElementNotToExist('#piece-7-8');
             // And landing space filled and highlighted
-            testUtils.expectElementToHaveClasses('#space-5-2', ['base', 'moved-fill']);
-            testUtils.expectElementToHaveClasses('#piece-5-2', ['base', 'selected-stroke', 'player0-fill']);
+            testUtils.expectElementToHaveClasses('#space-7-6', ['base', 'moved-fill']);
+            testUtils.expectElementToHaveClasses('#piece-7-6', ['base', 'selected-stroke', 'player0-fill']);
         }));
 
     });

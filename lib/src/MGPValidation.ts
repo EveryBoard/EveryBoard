@@ -19,4 +19,3 @@ export namespace MGPValidation {
         return MGPFallible.failure(reason);
     }
 }
-

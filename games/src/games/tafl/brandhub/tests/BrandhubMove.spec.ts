@@ -4,7 +4,6 @@ import { Coord } from '../../../../jscaip/Coord';
 import { TaflFailure } from '../../TaflFailure';
 import { BrandhubMove } from '../BrandhubMove';
 
-
 describe('BrandhubMove', () => {
 
     describe('from', () => {
