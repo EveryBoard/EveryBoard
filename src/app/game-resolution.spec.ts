@@ -1,11 +1,11 @@
-import { Location } from '@angular/common';
+import { Location as AngularLocation } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Route, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
-import { RELOAD_DOCUMENT } from './components/normal-component/game-load-error/game-load-error.component';
+import { BROWSER_LOCATION } from './components/normal-component/game-load-error/game-load-error.component';
 import { GameDefinition, GameInfo } from './components/normal-component/pick-game/GameInfo';
 import { HiveComponent } from './games/hive/hive.component';
 
@@ -68,8 +68,8 @@ describe('Game resolution', () => {
     for (const url of ['/demo', '/play/Hive/match-42', '/local/Hive?width=5&height=6#board']) {
         it(`should reload the document at ${url} when the player retries`, async() => {
             // Given a failed download at the requested destination
-            const reload: jasmine.Spy = jasmine.createSpy('reload');
-            TestBed.overrideProvider(RELOAD_DOCUMENT, { useValue: reload });
+            const browserLocation: jasmine.SpyObj<Location> = jasmine.createSpyObj<Location>('Location', ['reload']);
+            TestBed.overrideProvider(BROWSER_LOCATION, { useValue: browserLocation });
             const harness: RouterTestingHarness = await createGameRouter();
             spyOn(GameInfo.getByUrlName('Hive').get(), 'load').and.rejectWith(new Error('Download failed'));
             await harness.navigateByUrl(url);
@@ -78,9 +78,9 @@ describe('Game resolution', () => {
             harness.routeNativeElement!.querySelector<HTMLButtonElement>('#retry-game')!.click();
 
             // Then the browser reloads the original destination with a fresh module graph
-            expect(TestBed.inject(Location).path(true)).toBe(url);
-            expect(TestBed.inject(Location).getState()).toBeNull();
-            expect(reload).toHaveBeenCalledTimes(1);
+            expect(TestBed.inject(AngularLocation).path(true)).toBe(url);
+            expect(TestBed.inject(AngularLocation).getState()).toBeNull();
+            expect(browserLocation.reload).toHaveBeenCalledTimes(1);
         });
     }
 

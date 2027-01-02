@@ -1,9 +1,9 @@
-import { Location } from '@angular/common';
+import { Location as AngularLocation } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, InjectionToken } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-export const RELOAD_DOCUMENT: InjectionToken<() => void> = new InjectionToken<() => void>('Reload document', {
-    factory: () => () => window.location.reload(),
+export const BROWSER_LOCATION: InjectionToken<Location> = new InjectionToken<Location>('Browser location', {
+    factory: () => window.location,
 });
 
 @Component({
@@ -14,13 +14,13 @@ export const RELOAD_DOCUMENT: InjectionToken<() => void> = new InjectionToken<()
 })
 export class GameLoadErrorComponent {
 
-    private readonly location: Location = inject(Location);
-    private readonly reloadDocument: () => void = inject(RELOAD_DOCUMENT);
+    private readonly location: AngularLocation = inject(AngularLocation);
+    private readonly browserLocation: Location = inject(BROWSER_LOCATION);
 
     public retry(): void {
         // Clear the saved error route so Angular starts at the visible URL after reload.
         this.location.replaceState(this.location.path(true));
-        this.reloadDocument();
+        this.browserLocation.reload();
     }
 
 }
