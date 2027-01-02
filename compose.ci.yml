@@ -8,7 +8,8 @@ services:
       target: frontend
     command: >-
       sh -c "npm run dependencies:build &&
-      npm exec -- ng build --configuration=production &&
+      npm exec -- ng build --configuration=production --stats-json &&
+      npm run check:game-bundles &&
       npm exec -- ng build --configuration=dev &&
       npm exec -- ng build --configuration=test,debug"
 

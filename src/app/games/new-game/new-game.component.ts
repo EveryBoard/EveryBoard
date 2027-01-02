@@ -35,9 +35,8 @@ export class NewGameComponent extends GameComponent<
     NewGameLegalityInfo
 > {
     /**
-     * The component constructor always takes the same parameters.
-     * It must set up the `rules`, `encoder`, `node`, and `aiConfig` fields.
-     * The AI config can remain empty.
+     * Pass the registered URL name to super so GameComponent can read the resolved
+     * definition and initialize the rules, node and tutorial. Set the encoder and AI config here.
      */
     public constructor() {
         super('NewGame');

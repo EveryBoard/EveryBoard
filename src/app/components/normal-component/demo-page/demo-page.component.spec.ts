@@ -1,7 +1,8 @@
 import { fakeAsync, tick } from '@angular/core/testing';
 
-import { SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
+import { ActivatedRouteStub, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { DemoNodeInfo } from '../../wrapper-components/demo-card-wrapper/demo-card-wrapper.component';
+import { GameInfo } from '../pick-game/GameInfo';
 
 import { DemoPageComponent } from './demo-page.component';
 
@@ -10,7 +11,9 @@ describe('DemoPageComponent', () => {
     let testUtils: SimpleComponentTestUtils<DemoPageComponent>;
 
     beforeEach(fakeAsync(async() => {
-        testUtils = await SimpleComponentTestUtils.create(DemoPageComponent);
+        const route: ActivatedRouteStub = new ActivatedRouteStub();
+        route.snapshot.data.definitions = await GameInfo.resolveAll();
+        testUtils = await SimpleComponentTestUtils.create(DemoPageComponent, route);
         testUtils.detectChanges();
     }));
 

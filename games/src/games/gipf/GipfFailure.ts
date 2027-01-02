@@ -1,3 +1,4 @@
+import { GipfProjectFailure } from '../../jscaip/GipfProjectHelper';
 import { Localized } from '../../utils/LocaleUtils';
 
 export class GipfFailure {
@@ -6,7 +7,7 @@ export class GipfFailure {
 
     public static readonly INVALID_CAPTURED_PIECES: Localized = () => $localize`You must select a valid capture that contains 4 pieces or more.`;
 
-    public static readonly MISSING_CAPTURES: Localized = () => $localize`There are still possible captures to be done.`;
+    public static readonly MISSING_CAPTURES: Localized = GipfProjectFailure.MISSING_CAPTURES;
 
     public static readonly PLACEMENT_NOT_ON_BORDER: Localized = () => $localize`Pieces must be inserted in spaces on the edge of the board.`;
 
@@ -16,7 +17,7 @@ export class GipfFailure {
 
     public static readonly PLACEMENT_ON_COMPLETE_LINE: Localized = () => $localize`You cannot place a piece on a complete line.`;
 
-    public static readonly AMBIGUOUS_CAPTURE_COORD: Localized = () => $localize`This piece belongs to two captures. Please select another piece in the capture you'd like to make.`;
+    public static readonly AMBIGUOUS_CAPTURE_COORD: Localized = GipfProjectFailure.AMBIGUOUS_CAPTURE_COORD;
 
     public static readonly NO_DIRECTIONS_AVAILABLE: Localized = () => $localize`You cannot insert a piece here, as all lines are full. Select another space.`;
 }

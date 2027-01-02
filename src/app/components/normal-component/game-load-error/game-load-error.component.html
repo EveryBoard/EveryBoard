@@ -1,0 +1,16 @@
+<div class="message is-danger">
+    <div class="message-body"
+         role="alert"
+         i18n>Could not load the game.</div>
+</div>
+<div class="buttons">
+    <button id="retry-game"
+            type="button"
+            class="button is-primary"
+            (click)="retry()"
+            i18n>Retry</button>
+    <a id="back-to-catalog"
+       class="button"
+       routerLink="/"
+       i18n>Back to catalog</a>
+</div>

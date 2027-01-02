@@ -1,23 +1,29 @@
 import { fakeAsync } from '@angular/core/testing';
 
 import { NewGameMove } from '@everyboard/games/new-game';
-import { NewGameRules } from '@everyboard/games/new-game';
 import { NewGameState } from '@everyboard/games/new-game';
 
-import { GameInfo } from '../../../components/normal-component/pick-game/GameInfo';
+import { GameInfo, lazy } from '../../../components/normal-component/pick-game/GameInfo';
 import { ComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
-import { NewGameTutorial } from '../NewGameTutorial';
-import { NewGameComponent } from '../new-game.component';
+import type { NewGameComponent } from '../new-game.component';
 
 describe('NewGameComponent', () => {
     let testUtils: ComponentTestUtils<NewGameComponent>;
 
+    // Only the template needs this registration and preload before fakeAsync.
+    const game: GameInfo = new GameInfo(
+        'New Game',
+        'NewGame',
+        lazy(() => import('../NewGameDefinition')),
+        new Date('2018-08-28'),
+        'This is the one-line description of the game',
+    );
+    beforeAll(async() => {
+        await game.load();
+    });
+
     beforeEach(fakeAsync(async() => {
-        // This next statement *should be removed for any real game*.
-        // Instead, you should look at the README at how to add your game to the project.
-        spyOn(GameInfo, 'getAllGames').and.returnValue([
-            new GameInfo('New Game', 'NewGame', NewGameComponent, new NewGameTutorial(), NewGameRules.get(), new Date('2018-08-28'), 'This is the one-line description of the game'),
-        ]);
+        spyOn(GameInfo, 'getAllGames').and.returnValue([game]);
         // This `testUtils` will be used throughout the test suites as a matcher for various test conditions
         testUtils = await ComponentTestUtils.forGame<NewGameComponent>('NewGame');
     }));

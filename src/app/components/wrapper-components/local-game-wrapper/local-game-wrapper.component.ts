@@ -30,7 +30,6 @@ import { MGPFallible, MGPOptional, MGPValidation, Utils, JSONParser, JSONValue, 
 import { AbstractGameComponent } from '../../game-components/game-component/AbstractGameComponent';
 import { ViewConfigComponent } from '../../normal-component/view-config/view-config.component';
 import { GameWrapper } from '../GameWrapper';
-import { RulesConfigUtils } from '../rules-configuration/RulesConfigUtils';
 
 
 type AIChoice = {
@@ -129,7 +128,7 @@ export class LocalGameWrapperComponent extends GameWrapper<string> implements Af
         const params: ParamMap = this.activatedRoute.snapshot.queryParamMap;
         const noConfigIsProvided: boolean = params.keys.length === 0;
 
-        const defaultConfig: RulesConfig = RulesConfigUtils.getGameDefaultConfig(this.getGameUrlName());
+        const defaultConfig: RulesConfig = super.getConfig();
         const gameIsNotConfigurable: boolean = Object.keys(defaultConfig).length === 0;
 
         if (noConfigIsProvided || gameIsNotConfigurable) {

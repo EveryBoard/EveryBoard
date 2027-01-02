@@ -11,10 +11,9 @@ import { Comparable, MGPFallible, MGPOptional, MGPValidation, Utils } from '@eve
 import { MessageDisplayer } from '../../services/MessageDisplayer';
 import { AbstractGameComponent } from '../game-components/game-component/AbstractGameComponent';
 import { AnyFunction, ClickNamer } from '../game-components/game-component/ClickHandler';
-import { GameInfo } from '../normal-component/pick-game/GameInfo';
+import { GameDefinition } from '../normal-component/pick-game/GameInfo';
 
 import { BaseWrapperComponent } from './BaseWrapperComponent';
-import { RulesConfigUtils } from './rules-configuration/RulesConfigUtils';
 
 export class GameWrapperMessages {
 
@@ -61,11 +60,6 @@ export abstract class GameWrapper<P extends Comparable> extends BaseWrapperCompo
 
     public abstract getPlayer(): P;
 
-    private getMatchingComponent(gameName: string): MGPOptional<Type<AbstractGameComponent>> {
-        const optionalGameInfo: MGPOptional<GameInfo> = GameInfo.getByUrlName(gameName);
-        return optionalGameInfo.map((gameInfo: GameInfo) => gameInfo.component);
-    }
-
     /**
      * This method is to be called only after view init.
      * It will create the game component and initialize its node.
@@ -94,7 +88,8 @@ export abstract class GameWrapper<P extends Comparable> extends BaseWrapperCompo
 
     private async getMatchingComponentAndNavigateOutIfAbsent(): Promise<MGPOptional<Type<AbstractGameComponent>>> {
         const urlName: string = this.getGameUrlName();
-        const component: MGPOptional<Type<AbstractGameComponent>> = this.getMatchingComponent(urlName);
+        const component: MGPOptional<Type<AbstractGameComponent>> =
+            this.getDefinition().map((definition: GameDefinition) => definition.component);
         if (component.isAbsent()) {
             await this.router.navigate(['/notFound', GameWrapperMessages.NO_MATCHING_GAME(urlName)], { skipLocationChange: true });
             return MGPOptional.empty();
@@ -177,8 +172,7 @@ export abstract class GameWrapper<P extends Comparable> extends BaseWrapperCompo
     }
 
     public getConfig(): RulesConfig {
-        const urlName: string = this.getGameUrlName();
-        return RulesConfigUtils.getGameDefaultConfig(urlName);
+        return this.getDefinition().get().getRulesConfig();
     }
 
     public async canUserPlay(_clickedElementName: string): Promise<MGPValidation> {

@@ -15,8 +15,9 @@ import { P4Move } from '@everyboard/games/p4';
 import { P4State } from '@everyboard/games/p4';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
-import { SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
+import { ActivatedRouteStub, SimpleComponentTestUtils } from '../../../utils/tests/TestUtils.spec';
 import { AbstractGameComponent } from '../../game-components/game-component/AbstractGameComponent';
+import { GameInfo } from '../../normal-component/pick-game/GameInfo';
 import { TutorialGameWrapperMessages } from '../tutorial-game-wrapper/tutorial-game-wrapper.component';
 
 import { DemoCardWrapperComponent, DemoNodeInfo } from './demo-card-wrapper.component';
@@ -35,7 +36,9 @@ describe('DemoCardWrapperComponent', () => {
     }
 
     beforeEach(fakeAsync(async() => {
-        testUtils = await SimpleComponentTestUtils.create(DemoCardWrapperComponent);
+        const route: ActivatedRouteStub = new ActivatedRouteStub();
+        route.snapshot.data.definitions = await GameInfo.resolveAll();
+        testUtils = await SimpleComponentTestUtils.create(DemoCardWrapperComponent, route);
     }));
 
     it('should display the game interactively from the point of view the current player', fakeAsync(async() => {

@@ -6,6 +6,7 @@ import {
     Signal,
     WritableSignal,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { AIConfig } from '@everyboard/games';
 import { GameNode } from '@everyboard/games';
@@ -22,7 +23,7 @@ import { Debug } from '@everyboard/games';
 import { Encoder, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 
 import { MessageDisplayer } from '../../../services/MessageDisplayer';
-import { GameInfo } from '../../normal-component/pick-game/GameInfo';
+import { GameDefinition } from '../../normal-component/pick-game/GameInfo';
 import { TutorialStep } from '../../wrapper-components/tutorial-game-wrapper/TutorialStep';
 import { ViewBox } from '../GameComponentUtils';
 import { BaseGameComponent } from '../base-game-component/BaseGameComponent';
@@ -120,14 +121,15 @@ export abstract class GameComponent<
 
     public constructor(urlName: string) {
         super();
-        const gameInfo: GameInfo = GameInfo.getByUrlName(urlName).get();
-        const defaultConfig: C = gameInfo.getRulesConfig() as C;
+        const definitions: ReadonlyMap<string, GameDefinition> = inject(ActivatedRoute).snapshot.data['definitions'];
+        const definition: GameDefinition = Utils.getNonNullable(definitions.get(urlName));
+        const defaultConfig: C = definition.getRulesConfig() as C;
         this.config = signal(defaultConfig);
 
-        this.rules = gameInfo.rules as R;
+        this.rules = definition.rules as R;
         this.node = signal(this.rules.getInitialNode(defaultConfig));
         this.state = computed(() => this.node().gameState);
-        this.tutorial = gameInfo.tutorial.tutorial;
+        this.tutorial = definition.tutorial.tutorial;
     }
 
     protected abstract computeViewBox(): ViewBox;

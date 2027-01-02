@@ -14,7 +14,6 @@ import { CheckersStack, CheckersState } from '@everyboard/games/families/checker
 import { Encoder } from '@everyboard/lib';
 import { EncoderTestUtils } from '@everyboard/lib/testing';
 
-import { RulesConfigUtils } from '../../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
 import { CheckersComponent } from '../checkers.component';
 
@@ -96,7 +95,7 @@ export function DoCheckersTests<
 
     let testUtils: ComponentTestUtils<C>;
 
-    const defaultConfig: CheckersConfig = RulesConfigUtils.getGameDefaultConfig(entries.gameName);
+    let defaultConfig: CheckersConfig;
 
     describe(entries.gameName + ' component generic tests', () => {
 
@@ -104,6 +103,7 @@ export function DoCheckersTests<
             // bind test utils, which we cannot take as a parameter from DoCheckersTests,
             // as it is not instantiated outside beforeEach/it
             testUtils = getTestUtils();
+            defaultConfig = testUtils.getDefaultConfig();
         }));
 
         it('should create', () => {

@@ -25,7 +25,7 @@ import { Comparable, MGPOptional, MGPValidation, Utils } from '@everyboard/lib';
 import { initializeFirebase, routes } from '../../app.routes';
 import { findMatchingRoute } from '../../app.routes.spec';
 import { AbstractGameComponent } from '../../components/game-components/game-component/AbstractGameComponent';
-import { GameInfo } from '../../components/normal-component/pick-game/GameInfo';
+import { GameDefinition, GameInfo } from '../../components/normal-component/pick-game/GameInfo';
 import { GameWrapper } from '../../components/wrapper-components/GameWrapper';
 import { LocalGameWrapperComponent } from '../../components/wrapper-components/local-game-wrapper/local-game-wrapper.component';
 import { OGWCRequestManagerService } from '../../components/wrapper-components/online-game-wrapper/OGWCRequestManagerService';
@@ -51,6 +51,11 @@ import { CurrentGameServiceMock } from '../../services/tests/CurrentGameServiceM
 import { ErrorLoggerServiceMock } from '../../services/tests/ErrorLoggerServiceMock.spec';
 import { GameServiceMock } from '../../services/tests/GameServiceMock.spec';
 
+// Native imports must finish before fakeAsync starts controlling the game fixtures' timers.
+beforeAll(async() => {
+    await GameInfo.resolveAll();
+});
+
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     template: '',
@@ -63,11 +68,13 @@ export class ActivatedRouteStub {
     private params: { [key: string]: string } = {};
 
     public snapshot: {
+        data: { definitions: Map<string, GameDefinition> };
         paramMap: { get: (str: string) => string };
         queryParamMap: { get: (str: string) => string; keys: string[] };
     };
     public constructor(game?: string, id?: string) {
         this.snapshot = {
+            data: { definitions: new Map() },
             paramMap: {
                 get: (name: string): string => {
                     // Returns null in case the route does not exist.
@@ -109,6 +116,9 @@ export class SimpleComponentTestUtils<T> {
         activatedRouteStub?: ActivatedRouteStub,
         configureTestModule: boolean = true,
     ): Promise<SimpleComponentTestUtils<U>> {
+        if (activatedRouteStub?.snapshot.paramMap.get('game') != null) {
+            activatedRouteStub.snapshot.data.definitions = await GameInfo.resolveGame(activatedRouteStub.snapshot.paramMap.get('game'));
+        }
         if (configureTestModule) {
             await ConfigureTestingModuleUtils.configureTestingModule(activatedRouteStub);
         }
@@ -429,6 +439,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         if (configureTestingModule) {
             await ConfigureTestingModuleUtils.configureTestingModuleForGame(activatedRouteStub);
         }
+        TestBed.inject(ActivatedRouteStub).snapshot.data.definitions = await GameInfo.resolveGame(game);
         const testUtils: ComponentTestUtils<Component, Actor> = new ComponentTestUtils<Component, Actor>();
         testUtils.prepareMessageDisplayerSpies();
         return testUtils;
@@ -480,7 +491,7 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
             config?: RulesConfig;
         } = {},
     ): Promise<void> {
-        const config: RulesConfig = this.getConfigFrom(params.config);
+        const config: RulesConfig = params.config ?? this.getDefaultConfig();
         if (Object.keys(config).length > 0) {
             // If the game is configurable, set its config
             const wrapper: LocalGameWrapperComponent = this.getWrapper() as unknown as LocalGameWrapperComponent;
@@ -506,12 +517,9 @@ export class ComponentTestUtils<C extends AbstractGameComponent, P extends Compa
         this.forceChangeDetection();
     }
 
-    private getConfigFrom(config?: RulesConfig): RulesConfig {
-        if (config === undefined) {
-            return this.gameComponent.rules.getDefaultRulesConfig();
-        } else {
-            return config;
-        }
+    public getDefaultConfig(): ReturnType<C['config']> {
+        // Online games need the defaults before the board is created.
+        return this.component.getRulesConfigDescription().getDefaultConfig().config as ReturnType<C['config']>;
     }
 
     public getWrapper(): GameWrapper<P> {

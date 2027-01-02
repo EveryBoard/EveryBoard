@@ -7,7 +7,7 @@ import { RulesConfigDescription } from '@everyboard/games';
 import { MGPOptional, Utils } from '@everyboard/lib';
 
 import { BaseComponent } from '../BaseComponent';
-import { GameInfo } from '../normal-component/pick-game/GameInfo';
+import { GameDefinition, GameInfo } from '../normal-component/pick-game/GameInfo';
 
 
 export abstract class BaseWrapperComponent extends BaseComponent {
@@ -23,19 +23,19 @@ export abstract class BaseWrapperComponent extends BaseComponent {
         return GameInfo.getByUrlName(this.getGameUrlName()).map((info: GameInfo) => info.name);
     }
 
-    public getRulesConfigDescription(): RulesConfigDescription<RulesConfig> {
-        const urlName: string = this.getGameUrlName();
-        return this.getRulesConfigDescriptionByName(urlName);
+    protected getDefinition(): MGPOptional<GameDefinition> {
+        const definitions: ReadonlyMap<string, GameDefinition> = this.activatedRoute.snapshot.data['definitions'];
+        return MGPOptional.ofNullable(definitions.get(this.getGameUrlName()));
     }
 
-    private getRulesConfigDescriptionByName(gameName: string): RulesConfigDescription<RulesConfig> {
-        const gameInfos: MGPOptional<GameInfo> = GameInfo.getByUrlName(gameName);
-        Utils.assert(gameInfos.isPresent(), `Game does not exist: ${gameName}`);
-        return gameInfos.get().getRulesConfigDescription();
+    public getRulesConfigDescription(): RulesConfigDescription<RulesConfig> {
+        return this.getDefinition().get().rules.getRulesConfigDescription();
     }
 
     public getStateProvider(): MGPOptional<(config: RulesConfig) => GameState> {
-        return GameInfo.getStateProvider(this.getGameUrlName());
+        return this.getDefinition().map((definition: GameDefinition) => {
+            return (config: RulesConfig) => definition.rules.getInitialState(config);
+        });
     }
 
 }

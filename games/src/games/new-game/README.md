@@ -7,8 +7,8 @@ To create a new game named `foo`:
   - Implement the game (see [recommended order](#recommended-order-of-definition) below)
     while at the same time developing tests for it.
     The source files in this directory should contain enough documentation to implement most games.
-  - Import `FooComponent` in `src/app/app.module.ts`, in the alphabetical order with the other games components, and add it to the `declarations` section of the `@NgModule` directive.
-  - Import `FooComponent` in `pick-game.component.spec.ts`, following the alphabetical order. Add it at the end of `GameInfo.ALL_GAMES`
+  - Copy `src/app/games/new-game/NewGameDefinition.ts` to `src/app/games/foo/FooDefinition.ts` and adapt the component, tutorial and rules.
+  - Register `'Foo'` in `GameInfo.fillAllGames()` with `lazy(() => import('../../../games/foo/FooDefinition'))`. Remove the template registration, preload and `getAllGames` spy from the copied component test.
   - For each method in the game component that can be activated by user interaction, they should check that the current player is allowed to interact with the component by calling `this.canUserPlay(id)` where `id` is the id of the HTML element that was interacted with. This method returns a `MGPValidation` that should be passed to `cancelMove` in case of failure.
   - List these interaction methods in `GameComponent.spec.ts`, in the test called `clicks method should fail when an observer clicks`.
   

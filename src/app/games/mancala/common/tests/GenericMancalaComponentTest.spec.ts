@@ -15,7 +15,6 @@ import { MancalaFailure } from '@everyboard/games/families/mancala';
 import { MoveTestUtils } from '@everyboard/games/testing';
 import { Encoder, MGPOptional, TimeUtils, Utils } from '@everyboard/lib';
 
-import { RulesConfigUtils } from '../../../../components/wrapper-components/rules-configuration/RulesConfigUtils';
 import { ComponentTestUtils } from '../../../../utils/tests/TestUtils.spec';
 import { MancalaComponent, SeedDropResult } from '../MancalaComponent';
 
@@ -252,7 +251,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
 
     let mancalaTestUtils: MancalaComponentTestUtils<C, R>;
 
-    const defaultConfig: MancalaConfig = RulesConfigUtils.getGameDefaultConfig(entries.gameName);
+    let defaultConfig: MancalaConfig;
 
     describe(entries.gameName + ' component generic tests', () => {
 
@@ -268,6 +267,7 @@ export function doMancalaComponentTests<C extends MancalaComponent<R>, R extends
         beforeEach(fakeAsync(async() => {
             const testUtils: ComponentTestUtils<C> = await ComponentTestUtils.forGame<C>(entries.gameName);
             mancalaTestUtils = new MancalaComponentTestUtils(testUtils, entries.moveGenerator);
+            defaultConfig = testUtils.getDefaultConfig();
         }));
 
         it('should create', () => {
